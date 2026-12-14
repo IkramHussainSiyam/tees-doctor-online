@@ -18,7 +18,7 @@ module.exports = {
         //  Fluid Clamp values
         // -----------------------------
         fluid: function (maxStr, minStr) {
-          const viewMax = 90; // ! Match with --view-max in base.css
+          const viewMax = 85; // ! Match with --view-max in base.css
           const viewMin = 26.5; // ! Match with --view-min in base.css
 
           const maxVal = parseFloat(maxStr);

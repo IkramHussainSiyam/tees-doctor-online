@@ -3,10 +3,10 @@
   /* --- Site  */
   /* -------------------------- */
 
-  --view-max: 90rem;
+  --view-max: 85rem;
   --view-min: 26.5rem;
-  --site-margin: fluid(2.5rem, 1rem);
-  --site-gutter: fluid(1.5rem, 1rem);
+  --site-margin: fluid(2.5rem, 1.25rem);
+  --site-gutter: fluid(1.25rem, 1rem);
   --site-column-count: 12;
 
   /* -------------------------- */
@@ -35,13 +35,26 @@
   --focus-offset: 0.25rem;
 
   /* -------------------------- */
+  /* --- Nav & Banner  */
+  /* -------------------------- */
+
+  --header-height: 5rem;
+  --banner-height: 2.5rem;
+  --header-total: calc(var(--header-height) + var(--banner-height));
+
+  @media (width <= bkp(sm)) {
+    --header-height: 4.5rem;
+    --banner-height: 2rem;
+  }
+
+  /* -------------------------- */
   /* --- Section Space  */
   /* -------------------------- */
 
-  --sp-sec-sm: fluid(3rem, 2rem);
-  --sp-sec-md: fluid(5rem, 3rem);
-  --sp-sec-lg: fluid(7rem, 3.25rem);
-  --sp-sec-header: var(--header-total);
+  --sp-sec-sm: fluid(6rem, 3.5rem);
+  --sp-sec-md: fluid(7.5rem, 4.5rem);
+  --sp-sec-lg: fluid(8rem, 5.5rem);
+  --sp-sec-header: calc(var(--header-total) + var(--sp-sec-md));
 
   /* -------------------------- */
   /* --- General Space  */
@@ -64,16 +77,16 @@
   /* --- Font Size  */
   /* -------------------------- */
 
-  --fs-lg: fluid(1.25rem, 1.125rem);
-  --fs-md: fluid(1rem, 0.875rem);
-  --fs-sm: fluid(0.875rem, 0.75rem);
-  --fs-display: fluid(7rem, 3.25rem);
-  --fs-h1: fluid(6rem, 3rem);
-  --fs-h2: fluid(5rem, 2.75rem);
-  --fs-h3: fluid(4rem, 2.25rem);
-  --fs-h4: fluid(3rem, 1.75rem);
-  --fs-h5: fluid(2rem, 1.375rem);
-  --fs-h6: fluid(1.5rem, 1.375rem);
+  --fs-lg: fluid(1.125rem, 1rem);
+  --fs-md: fluid(1rem, 0.9375rem);
+  --fs-sm: fluid(0.875rem, 0.8125rem);
+  --fs-display: fluid(5.5rem, 3.5rem);
+  --fs-h1: fluid(5rem, 3rem);
+  --fs-h2: fluid(4.25rem, 2.5rem);
+  --fs-h3: fluid(2rem, 1.75rem);
+  --fs-h4: fluid(1.5rem, 1.375rem);
+  --fs-h5: fluid(1.375rem, 1.25rem);
+  --fs-h6: fluid(1.25rem, 1.125rem);
 
   /* -------------------------- */
   /* --- Line Height  */
@@ -120,7 +133,7 @@
   --ts-lg-ff: var(--ff-body);
   --ts-lg-fw: var(--fw-primary-regular);
   --ts-lg-lh: var(--lh-xl);
-  --ts-lg-tt: normal;
+  --ts-lg-tt: none;
   --ts-lg-tw: pretty;
   --ts-lg-ls: var(--ls-normal);
   --ts-lg-margin: var(--sp-4);
@@ -131,7 +144,7 @@
   --ts-md-ff: var(--ff-body);
   --ts-md-fw: var(--fw-primary-regular);
   --ts-md-lh: var(--lh-xl);
-  --ts-md-tt: normal;
+  --ts-md-tt: none;
   --ts-md-tw: pretty;
   --ts-md-ls: var(--ls-normal);
   --ts-md-margin: var(--sp-4);
@@ -142,7 +155,7 @@
   --ts-sm-ff: var(--ff-body);
   --ts-sm-fw: var(--fw-primary-regular);
   --ts-sm-lh: var(--lh-xl);
-  --ts-sm-tt: normal;
+  --ts-sm-tt: none;
   --ts-sm-tw: pretty;
   --ts-sm-ls: var(--ls-normal);
   --ts-sm-margin: var(--sp-4);
@@ -153,10 +166,10 @@
   --ts-display-ff: var(--ff-heading);
   --ts-display-fw: var(--fw-secondary-regular);
   --ts-display-lh: var(--lh-sm);
-  --ts-display-tt: normal;
+  --ts-display-tt: none;
   --ts-display-tw: balance;
-  --ts-display-ls: var(--ls-normal);
-  --ts-display-margin: var(--sp-7);
+  --ts-display-ls: var(--ls-tight);
+  --ts-display-margin: var(--sp-5);
 
   /* ---------- H1 ---------- */
 
@@ -164,10 +177,10 @@
   --ts-h1-ff: var(--ff-heading);
   --ts-h1-fw: var(--fw-secondary-regular);
   --ts-h1-lh: var(--lh-sm);
-  --ts-h1-tt: normal;
+  --ts-h1-tt: none;
   --ts-h1-tw: balance;
-  --ts-h1-ls: var(--ls-normal);
-  --ts-h1-margin: var(--sp-7);
+  --ts-h1-ls: var(--ls-tight);
+  --ts-h1-margin: var(--sp-5);
 
   /* ---------- H2 ---------- */
 
@@ -175,91 +188,76 @@
   --ts-h2-ff: var(--ff-heading);
   --ts-h2-fw: var(--fw-secondary-regular);
   --ts-h2-lh: var(--lh-sm);
-  --ts-h2-tt: normal;
+  --ts-h2-tt: none;
   --ts-h2-tw: balance;
-  --ts-h2-ls: var(--ls-normal);
-  --ts-h2-margin: var(--sp-7);
+  --ts-h2-ls: var(--ls-tight);
+  --ts-h2-margin: var(--sp-5);
 
   /* ---------- H3 ---------- */
 
   --ts-h3-fs: var(--fs-h3);
   --ts-h3-ff: var(--ff-heading);
   --ts-h3-fw: var(--fw-secondary-regular);
-  --ts-h3-lh: var(--lh-sm);
-  --ts-h3-tt: normal;
-  --ts-h3-tw: balance;
-  --ts-h3-ls: var(--ls-normal);
-  --ts-h3-margin: var(--sp-7);
+  --ts-h3-lh: var(--lh-lg);
+  --ts-h3-tt: none;
+  --ts-h3-tw: pretty;
+  --ts-h3-ls: var(--ls-tight);
+  --ts-h3-margin: var(--sp-5);
 
   /* ---------- H4 ---------- */
 
   --ts-h4-fs: var(--fs-h4);
   --ts-h4-ff: var(--ff-heading);
   --ts-h4-fw: var(--fw-secondary-regular);
-  --ts-h4-lh: var(--lh-md);
-  --ts-h4-tt: normal;
-  --ts-h4-tw: balance;
+  --ts-h4-lh: var(--lh-lg);
+  --ts-h4-tt: none;
+  --ts-h4-tw: pretty;
   --ts-h4-ls: var(--ls-normal);
-  --ts-h4-margin: var(--sp-7);
+  --ts-h4-margin: var(--sp-5);
 
   /* ---------- H5 ---------- */
 
   --ts-h5-fs: var(--fs-h5);
-  --ts-h5-ff: var(--ff-heading);
-  --ts-h5-fw: var(--fw-secondary-regular);
+  --ts-h5-ff: var(--ff-body);
+  --ts-h5-fw: var(--fw-primary-regular);
   --ts-h5-lh: var(--lh-lg);
-  --ts-h5-tt: normal;
+  --ts-h5-tt: none;
   --ts-h5-tw: pretty;
   --ts-h5-ls: var(--ls-normal);
-  --ts-h5-margin: var(--sp-6);
+  --ts-h5-margin: var(--sp-4);
 
   /* ---------- H6 ---------- */
 
   --ts-h6-fs: var(--fs-h6);
-  --ts-h6-ff: var(--ff-heading);
-  --ts-h6-fw: var(--fw-secondary-regular);
+  --ts-h6-ff: var(--ff-body);
+  --ts-h6-fw: var(--fw-primary-regular);
   --ts-h6-lh: var(--lh-lg);
-  --ts-h6-tt: normal;
+  --ts-h6-tt: none;
   --ts-h6-tw: pretty;
   --ts-h6-ls: var(--ls-normal);
-  --ts-h6-margin: var(--sp-6);
+  --ts-h6-margin: var(--sp-4);
 
   /* -------------------------- */
   /* --- Color Swatch  */
   /* -------------------------- */
 
-  --clr-light: #fcfcfc;
-  --clr-light-o10: color-mix(in oklch, var(--clr-light) 10%, transparent);
+  --clr-black: #101a01;
+  --clr-white: white;
 
-  --clr-dark: #1c1c1c;
-  --clr-dark-o10: color-mix(in oklch, var(--clr-dark) 10%, transparent);
+  --clr-red: #d60000;
+  --clr-red-light: #f9d7d5;
 
-  --clr-brand-100: #fff2dd;
-  --clr-brand-200: #ffe5b9;
-  --clr-brand-300: #ffd795;
-  --clr-brand-400: #ffc96b;
-  --clr-brand: #ffba33;
-  --clr-brand-600: #be8924;
-  --clr-brand-700: #805c14;
-  --clr-brand-800: #473207;
-  --clr-brand-900: #150d02;
+  --clr-green-eyebrow: #639907;
+  --clr-green-main: #71af08;
+  --clr-green-light: #e3efce;
 
-  --clr-brand-o10: color-mix(in oklch, var(--clr-brand-900) 15%, transparent);
-}
-
-/* -------------------------- */
-/* --- Nav & Banner  */
-/* -------------------------- */
-
-:root {
-  --header-height: 5rem;
-  --banner-height: 2.5rem;
-  --header-total: calc(var(--header-height) + var(--banner-height));
-
-  @media (width <= bkp(sm)) {
-    --header-height: 4rem;
-    --banner-height: 2rem;
-  }
+  --clr-gray-main: #636a5a;
+  --clr-gray-light: #777e72;
+  --clr-gray-deep: #333;
+  --clr-gray-deep-stroke: #b6b8b6;
+  --clr-gray-light-stroke: #e0e4dd;
+  --clr-gray-xlight: #acafa6;
+  --clr-gray-bg: #f7f8f5;
 }
 
 /* -------------------------- */
@@ -270,22 +268,23 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg-1: var(--clr-light);
-  --bg-2: color-mix(in oklch, var(--bg-1) 95%, var(--text-1));
-  --bg-3: color-mix(in oklch, var(--bg-1) 85%, var(--text-1));
-  --bg-skeleton: var(--bg-2);
+  --bg-1: var(--clr-white);
+  --bg-2: var(--clr-gray-bg);
+  --bg-skeleton: color-mix(in lab, currentcolor 10%, transparent);
 
-  --text-1: var(--clr-dark);
-  --text-2: color-mix(in oklch, var(--text-1) 70%, var(--bg-1));
-  --text-3: color-mix(in oklch, var(--text-1) 50%, var(--bg-1));
-  --text-highlight: #f8aa0e;
+  --text-1: var(--clr-black);
+  --text-accent: var(--clr-gray-main);
+  --text-muted: var(--clr-gray-xlight);
+  --text-brand: var(--clr-green-main);
+  --text-brand-2: var(--clr-green-eyebrow);
 
-  --border-1: var(--clr-dark-o10);
+  --border-1: #cfd1cc;
+  --border-2: #e0e4dd;
 
-  --selection-bg: color-mix(in srgb, var(--text-1), transparent 85%);
-  --selection-text: currentColor;
+  --selection-bg: var(--clr-black);
+  --selection-text: var(--clr-white);
 
-  --header-bg: var(--bg-2);
+  --header-bg: var(--bg-1);
 
   /* -------------------------- */
   /* --- Buttons  */
@@ -293,30 +292,36 @@
 
   /* -- Primary -- */
 
-  --btn-1-bg: var(--clr-brand);
-  --btn-1-bg-hover: color-mix(in oklch, var(--btn-1-bg), white 25%);
+  --btn-1-bg: var(--clr-black);
+  --btn-1-bg-hover: color-mix(in srgb, var(--btn-1-bg) 90%, transparent);
 
-  --btn-1-text: var(--text-1);
+  --btn-1-text: var(--clr-white);
   --btn-1-text-hover: var(--btn-1-text);
 
   --btn-1-border: var(--btn-1-bg);
   --btn-1-border-hover: var(--btn-1-bg-hover);
 
+  --btn-1-icon-bg: var(--clr-white);
+  --btn-1-icon-bg-hover: var(--btn-1-bg);
+
   /* -- Secondary -- */
 
-  --btn-2-bg: var(--clr-transparent);
-  --btn-2-bg-hover: var(--text-1);
+  --btn-2-bg: transparent;
+  --btn-2-bg-hover: color-mix(in srgb, var(--clr-black), transparent 95%);
 
   --btn-2-text: var(--text-1);
-  --btn-2-text-hover: var(--bg-1);
+  --btn-2-text-hover: var(--btn-2-text);
 
-  --btn-2-border: var(--btn-2-text);
-  --btn-2-border-hover: var(--btn-2-bg-hover);
+  --btn-2-border: var(--clr-black);
+  --btn-2-border-hover: var(--btn-2-border);
+
+  --btn-2-icon-bg: var(--clr-green-main);
+  --btn-2-icon-bg-hover: var(--clr-white);
 
   /* -- Link -- */
 
-  --link-text: var(--text-1);
-  --link-text-hover: color-mix(in oklch, currentColor, white 35%);
+  --link-text: var(--clr-black);
+  --link-text-hover: var(--clr-gray-main);
 
   --link-border: var(--link-text);
   --link-border-hover: var(--link-text-hover);
@@ -325,22 +330,23 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-1: var(--clr-dark);
-  --bg-2: color-mix(in oklch, var(--bg-1) 95%, var(--text-1));
-  --bg-3: color-mix(in oklch, var(--bg-1) 85%, var(--text-1));
-  --bg-skeleton: var(--bg-2);
+  --bg-1: var(--clr-black);
+  --bg-2: var(--clr-gray-bg);
+  --bg-skeleton: color-mix(in lab, currentcolor 10%, transparent);
 
-  --text-1: var(--clr-light);
-  --text-2: color-mix(in oklch, var(--text-1) 70%, var(--bg-1));
-  --text-3: color-mix(in oklch, var(--text-1) 50%, var(--bg-1));
-  --text-highlight: var(--clr-brand);
+  --text-1: var(--clr-white);
+  --text-accent: var(--clr-gray-main);
+  --text-muted: var(--clr-gray-xlight);
+  --text-brand: var(--clr-green-main);
+  --text-brand-2: var(--clr-white);
 
-  --border-1: var(--clr-light-o10);
+  --border-1: #9eada4;
+  --border-2: #e0e4dd;
 
-  --selection-bg: color-mix(in srgb, var(--text-1), transparent 85%);
-  --selection-text: currentColor;
+  --selection-bg: var(--clr-white);
+  --selection-text: var(--clr-black);
 
-  --header-bg: var(--bg-2);
+  --header-bg: var(--bg-1);
 
   /* -------------------------- */
   /* --- Buttons  */
@@ -348,30 +354,36 @@
 
   /* -- Primary -- */
 
-  --btn-1-bg: var(--clr-brand);
-  --btn-1-bg-hover: color-mix(in oklch, var(--btn-1-bg), black 20%);
+  --btn-1-bg: var(--clr-black);
+  --btn-1-bg-hover: color-mix(in srgb, var(--btn-1-bg) 90%, transparent);
 
-  --btn-1-text: var(--bg-1);
+  --btn-1-text: var(--clr-white);
   --btn-1-text-hover: var(--btn-1-text);
 
   --btn-1-border: var(--btn-1-bg);
   --btn-1-border-hover: var(--btn-1-bg-hover);
 
+  --btn-1-icon-bg: var(--clr-white);
+  --btn-1-icon-bg-hover: var(--btn-1-bg);
+
   /* -- Secondary -- */
 
-  --btn-2-bg: var(--clr-transparent);
-  --btn-2-bg-hover: var(--text-1);
+  --btn-2-bg: transparent;
+  --btn-2-bg-hover: color-mix(in srgb, var(--clr-black), transparent 95%);
 
   --btn-2-text: var(--text-1);
-  --btn-2-text-hover: var(--bg-1);
+  --btn-2-text-hover: var(--btn-2-text);
 
-  --btn-2-border: var(--btn-2-text);
-  --btn-2-border-hover: var(--btn-2-bg-hover);
+  --btn-2-border: var(--clr-black);
+  --btn-2-border-hover: var(--btn-2-border);
+
+  --btn-2-icon-bg: var(--clr-green-main);
+  --btn-2-icon-bg-hover: var(--clr-white);
 
   /* -- Link -- */
 
-  --link-text: var(--text-1);
-  --link-text-hover: color-mix(in oklch, currentColor, black 15%);
+  --link-text: var(--clr-black);
+  --link-text-hover: var(--clr-gray-main);
 
   --link-border: var(--link-text);
   --link-border-hover: var(--link-text-hover);
@@ -380,22 +392,23 @@
 [data-theme="brand"] {
   color-scheme: dark;
 
-  --bg-1: var(--clr-brand);
-  --bg-2: color-mix(in oklch, var(--bg-1) 95%, var(--text-1));
-  --bg-3: color-mix(in oklch, var(--bg-1) 85%, var(--text-1));
-  --bg-skeleton: var(--bg-2);
+  --bg-1: var(--clr-white);
+  --bg-2: var(--clr-gray-bg);
+  --bg-skeleton: color-mix(in lab, currentcolor 10%, transparent);
 
-  --text-1: var(--clr-brand-900);
-  --text-2: color-mix(in oklch, var(--text-1) 70%, var(--bg-1));
-  --text-3: color-mix(in oklch, var(--text-1) 50%, var(--bg-1));
-  --text-highlight: var(--clr-light);
+  --text-1: var(--clr-black);
+  --text-accent: var(--clr-gray-main);
+  --text-muted: var(--clr-gray-xlight);
+  --text-brand: var(--clr-green-main);
+  --text-brand-2: var(--clr-green-eyebrow);
 
-  --border-1: var(--clr-brand-o10);
+  --border-1: #cfd1cc;
+  --border-2: #e0e4dd;
 
-  --selection-bg: color-mix(in srgb, var(--text-1), transparent 85%);
-  --selection-text: currentColor;
+  --selection-bg: var(--clr-black);
+  --selection-text: var(--clr-white);
 
-  --header-bg: var(--bg-2);
+  --header-bg: var(--bg-1);
 
   /* -------------------------- */
   /* --- Buttons  */
@@ -403,32 +416,38 @@
 
   /* -- Primary -- */
 
-  --btn-1-bg: var(--clr-dark);
-  --btn-1-bg-hover: color-mix(in oklch, var(--btn-1-bg), white 12%);
+  --btn-1-bg: var(--clr-black);
+  --btn-1-bg-hover: color-mix(in srgb, var(--btn-1-bg) 90%, transparent);
 
-  --btn-1-text: var(--bg-1);
+  --btn-1-text: var(--clr-white);
   --btn-1-text-hover: var(--btn-1-text);
 
   --btn-1-border: var(--btn-1-bg);
   --btn-1-border-hover: var(--btn-1-bg-hover);
 
+  --btn-1-icon-bg: var(--clr-white);
+  --btn-1-icon-bg-hover: var(--btn-1-bg);
+
   /* -- Secondary -- */
 
-  --btn-2-bg: var(--clr-transparent);
-  --btn-2-bg-hover: var(--text-1);
+  --btn-2-bg: transparent;
+  --btn-2-bg-hover: color-mix(in srgb, var(--clr-black), transparent 95%);
 
   --btn-2-text: var(--text-1);
-  --btn-2-text-hover: var(--bg-1);
+  --btn-2-text-hover: var(--btn-2-text);
 
-  --btn-2-border: var(--btn-2-text);
-  --btn-2-border-hover: var(--btn-2-bg-hover);
+  --btn-2-border: var(--clr-black);
+  --btn-2-border-hover: var(--btn-2-border);
+
+  --btn-2-icon-bg: var(--clr-green-main);
+  --btn-2-icon-bg-hover: var(--clr-white);
 
   /* -- Link -- */
 
-  --link-text: var(--text-1);
-  --link-border: var(--link-text);
+  --link-text: var(--clr-black);
+  --link-text-hover: var(--clr-gray-main);
 
-  --link-text-hover: color-mix(in oklch, currentColor, white 30%);
+  --link-border: var(--link-text);
   --link-border-hover: var(--link-text-hover);
 }
 
