@@ -6,7 +6,6 @@ import Container from "$/components/structure/container/container";
 import HStack from "$/components/structure/h-stack/h-stack";
 import Layout from "$/components/structure/layout/layout";
 import Section from "$/components/structure/section/section";
-import Test from "$/components/test";
 import Eyebrow from "$/components/typography/eyebrow/eyebrow";
 import Text from "$/components/typography/text/text";
 import Button from "$/components/ui/button/button";
@@ -23,17 +22,17 @@ const optCoupleImage = await getImage({
   <Container>
     <Layout variant="stacked-center">
       <Layout.Column1>
-        <Eyebrow>Welcome to My Astro Site</Eyebrow>
+        <Eyebrow>Regulated Online Clinic</Eyebrow>
+
         <Text tag="h1" textStyle="h1" maxWidth={18}>
-          Lorem ipsum dolor sit amet consectetur.
+          Healthcare that fits your life
         </Text>
 
-        <Text tag="p" textStyle="md" maxWidth={65}>
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Aut veniam
-          totam, nam aliquam quod minus! Aperiam libero, error magni ex sunt
-          officia corrupti blanditiis asperiores sequi ducimus odio quibusdam
-          at.
+        <Text tag="p" textStyle="md" maxWidth={45}>
+          See a UK-registered clinician online, with treatment delivered
+          discreetly to your door.
         </Text>
+
         <HStack variant="button-wrap">
           <Button href="/contact">
             Get Started
@@ -41,6 +40,10 @@ const optCoupleImage = await getImage({
           </Button>
           <ModalExample client:visible />
         </HStack>
+
+        <Text tag="p" textStyle="h4" maxWidth={30}>
+          Led by clinicians based in Teesside, serving adults across the UK
+        </Text>
       </Layout.Column1>
       <Layout.Column2>
         <Img
@@ -50,6 +53,5 @@ const optCoupleImage = await getImage({
         />
       </Layout.Column2>
     </Layout>
-    <Test client:load />
   </Container>
 </Section>

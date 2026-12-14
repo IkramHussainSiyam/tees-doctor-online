@@ -16,7 +16,7 @@ export default defineConfig({
   ],
   fonts: [
     {
-      name: "Montserrat",
+      name: "Manrope",
       cssVariable: "--font-body",
       provider: fontProviders.local(),
       options: {
@@ -24,29 +24,29 @@ export default defineConfig({
           {
             weight: 400,
             style: "normal",
-            src: ["./src/assets/fonts/Montserrat-Regular.ttf"],
+            src: ["./src/assets/fonts/Manrope-Regular.ttf"],
           },
           {
             weight: 500,
             style: "normal",
-            src: ["./src/assets/fonts/Montserrat-Medium.ttf"],
+            src: ["./src/assets/fonts/Manrope-Medium.ttf"],
           },
           {
             weight: 600,
             style: "normal",
-            src: ["./src/assets/fonts/Montserrat-SemiBold.ttf"],
+            src: ["./src/assets/fonts/Manrope-SemiBold.ttf"],
           },
           {
             weight: 700,
             style: "normal",
-            src: ["./src/assets/fonts/Montserrat-Bold.ttf"],
+            src: ["./src/assets/fonts/Manrope-Bold.ttf"],
           },
         ],
       },
     },
 
     {
-      name: "PTSerif",
+      name: "Inter Tight",
       cssVariable: "--font-heading",
       provider: fontProviders.local(),
       options: {
@@ -54,12 +54,22 @@ export default defineConfig({
           {
             weight: 400,
             style: "normal",
-            src: ["./src/assets/fonts/PTSerif-Regular.ttf"],
+            src: ["./src/assets/fonts/InterTight-Regular.ttf"],
+          },
+          {
+            weight: 500,
+            style: "normal",
+            src: ["./src/assets/fonts/InterTight-Medium.ttf"],
+          },
+          {
+            weight: 600,
+            style: "normal",
+            src: ["./src/assets/fonts/InterTight-SemiBold.ttf"],
           },
           {
             weight: 700,
             style: "normal",
-            src: ["./src/assets/fonts/PTSerif-Bold.ttf"],
+            src: ["./src/assets/fonts/InterTight-Bold.ttf"],
           },
         ],
       },
