@@ -1,0 +1,72 @@
+@layer components {
+  .alert-component {
+    --_row-gap: var(--sp-4);
+
+    display: grid;
+    row-gap: var(--_row-gap);
+    padding: var(--sp-5);
+    inline-size: 100%;
+    max-inline-size: 65ch;
+
+    border-radius: var(--radius-sm);
+
+    background-color: var(--bg-2);
+
+    .alert-title {
+      font-weight: var(--fw-primary-medium);
+      color: var(--text-1);
+      line-height: 100%;
+      text-box: var(--text-trim);
+    }
+
+    .alert-description {
+      font-size: var(--ts-sm-fs);
+      color: var(--text-2);
+      text-box: var(--text-trim);
+    }
+
+    &[data-variant="success"] {
+      background-color: color-mix(in srgb, #487d00 10%, white);
+
+      .alert-title {
+        color: #487d00;
+      }
+      .alert-description {
+        color: color-mix(in srgb, #487d00 85%, transparent);
+      }
+    }
+
+    &[data-variant="error"] {
+      background-color: color-mix(in srgb, #c71d36 10%, white);
+
+      .alert-title {
+        color: #c71d36;
+      }
+      .alert-description {
+        color: color-mix(in srgb, #c71d36 85%, transparent);
+      }
+    }
+
+    &[data-variant="warning"] {
+      background-color: color-mix(in srgb, #ba4c00 10%, white);
+
+      .alert-title {
+        color: #ba4c00;
+      }
+      .alert-description {
+        color: color-mix(in srgb, #ba4c00 85%, transparent);
+      }
+    }
+
+    &[data-variant="info"] {
+      background-color: color-mix(in srgb, #0069a9 10%, white);
+
+      .alert-title {
+        color: #0069a9;
+      }
+      .alert-description {
+        color: color-mix(in srgb, #0069a9 85%, transparent);
+      }
+    }
+  }
+}

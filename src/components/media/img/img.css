@@ -1,0 +1,79 @@
+@layer compositions {
+  .image-wrap {
+    --_pos-x: 50%;
+    --_pos-y: 50%;
+    --_radius: var(--radius-md);
+
+    inline-size: 100%;
+    object-fit: cover;
+    object-position: var(--_pos-x) var(--_pos-y);
+
+    aspect-ratio: var(--ratio-16x9);
+    border-radius: var(--_radius);
+    overflow: clip;
+    position: relative;
+
+    background-color: var(--bg-skeleton);
+
+    &[data-fit="contain"] {
+      object-fit: contain;
+      background-color: transparent;
+    }
+
+    &[data-variant="wide-2_39x1"] {
+      aspect-ratio: var(--ratio-2_39x1);
+    }
+
+    &[data-variant="wide-2x1"] {
+      aspect-ratio: var(--ratio-2x1);
+    }
+
+    &[data-variant="wide-3x2"] {
+      aspect-ratio: var(--ratio-3x2);
+    }
+
+    &[data-variant="wide-5x4"] {
+      aspect-ratio: var(--ratio-5x4);
+    }
+
+    &[data-variant="square-1x1"] {
+      aspect-ratio: var(--ratio-1x1);
+    }
+
+    &[data-variant="tall-4x5"] {
+      aspect-ratio: var(--ratio-4x5);
+    }
+
+    &[data-variant="tall-2x3"] {
+      aspect-ratio: var(--ratio-2x3);
+    }
+
+    &[data-variant="auto"] {
+      aspect-ratio: auto;
+
+      > .image {
+        position: static;
+      }
+    }
+
+    &[data-variant="cover"] {
+      aspect-ratio: auto;
+      block-size: 100%;
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  .image {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: 100%;
+
+    object-fit: inherit;
+    object-position: inherit;
+
+    position: absolute;
+    inset: 0;
+  }
+}

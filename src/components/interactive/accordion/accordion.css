@@ -1,0 +1,55 @@
+@layer components {
+  .accordion-component {
+    display: grid;
+    row-gap: 0;
+  }
+
+  .accordion-item:not(:last-child) {
+    border-bottom: 1px solid var(--border-1);
+  }
+
+  .accordion-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--sp-5);
+    cursor: pointer;
+    user-select: none;
+
+    font-size: var(--ts-h6-fs);
+    font-weight: var(--ts-h6-fw);
+    line-height: var(--ts-h6-lh);
+    text-box: var(--text-trim);
+  }
+
+  .accordion-icon {
+    inline-size: var(--ts-h6-fs);
+
+    transition: transform 200ms ease;
+  }
+
+  .accordion-item[open] .accordion-icon {
+    transform: rotate(180deg);
+  }
+
+  .accordion-item::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition:
+      grid-template-rows 200ms ease,
+      content-visibility 200ms allow-discrete;
+  }
+
+  .accordion-item[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+
+  .accordion-content {
+    min-block-size: 0;
+    overflow: clip;
+  }
+
+  .accordion-content-inner {
+    padding-block-end: var(--sp-5);
+  }
+}

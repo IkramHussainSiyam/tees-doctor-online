@@ -1,0 +1,32 @@
+@layer components {
+  .table-component {
+    inline-size: 100%;
+    border-collapse: collapse;
+    color: var(--text-1);
+
+    .table-head,
+    .table-cell {
+      padding: var(--sp-3) var(--sp-4);
+      border-block-end: 1px solid var(--border-1);
+      text-align: start;
+      vertical-align: middle;
+    }
+
+    .table-head {
+      background-color: var(--bg-2);
+      font-weight: var(--fw-primary-medium);
+    }
+
+    .table-footer {
+      font-weight: var(--fw-primary-medium);
+    }
+
+    .table-caption {
+      caption-side: bottom;
+      margin-block-start: var(--sp-6);
+      color: var(--text-2);
+      font-size: var(--ts-sm-fs);
+      text-align: center;
+    }
+  }
+}

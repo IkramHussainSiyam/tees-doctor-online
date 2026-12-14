@@ -1,0 +1,26 @@
+@layer compositions {
+  .h-stack {
+    --_row-gap: var(--sp-2);
+    --_col-gap: var(--sp-2);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: inherit;
+
+    row-gap: var(--_row-gap);
+    column-gap: var(--_col-gap);
+
+    &[data-variant="button-wrap"] {
+      margin-block-start: var(--sp-3);
+    }
+
+    &[data-variant="button-wrap-full-sm"] {
+      @media (width <= bkp(sm)) {
+        inline-size: var(--mw-full);
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  }
+}

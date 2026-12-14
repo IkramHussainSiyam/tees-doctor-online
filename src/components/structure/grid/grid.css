@@ -1,0 +1,57 @@
+@layer compositions {
+  .grid {
+    --_row-gap: var(--site-gutter);
+    --_col-gap: var(--site-gutter);
+
+    display: grid;
+    row-gap: var(--_row-gap);
+    column-gap: var(--_col-gap);
+
+    &[data-variant="columns"] {
+      --_cols-base: 2;
+      --_cols-lg: 1;
+      --_cols-md: var(--_cols-lg);
+      --_cols-sm: var(--_cols-md);
+      --_cols: var(--_cols-base);
+
+      grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
+
+      @media (width <= bkp(lg)) {
+        --_cols: var(--_cols-lg);
+      }
+      @media (width <= bkp(md)) {
+        --_cols: var(--_cols-md);
+      }
+      @media (width <= bkp(sm)) {
+        --_cols: var(--_cols-sm);
+      }
+    }
+
+    /* Intrinsic variants: shared fluid sizing math */
+    &[data-variant="autofit"],
+    &[data-variant="autofill"] {
+      --_max-cols: 3;
+      --_cols-width: 24rem;
+
+      --_col-size: max(
+        var(--_cols-width),
+        calc(
+          (100% - (var(--_max-cols) - 1) * var(--_col-gap)) / var(--_max-cols)
+        )
+      );
+
+      grid-template-columns: repeat(
+        var(--_repeat-mode),
+        minmax(min(var(--_col-size), 100%), 1fr)
+      );
+    }
+
+    &[data-variant="autofit"] {
+      --_repeat-mode: auto-fit;
+    }
+
+    &[data-variant="autofill"] {
+      --_repeat-mode: auto-fill;
+    }
+  }
+}

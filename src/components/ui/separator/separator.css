@@ -1,0 +1,36 @@
+@layer components {
+  .separator-component {
+    background-color: var(--bg-3);
+
+    *:has(+ &) {
+      margin-block-end: 0;
+    }
+    & + * {
+      margin-block-start: 0;
+    }
+
+    &:not([data-direction]) {
+      inline-size: 100%;
+      block-size: var(--border-size-sm);
+      margin-block: var(--_space-around);
+    }
+
+    &[data-direction="y"] {
+      block-size: 1.5rem;
+      inline-size: var(--border-size-sm);
+      margin-inline: var(--_space-around);
+    }
+
+    &:not([data-variant]) {
+      --_space-around: var(--sp-5);
+    }
+
+    &[data-variant="lg"] {
+      --_space-around: var(--sp-8);
+    }
+
+    &[data-variant="sm"] {
+      --_space-around: var(--sp-3);
+    }
+  }
+}

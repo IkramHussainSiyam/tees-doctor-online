@@ -1,0 +1,29 @@
+---
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import HStack from "$/components/structure/h-stack/h-stack";
+import Section from "$/components/structure/section/section";
+import Text from "$/components/typography/text/text";
+import Button from "$/components/ui/button/button";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Page not found | Tees Doctor Online"
+  description="The page you are looking for could not be found."
+  noindex
+>
+  <Section fullHeight>
+    <ContentWrap alignment={{ base: "center" }}>
+      <Text tag="h1" textStyle="h1" maxWidth={16} margin="9">
+        Opps! 404
+      </Text>
+      <Text tag="p" textStyle="md" maxWidth={50} margin="3">
+        The page you're looking for may have moved, or the link that brought you
+        here might be out of date.
+      </Text>
+      <HStack variant="button-wrap">
+        <Button href="/">Back to home</Button>
+      </HStack>
+    </ContentWrap>
+  </Section>
+</BaseLayout>

@@ -1,0 +1,23 @@
+@layer compositions {
+  .container {
+    --_row-gap: var(--sp-10);
+
+    display: grid;
+    align-items: center;
+    row-gap: var(--_row-gap);
+
+    inline-size: var(--site-width);
+    max-inline-size: var(--mw-main);
+    margin-inline: auto;
+
+    position: relative;
+
+    &[data-type="article"] {
+      max-inline-size: var(--mw-article);
+    }
+
+    &[data-type="full"] {
+      max-inline-size: none;
+    }
+  }
+}

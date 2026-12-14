@@ -1,0 +1,58 @@
+@layer components {
+  .avatar-component {
+    --_col-gap: var(--sp-3);
+
+    display: flex;
+    align-items: end;
+    column-gap: var(--_col-gap);
+
+    .avatar-image {
+      --_radius: var(--radius-sm);
+      flex: 1;
+      max-inline-size: 6rem;
+      aspect-ratio: var(--ratio-1x1);
+      border-radius: var(--_radius);
+    }
+
+    .avatar-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      margin-block-end: 0.25rem;
+      inline-size: 100%;
+      max-inline-size: 24ch;
+
+      .avatar-title {
+        font-weight: var(--fw-primary-semibold);
+        line-height: 100%;
+      }
+      .avatar-description {
+        font-size: var(--ts-sm-fs);
+        line-height: 100%;
+        color: var(--text-2);
+      }
+    }
+
+    &[data-variant="small"],
+    &[data-variant="small-align-center"] {
+      .avatar-image {
+        max-inline-size: 4.5rem;
+        --_radius: 0.75rem;
+      }
+
+      .avatar-title {
+        font-size: var(--ts-sm-fs);
+      }
+    }
+
+    &[data-variant="small-align-center"] {
+      align-items: center;
+
+      .avatar-content {
+        margin-block-end: 0;
+        margin-block-start: 0.25rem;
+      }
+    }
+  }
+}

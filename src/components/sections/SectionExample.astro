@@ -1,0 +1,55 @@
+---
+import coupleImage from "$/assets/images/test.png";
+import Img from "$/components/media/img/img";
+import ModalExample from "$/components/modals/ModalExample";
+import Container from "$/components/structure/container/container";
+import HStack from "$/components/structure/h-stack/h-stack";
+import Layout from "$/components/structure/layout/layout";
+import Section from "$/components/structure/section/section";
+import Test from "$/components/test";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import Button from "$/components/ui/button/button";
+import { getImage } from "astro:assets";
+
+const optCoupleImage = await getImage({
+  src: coupleImage,
+  width: 1320,
+  format: "webp",
+});
+---
+
+<Section>
+  <Container>
+    <Layout variant="stacked-center">
+      <Layout.Column1>
+        <Eyebrow>Welcome to My Astro Site</Eyebrow>
+        <Text tag="h1" textStyle="h1" maxWidth={18}>
+          Lorem ipsum dolor sit amet consectetur.
+        </Text>
+
+        <Text tag="p" textStyle="md" maxWidth={65}>
+          Lorem ipsum dolor sit amet consectetur adipisicing elit. Aut veniam
+          totam, nam aliquam quod minus! Aperiam libero, error magni ex sunt
+          officia corrupti blanditiis asperiores sequi ducimus odio quibusdam
+          at.
+        </Text>
+        <HStack variant="button-wrap">
+          <Button href="/contact">
+            Get Started
+            <Button.Icon />
+          </Button>
+          <ModalExample client:visible />
+        </HStack>
+      </Layout.Column1>
+      <Layout.Column2>
+        <Img
+          {...optCoupleImage.attributes}
+          src={optCoupleImage.src}
+          alt="Romantic couple"
+        />
+      </Layout.Column2>
+    </Layout>
+    <Test client:load />
+  </Container>
+</Section>

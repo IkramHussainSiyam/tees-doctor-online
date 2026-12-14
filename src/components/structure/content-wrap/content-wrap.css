@@ -1,0 +1,24 @@
+@layer compositions {
+  .content-wrap {
+    --_alignment-base: start;
+    --_alignment-lg: var(--_alignment-base);
+    --_alignment-md: var(--_alignment-lg);
+    --_alignment-sm: var(--_alignment-md);
+    --_alignment: var(--_alignment-base);
+
+    display: grid;
+    align-items: var(--_alignment);
+    justify-items: var(--_alignment);
+    text-align: var(--_alignment);
+
+    @media (width <= bkp(lg)) {
+      --_alignment: var(--_alignment-lg);
+    }
+    @media (width <= bkp(md)) {
+      --_alignment: var(--_alignment-md);
+    }
+    @media (width <= bkp(sm)) {
+      --_alignment: var(--_alignment-sm);
+    }
+  }
+}

@@ -1,0 +1,88 @@
+@layer components {
+  .slider-component {
+    display: grid;
+    row-gap: var(--sp-4, 1rem);
+  }
+
+  .slider-viewport {
+    overflow: clip;
+  }
+
+  .slider-track {
+    --slider-gap: var(--sp-4, 1rem);
+    --slides-per-view: 1;
+    --slide-index: 0;
+    --drag-offset: 0px;
+
+    display: flex;
+    gap: var(--slider-gap);
+    cursor: grab;
+    user-select: none;
+    touch-action: pan-y;
+
+    transform: translateX(
+      calc(
+        -1 * var(--slide-index) * ((100% + var(--slider-gap)) / var(--slides-per-view)) +
+          var(--drag-offset)
+      )
+    );
+    transition: transform 300ms ease;
+  }
+
+  .slider-track[data-dragging] {
+    cursor: grabbing;
+    transition: none;
+  }
+
+  .slider-slide {
+    flex: 0 0
+      calc(
+        (100% - (var(--slides-per-view) - 1) * var(--slider-gap)) /
+          var(--slides-per-view)
+      );
+    min-inline-size: 0;
+  }
+
+  .slider-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 1px solid var(--border-1);
+    background: transparent;
+    padding: var(--sp-2, 0.5rem);
+  }
+
+  .slider-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .slider-icon {
+    inline-size: var(--ts-h6-fs);
+  }
+
+  .slider-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2, 0.5rem);
+  }
+
+  .slider-dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 9999px;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    background-color: var(--border-1);
+    transition: transform 200ms ease, opacity 200ms ease;
+    opacity: 0.4;
+  }
+
+  .slider-dot[data-active] {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}

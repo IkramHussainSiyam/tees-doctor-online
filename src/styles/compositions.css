@@ -1,0 +1,115 @@
+.page-layout {
+  display: flex;
+  flex-direction: column;
+
+  min-block-size: 100svh;
+  overflow: clip;
+}
+
+.page-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  inline-size: var(--ts-md-fs);
+  aspect-ratio: var(--ratio-1x1);
+}
+
+.card {
+  --_row-gap: var(--sp-2);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  row-gap: var(--_row-gap);
+
+  padding: var(--sp-7);
+  background-color: var(--bg-2);
+  color: var(--text-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-1);
+
+  :is(h2, h3, h4, h5, h6, p) {
+    text-box: var(--text-trim);
+  }
+
+  > :first-child {
+    margin-block-start: 0;
+  }
+  > :last-child {
+    margin-block-end: 0;
+  }
+}
+
+.flex-x-nowrap {
+  display: flex;
+  align-content: center;
+}
+.flex-x-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+}
+
+.flex-y-wrap {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.flex-y-nowrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.line-clamp-1,
+.line-clamp-2,
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.line-clamp-1 {
+  line-clamp: 1;
+  -webkit-line-clamp: 1;
+}
+.line-clamp-2 {
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+}
+.line-clamp-3 {
+  line-clamp: 3;
+  -webkit-line-clamp: 3;
+}
+
+.cover {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.cover-absolute {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: 100%;
+
+  position: absolute;
+  inset: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  padding: 0;
+  margin: -0.0625rem;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

@@ -1,0 +1,149 @@
+---
+import SkipLink from "$/components/structure/skip-link/skip-link";
+import appStyles from "$/styles/_styles.css?url";
+import type { Theme } from "$/utils/types";
+import { Font } from "astro:assets";
+
+interface Props {
+  theme?: Theme;
+
+  // -----------------------------
+  //  SEO
+  // -----------------------------
+
+  title: string;
+  description: string;
+
+  ogImage?: string;
+  ogType?: "website" | "article";
+
+  schema?: Record<string, unknown> | Array<Record<string, unknown>>;
+
+  // For `ogType: article`
+  publishedTime?: string;
+  modifiedTime?: string;
+
+  canonical?: string;
+  noindex?: boolean;
+  lang?: string;
+}
+
+const {
+  theme,
+
+  // -----------------------------
+  //  SEO
+  // -----------------------------
+
+  title,
+  description,
+
+  ogImage = "/og-image.webp",
+  ogType = "website",
+
+  schema,
+
+  publishedTime,
+  modifiedTime,
+
+  canonical,
+  noindex = false,
+  lang = "en",
+} = Astro.props;
+
+const siteURL = Astro.site ?? Astro.url;
+const canonicalURL = canonical
+  ? new URL(canonical, siteURL)
+  : new URL(Astro.url.pathname, siteURL);
+const ogImageURL = new URL(ogImage, siteURL);
+const structuredData =
+  schema === undefined
+    ? {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: title,
+        description,
+        url: canonicalURL.href,
+      }
+    : schema;
+---
+
+<html {lang} data-theme={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+
+    <link rel="stylesheet" href={appStyles} />
+
+    <!-- Primary SEO -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+
+    <meta property="og:url" content={canonicalURL} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:image" content={ogImageURL} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+
+    <!-- Structured data -->
+    {structuredData && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(structuredData)}
+        is:inline
+      />
+    )}
+
+    {publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+
+    {modifiedTime && (
+      <meta property="article:modified_time" content={modifiedTime} />
+    )}
+
+    <link rel="canonical" href={canonicalURL} />
+
+    {noindex && (
+      <meta
+        name="robots"
+        content="noindex, nofollow"
+        data-sitemap-url={new URL(Astro.url.pathname, siteURL)}
+      />
+    )}
+
+    <!-- Favicon -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+
+    <!-- Fonts -->
+    <Font cssVariable="--font-body" preload />
+    <Font cssVariable="--font-heading" preload />
+
+    <slot name="head" />
+  </head>
+
+  <body>
+    <SkipLink />
+
+    <div class="page-layout">
+      <!-- <header>Header</header> -->
+
+      <main class="page-main" id="main">
+        <slot />
+      </main>
+
+      <!-- <footer>Footer</footer> -->
+    </div>
+  </body>
+</html>

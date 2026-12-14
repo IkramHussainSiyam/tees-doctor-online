@@ -1,0 +1,23 @@
+@layer components {
+  .list-component {
+    --_row-gap: var(--sp-1);
+
+    display: grid;
+    row-gap: var(--_row-gap);
+
+    margin: 0;
+    padding: 0;
+  }
+
+  .list-item {
+    --_col-gap: var(--sp-1);
+
+    display: flex;
+    align-items: center;
+    column-gap: var(--_col-gap);
+    text-box: var(--text-trim);
+  }
+
+  /* .list-icon {
+  } */
+}

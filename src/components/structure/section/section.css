@@ -1,0 +1,22 @@
+@layer compositions {
+  .section {
+    --_space-top: var(--sp-sec-md);
+    --_space-bottom: var(--sp-sec-md);
+    --_row-gap: var(--sp-10);
+    --_height: revert;
+
+    display: grid;
+    align-items: center;
+    row-gap: var(--_row-gap);
+
+    min-block-size: var(--_height);
+
+    padding-block-start: var(--_space-top);
+    padding-block-end: var(--_space-bottom);
+
+    background-color: var(--bg-1);
+    color: var(--text-1);
+
+    position: relative;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "recommendations": [
+    // Essentials
+    "astro-build.astro-vscode",
+    "phoenisx.cssvar",
+    "cipchk.cssrem",
+    "ionutvmi.path-autocomplete",
+
+    // Good to have
+    "aaron-bond.better-comments",
+
+    // Optional
+    "IkramHussainSiyam.unified-glow-vscode-theme"
+  ]
+}

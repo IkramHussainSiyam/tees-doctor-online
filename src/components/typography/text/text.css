@@ -1,0 +1,125 @@
+@layer compositions {
+  .text {
+    --_mw: revert;
+    --_margin: 0;
+
+    inline-size: 100%;
+    max-inline-size: var(--_mw);
+    margin-block-end: var(--_margin);
+
+    &[data-highlight-bold] strong {
+      font-weight: inherit;
+      color: var(--text-highlight);
+    }
+
+    &[data-text-style="lg"] {
+      font-size: var(--ts-lg-fs);
+      font-family: var(--ts-lg-ff);
+      font-weight: var(--ts-lg-fw);
+      line-height: var(--ts-lg-lh);
+      text-transform: var(--ts-lg-tt);
+      text-wrap: var(--ts-lg-tw);
+      letter-spacing: var(--ts-lg-ls);
+      --_margin: var(--ts-lg-margin);
+    }
+
+    &[data-text-style="md"] {
+      font-size: var(--ts-md-fs);
+      font-family: var(--ts-md-ff);
+      font-weight: var(--ts-md-fw);
+      line-height: var(--ts-md-lh);
+      text-transform: var(--ts-md-tt);
+      text-wrap: var(--ts-md-tw);
+      letter-spacing: var(--ts-md-ls);
+      --_margin: var(--ts-md-margin);
+    }
+
+    &[data-text-style="sm"] {
+      font-size: var(--ts-sm-fs);
+      font-family: var(--ts-sm-ff);
+      font-weight: var(--ts-sm-fw);
+      line-height: var(--ts-sm-lh);
+      text-transform: var(--ts-sm-tt);
+      text-wrap: var(--ts-sm-tw);
+      letter-spacing: var(--ts-sm-ls);
+      --_margin: var(--ts-sm-margin);
+    }
+
+    &[data-text-style="display"] {
+      font-size: var(--ts-display-fs);
+      font-family: var(--ts-display-ff);
+      font-weight: var(--ts-display-fw);
+      line-height: var(--ts-display-lh);
+      text-transform: var(--ts-display-tt);
+      text-wrap: var(--ts-display-tw);
+      letter-spacing: var(--ts-display-ls);
+      --_margin: var(--ts-display-margin);
+    }
+
+    &[data-text-style="h1"] {
+      font-size: var(--ts-h1-fs);
+      font-family: var(--ts-h1-ff);
+      font-weight: var(--ts-h1-fw);
+      line-height: var(--ts-h1-lh);
+      text-transform: var(--ts-h1-tt);
+      text-wrap: var(--ts-h1-tw);
+      letter-spacing: var(--ts-h1-ls);
+      --_margin: var(--ts-h1-margin);
+    }
+
+    &[data-text-style="h2"] {
+      font-size: var(--ts-h2-fs);
+      font-family: var(--ts-h2-ff);
+      font-weight: var(--ts-h2-fw);
+      line-height: var(--ts-h2-lh);
+      text-transform: var(--ts-h2-tt);
+      text-wrap: var(--ts-h2-tw);
+      letter-spacing: var(--ts-h2-ls);
+      --_margin: var(--ts-h2-margin);
+    }
+
+    &[data-text-style="h3"] {
+      font-size: var(--ts-h3-fs);
+      font-family: var(--ts-h3-ff);
+      font-weight: var(--ts-h3-fw);
+      line-height: var(--ts-h3-lh);
+      text-transform: var(--ts-h3-tt);
+      text-wrap: var(--ts-h3-tw);
+      letter-spacing: var(--ts-h3-ls);
+      --_margin: var(--ts-h3-margin);
+    }
+
+    &[data-text-style="h4"] {
+      font-size: var(--ts-h4-fs);
+      font-family: var(--ts-h4-ff);
+      font-weight: var(--ts-h4-fw);
+      line-height: var(--ts-h4-lh);
+      text-transform: var(--ts-h4-tt);
+      text-wrap: var(--ts-h4-tw);
+      letter-spacing: var(--ts-h4-ls);
+      --_margin: var(--ts-h4-margin);
+    }
+
+    &[data-text-style="h5"] {
+      font-size: var(--ts-h5-fs);
+      font-family: var(--ts-h5-ff);
+      font-weight: var(--ts-h5-fw);
+      line-height: var(--ts-h5-lh);
+      text-transform: var(--ts-h5-tt);
+      text-wrap: var(--ts-h5-tw);
+      letter-spacing: var(--ts-h5-ls);
+      --_margin: var(--ts-h5-margin);
+    }
+
+    &[data-text-style="h6"] {
+      font-size: var(--ts-h6-fs);
+      font-family: var(--ts-h6-ff);
+      font-weight: var(--ts-h6-fw);
+      line-height: var(--ts-h6-lh);
+      text-transform: var(--ts-h6-tt);
+      text-wrap: var(--ts-h6-tw);
+      letter-spacing: var(--ts-h6-ls);
+      --_margin: var(--ts-h6-margin);
+    }
+  }
+}

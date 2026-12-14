@@ -1,0 +1,19 @@
+@layer compositions {
+  .bg-slot,
+  .bg-slot > * {
+    inline-size: 100%;
+    block-size: 100%;
+    position: absolute;
+    inset: 0;
+  }
+
+  .bg-slot {
+    pointer-events: none;
+  }
+
+  .bg-slot > * {
+    aspect-ratio: revert;
+    border-radius: revert;
+    overflow: revert;
+  }
+}

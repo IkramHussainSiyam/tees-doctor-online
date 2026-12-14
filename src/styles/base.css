@@ -1,0 +1,538 @@
+:root {
+  /* -------------------------- */
+  /* --- Site  */
+  /* -------------------------- */
+
+  --view-max: 90rem;
+  --view-min: 26.5rem;
+  --site-margin: fluid(2.5rem, 1rem);
+  --site-gutter: fluid(1.5rem, 1rem);
+  --site-column-count: 12;
+
+  /* -------------------------- */
+  /* --- Max Width  */
+  /* -------------------------- */
+
+  --site-width: calc(100% - var(--site-margin) * 2);
+  --mw-main: var(--view-max);
+  --mw-article: 100ch;
+  --mw-full: 100%;
+
+  /* -------------------------- */
+  /* --- Border & Focus  */
+  /* -------------------------- */
+
+  --border-size-sm: 0.0625rem;
+  --border-size-md: 0.125rem;
+
+  --radius-sm: 1rem;
+  --radius-md: 1.25rem;
+  --radius-lg: 1.5rem;
+  --radius-round: 100vi;
+
+  --focus-size: 0.125rem;
+  --focus-style: dotted;
+  --focus-offset: 0.25rem;
+
+  /* -------------------------- */
+  /* --- Section Space  */
+  /* -------------------------- */
+
+  --sp-sec-sm: fluid(3rem, 2rem);
+  --sp-sec-md: fluid(5rem, 3rem);
+  --sp-sec-lg: fluid(7rem, 3.25rem);
+  --sp-sec-header: var(--header-total);
+
+  /* -------------------------- */
+  /* --- General Space  */
+  /* -------------------------- */
+
+  --sp-1: fluid(0.5rem, 0.375rem);
+  --sp-2: fluid(0.75rem, 0.625rem);
+  --sp-3: fluid(1rem, 0.875rem);
+  --sp-4: fluid(1.25rem, 1.125rem);
+  --sp-5: fluid(1.5rem, 1.25rem);
+  --sp-6: fluid(1.75rem, 1.5rem);
+  --sp-7: fluid(2rem, 1.75rem);
+  --sp-8: fluid(2.5rem, 2rem);
+  --sp-9: fluid(3rem, 2.5rem);
+  --sp-10: fluid(4rem, 3.5rem);
+
+  --text-trim: trim-both cap alphabetic;
+
+  /* -------------------------- */
+  /* --- Font Size  */
+  /* -------------------------- */
+
+  --fs-lg: fluid(1.25rem, 1.125rem);
+  --fs-md: fluid(1rem, 0.875rem);
+  --fs-sm: fluid(0.875rem, 0.75rem);
+  --fs-display: fluid(7rem, 3.25rem);
+  --fs-h1: fluid(6rem, 3rem);
+  --fs-h2: fluid(5rem, 2.75rem);
+  --fs-h3: fluid(4rem, 2.25rem);
+  --fs-h4: fluid(3rem, 1.75rem);
+  --fs-h5: fluid(2rem, 1.375rem);
+  --fs-h6: fluid(1.5rem, 1.375rem);
+
+  /* -------------------------- */
+  /* --- Line Height  */
+  /* -------------------------- */
+
+  --lh-sm: 100%;
+  --lh-md: 120%;
+  --lh-lg: 140%;
+  --lh-xl: 160%;
+
+  /* -------------------------- */
+  /* --- Letter Spacing  */
+  /* -------------------------- */
+
+  --ls-tight: -0.02em;
+  --ls-normal: 0em;
+  --ls-loose: 0.02em;
+
+  /* -------------------------- */
+  /* --- Font Family  */
+  /* -------------------------- */
+
+  --ff-body: var(--font-body);
+  --ff-heading: var(--font-heading);
+
+  /* -------------------------- */
+  /* --- Font Weight  */
+  /* -------------------------- */
+
+  --fw-primary-regular: 400;
+  --fw-primary-medium: 500;
+  --fw-primary-semibold: 600;
+  --fw-primary-bold: 700;
+
+  --fw-secondary-regular: 400;
+
+  /* -------------------------- */
+  /* --- Text Styles  */
+  /* -------------------------- */
+
+  /* ---------- LG ---------- */
+
+  --ts-lg-fs: var(--fs-lg);
+  --ts-lg-ff: var(--ff-body);
+  --ts-lg-fw: var(--fw-primary-regular);
+  --ts-lg-lh: var(--lh-xl);
+  --ts-lg-tt: normal;
+  --ts-lg-tw: pretty;
+  --ts-lg-ls: var(--ls-normal);
+  --ts-lg-margin: var(--sp-4);
+
+  /* ---------- MD ---------- */
+
+  --ts-md-fs: var(--fs-md);
+  --ts-md-ff: var(--ff-body);
+  --ts-md-fw: var(--fw-primary-regular);
+  --ts-md-lh: var(--lh-xl);
+  --ts-md-tt: normal;
+  --ts-md-tw: pretty;
+  --ts-md-ls: var(--ls-normal);
+  --ts-md-margin: var(--sp-4);
+
+  /* ---------- SM ---------- */
+
+  --ts-sm-fs: var(--fs-sm);
+  --ts-sm-ff: var(--ff-body);
+  --ts-sm-fw: var(--fw-primary-regular);
+  --ts-sm-lh: var(--lh-xl);
+  --ts-sm-tt: normal;
+  --ts-sm-tw: pretty;
+  --ts-sm-ls: var(--ls-normal);
+  --ts-sm-margin: var(--sp-4);
+
+  /* ---------- Display ---------- */
+
+  --ts-display-fs: var(--fs-display);
+  --ts-display-ff: var(--ff-heading);
+  --ts-display-fw: var(--fw-secondary-regular);
+  --ts-display-lh: var(--lh-sm);
+  --ts-display-tt: normal;
+  --ts-display-tw: balance;
+  --ts-display-ls: var(--ls-normal);
+  --ts-display-margin: var(--sp-7);
+
+  /* ---------- H1 ---------- */
+
+  --ts-h1-fs: var(--fs-h1);
+  --ts-h1-ff: var(--ff-heading);
+  --ts-h1-fw: var(--fw-secondary-regular);
+  --ts-h1-lh: var(--lh-sm);
+  --ts-h1-tt: normal;
+  --ts-h1-tw: balance;
+  --ts-h1-ls: var(--ls-normal);
+  --ts-h1-margin: var(--sp-7);
+
+  /* ---------- H2 ---------- */
+
+  --ts-h2-fs: var(--fs-h2);
+  --ts-h2-ff: var(--ff-heading);
+  --ts-h2-fw: var(--fw-secondary-regular);
+  --ts-h2-lh: var(--lh-sm);
+  --ts-h2-tt: normal;
+  --ts-h2-tw: balance;
+  --ts-h2-ls: var(--ls-normal);
+  --ts-h2-margin: var(--sp-7);
+
+  /* ---------- H3 ---------- */
+
+  --ts-h3-fs: var(--fs-h3);
+  --ts-h3-ff: var(--ff-heading);
+  --ts-h3-fw: var(--fw-secondary-regular);
+  --ts-h3-lh: var(--lh-sm);
+  --ts-h3-tt: normal;
+  --ts-h3-tw: balance;
+  --ts-h3-ls: var(--ls-normal);
+  --ts-h3-margin: var(--sp-7);
+
+  /* ---------- H4 ---------- */
+
+  --ts-h4-fs: var(--fs-h4);
+  --ts-h4-ff: var(--ff-heading);
+  --ts-h4-fw: var(--fw-secondary-regular);
+  --ts-h4-lh: var(--lh-md);
+  --ts-h4-tt: normal;
+  --ts-h4-tw: balance;
+  --ts-h4-ls: var(--ls-normal);
+  --ts-h4-margin: var(--sp-7);
+
+  /* ---------- H5 ---------- */
+
+  --ts-h5-fs: var(--fs-h5);
+  --ts-h5-ff: var(--ff-heading);
+  --ts-h5-fw: var(--fw-secondary-regular);
+  --ts-h5-lh: var(--lh-lg);
+  --ts-h5-tt: normal;
+  --ts-h5-tw: pretty;
+  --ts-h5-ls: var(--ls-normal);
+  --ts-h5-margin: var(--sp-6);
+
+  /* ---------- H6 ---------- */
+
+  --ts-h6-fs: var(--fs-h6);
+  --ts-h6-ff: var(--ff-heading);
+  --ts-h6-fw: var(--fw-secondary-regular);
+  --ts-h6-lh: var(--lh-lg);
+  --ts-h6-tt: normal;
+  --ts-h6-tw: pretty;
+  --ts-h6-ls: var(--ls-normal);
+  --ts-h6-margin: var(--sp-6);
+
+  /* -------------------------- */
+  /* --- Color Swatch  */
+  /* -------------------------- */
+
+  --clr-light: #fcfcfc;
+  --clr-light-o10: color-mix(in oklch, var(--clr-light) 10%, transparent);
+
+  --clr-dark: #1c1c1c;
+  --clr-dark-o10: color-mix(in oklch, var(--clr-dark) 10%, transparent);
+
+  --clr-brand-100: #fff2dd;
+  --clr-brand-200: #ffe5b9;
+  --clr-brand-300: #ffd795;
+  --clr-brand-400: #ffc96b;
+  --clr-brand: #ffba33;
+  --clr-brand-600: #be8924;
+  --clr-brand-700: #805c14;
+  --clr-brand-800: #473207;
+  --clr-brand-900: #150d02;
+
+  --clr-brand-o10: color-mix(in oklch, var(--clr-brand-900) 15%, transparent);
+}
+
+/* -------------------------- */
+/* --- Nav & Banner  */
+/* -------------------------- */
+
+:root {
+  --header-height: 5rem;
+  --banner-height: 2.5rem;
+  --header-total: calc(var(--header-height) + var(--banner-height));
+
+  @media (width <= bkp(sm)) {
+    --header-height: 4rem;
+    --banner-height: 2rem;
+  }
+}
+
+/* -------------------------- */
+/* --- Theme  */
+/* -------------------------- */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-1: var(--clr-light);
+  --bg-2: color-mix(in oklch, var(--bg-1) 95%, var(--text-1));
+  --bg-3: color-mix(in oklch, var(--bg-1) 85%, var(--text-1));
+  --bg-skeleton: var(--bg-2);
+
+  --text-1: var(--clr-dark);
+  --text-2: color-mix(in oklch, var(--text-1) 70%, var(--bg-1));
+  --text-3: color-mix(in oklch, var(--text-1) 50%, var(--bg-1));
+  --text-highlight: #f8aa0e;
+
+  --border-1: var(--clr-dark-o10);
+
+  --selection-bg: color-mix(in srgb, var(--text-1), transparent 85%);
+  --selection-text: currentColor;
+
+  --header-bg: var(--bg-2);
+
+  /* -------------------------- */
+  /* --- Buttons  */
+  /* -------------------------- */
+
+  /* -- Primary -- */
+
+  --btn-1-bg: var(--clr-brand);
+  --btn-1-bg-hover: color-mix(in oklch, var(--btn-1-bg), white 25%);
+
+  --btn-1-text: var(--text-1);
+  --btn-1-text-hover: var(--btn-1-text);
+
+  --btn-1-border: var(--btn-1-bg);
+  --btn-1-border-hover: var(--btn-1-bg-hover);
+
+  /* -- Secondary -- */
+
+  --btn-2-bg: var(--clr-transparent);
+  --btn-2-bg-hover: var(--text-1);
+
+  --btn-2-text: var(--text-1);
+  --btn-2-text-hover: var(--bg-1);
+
+  --btn-2-border: var(--btn-2-text);
+  --btn-2-border-hover: var(--btn-2-bg-hover);
+
+  /* -- Link -- */
+
+  --link-text: var(--text-1);
+  --link-text-hover: color-mix(in oklch, currentColor, white 35%);
+
+  --link-border: var(--link-text);
+  --link-border-hover: var(--link-text-hover);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-1: var(--clr-dark);
+  --bg-2: color-mix(in oklch, var(--bg-1) 95%, var(--text-1));
+  --bg-3: color-mix(in oklch, var(--bg-1) 85%, var(--text-1));
+  --bg-skeleton: var(--bg-2);
+
+  --text-1: var(--clr-light);
+  --text-2: color-mix(in oklch, var(--text-1) 70%, var(--bg-1));
+  --text-3: color-mix(in oklch, var(--text-1) 50%, var(--bg-1));
+  --text-highlight: var(--clr-brand);
+
+  --border-1: var(--clr-light-o10);
+
+  --selection-bg: color-mix(in srgb, var(--text-1), transparent 85%);
+  --selection-text: currentColor;
+
+  --header-bg: var(--bg-2);
+
+  /* -------------------------- */
+  /* --- Buttons  */
+  /* -------------------------- */
+
+  /* -- Primary -- */
+
+  --btn-1-bg: var(--clr-brand);
+  --btn-1-bg-hover: color-mix(in oklch, var(--btn-1-bg), black 20%);
+
+  --btn-1-text: var(--bg-1);
+  --btn-1-text-hover: var(--btn-1-text);
+
+  --btn-1-border: var(--btn-1-bg);
+  --btn-1-border-hover: var(--btn-1-bg-hover);
+
+  /* -- Secondary -- */
+
+  --btn-2-bg: var(--clr-transparent);
+  --btn-2-bg-hover: var(--text-1);
+
+  --btn-2-text: var(--text-1);
+  --btn-2-text-hover: var(--bg-1);
+
+  --btn-2-border: var(--btn-2-text);
+  --btn-2-border-hover: var(--btn-2-bg-hover);
+
+  /* -- Link -- */
+
+  --link-text: var(--text-1);
+  --link-text-hover: color-mix(in oklch, currentColor, black 15%);
+
+  --link-border: var(--link-text);
+  --link-border-hover: var(--link-text-hover);
+}
+
+[data-theme="brand"] {
+  color-scheme: dark;
+
+  --bg-1: var(--clr-brand);
+  --bg-2: color-mix(in oklch, var(--bg-1) 95%, var(--text-1));
+  --bg-3: color-mix(in oklch, var(--bg-1) 85%, var(--text-1));
+  --bg-skeleton: var(--bg-2);
+
+  --text-1: var(--clr-brand-900);
+  --text-2: color-mix(in oklch, var(--text-1) 70%, var(--bg-1));
+  --text-3: color-mix(in oklch, var(--text-1) 50%, var(--bg-1));
+  --text-highlight: var(--clr-light);
+
+  --border-1: var(--clr-brand-o10);
+
+  --selection-bg: color-mix(in srgb, var(--text-1), transparent 85%);
+  --selection-text: currentColor;
+
+  --header-bg: var(--bg-2);
+
+  /* -------------------------- */
+  /* --- Buttons  */
+  /* -------------------------- */
+
+  /* -- Primary -- */
+
+  --btn-1-bg: var(--clr-dark);
+  --btn-1-bg-hover: color-mix(in oklch, var(--btn-1-bg), white 12%);
+
+  --btn-1-text: var(--bg-1);
+  --btn-1-text-hover: var(--btn-1-text);
+
+  --btn-1-border: var(--btn-1-bg);
+  --btn-1-border-hover: var(--btn-1-bg-hover);
+
+  /* -- Secondary -- */
+
+  --btn-2-bg: var(--clr-transparent);
+  --btn-2-bg-hover: var(--text-1);
+
+  --btn-2-text: var(--text-1);
+  --btn-2-text-hover: var(--bg-1);
+
+  --btn-2-border: var(--btn-2-text);
+  --btn-2-border-hover: var(--btn-2-bg-hover);
+
+  /* -- Link -- */
+
+  --link-text: var(--text-1);
+  --link-border: var(--link-text);
+
+  --link-text-hover: color-mix(in oklch, currentColor, white 30%);
+  --link-border-hover: var(--link-text-hover);
+}
+
+/* -------------------------- */
+/* --- Misc.  */
+/* -------------------------- */
+
+:root {
+  /* ---------- z-index layers ---------- */
+  --z-below: -1; /* behind parent / decorative backdrop */
+  --z-raised: 1; /* slightly elevated cards or hover states */
+  --z-sticky: 100; /* sticky headers, toolbars, sidebars */
+  --z-overlay: 200; /* backdrops, drawers, popovers */
+  --z-dropdown: 300; /* dropdown menus, select lists, tooltips */
+  --z-modal: 400; /* dialogs, modals, sheets */
+  --z-toast: 500; /* notifications, snackbars, alerts */
+  --z-top: 999; /* emergency top layer / skip links */
+
+  /* ---------- Aspect Ratio ---------- */
+
+  --ratio-2_39x1: 2.39 / 1;
+  --ratio-2x1: 2 / 1;
+  --ratio-16x9: 16 / 9;
+  --ratio-3x2: 3 / 2;
+  --ratio-5x4: 5 / 4;
+  --ratio-1x1: 1 / 1;
+  --ratio-4x5: 4 / 5;
+  --ratio-2x3: 2 / 3;
+
+  /* ---------- Easing System ---------- */
+
+  --power1-in: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+  --power1-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --power1-inOut: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  --power2-in: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  --power2-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --power2-inOut: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --power3-in: cubic-bezier(0.895, 0.03, 0.685, 0.22);
+  --power3-out: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --power3-inOut: cubic-bezier(0.77, 0, 0.175, 1);
+  --power4-in: cubic-bezier(0.755, 0.05, 0.855, 0.06);
+  --power4-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --power4-inOut: cubic-bezier(0.86, 0, 0.07, 1);
+  --sine-in: cubic-bezier(0.47, 0, 0.745, 0.715);
+  --sine-out: cubic-bezier(0.39, 0.575, 0.565, 1);
+  --sine-inOut: cubic-bezier(0.445, 0.05, 0.55, 0.95);
+  --expo-in: cubic-bezier(0.95, 0.05, 0.795, 0.035);
+  --expo-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --expo-inOut: cubic-bezier(1, 0, 0, 1);
+  --circ-in: cubic-bezier(0.6, 0.04, 0.98, 0.335);
+  --circ-out: cubic-bezier(0.075, 0.82, 0.165, 1);
+  --circ-inOut: cubic-bezier(0.785, 0.135, 0.15, 0.86);
+  --back-in: cubic-bezier(0.6, -0.28, 0.735, 0.045);
+  --back-out: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --back-inOut: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+/* -------------------------- */
+/* --- Base Styles  */
+/* -------------------------- */
+
+html {
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+}
+
+:target {
+  scroll-margin-block-start: 10vb;
+}
+
+:focus-visible {
+  outline: var(--focus-size) var(--focus-style) var(--text-1);
+  outline-offset: var(--focus-offset);
+}
+
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  font-size: var(--ts-md-fs);
+  font-family: var(--ts-md-ff);
+  font-weight: var(--ts-md-fw);
+  line-height: var(--ts-md-lh);
+  text-transform: var(--ts-md-tt);
+  text-wrap: var(--ts-md-tw);
+  letter-spacing: var(--ts-md-ls);
+
+  background-color: var(--bg-1);
+  color: var(--text-1);
+}

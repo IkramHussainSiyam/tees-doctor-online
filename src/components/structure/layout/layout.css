@@ -1,0 +1,136 @@
+@layer compositions {
+  .layout {
+    --_row-gap: var(--sp-8);
+    --_col-gap: var(--site-gutter);
+
+    display: flex;
+    flex-direction: column;
+
+    row-gap: var(--_row-gap);
+    column-gap: var(--_col-gap);
+
+    inline-size: 100%;
+
+    .column-1 {
+      --_alignment: start;
+
+      display: flex;
+      flex-direction: column;
+
+      align-items: var(--_alignment);
+      justify-content: var(--_alignment);
+      justify-items: var(--_alignment);
+      text-align: var(--_alignment);
+
+      inline-size: 100%;
+    }
+
+    .column-2 {
+      inline-size: 100%;
+      aspect-ratio: var(--ratio-16x9);
+      border-radius: var(--radius-md);
+      overflow: clip;
+      position: relative;
+
+      &:not(:has(> :is(.image-wrap, .video, .overlay))) {
+        aspect-ratio: auto;
+        border-radius: 0;
+        overflow: visible;
+        position: initial;
+      }
+
+      & > :is(.image-wrap, .video, .overlay) {
+        aspect-ratio: unset;
+        inline-size: 100%;
+        max-inline-size: 100%;
+        position: absolute;
+        inset: 0;
+      }
+    }
+
+    .column-1,
+    .column-2 {
+      > :first-child {
+        margin-block-start: 0;
+      }
+      > :last-child {
+        margin-block-end: 0;
+      }
+    }
+
+    &[data-variant="stacked-center"] {
+      .column-1 {
+        --_alignment: center;
+      }
+    }
+
+    &[data-variant="columns"],
+    &[data-variant="columns-reverse"],
+    &[data-variant="columns-center"],
+    &[data-variant="columns-reverse-center"] {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      .column-2 {
+        aspect-ratio: var(--ratio-5x4);
+      }
+
+      @media (width <= bkp(lg)) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    &[data-variant="columns-reverse"],
+    &[data-variant="columns-reverse-center"] {
+      .column-2 {
+        order: -1;
+      }
+
+      @media (width <= bkp(lg)) {
+        .column-2 {
+          order: revert;
+        }
+      }
+    }
+
+    &[data-variant="columns-center"],
+    &[data-variant="columns-reverse-center"] {
+      align-items: center;
+
+      /* * disable this if needed */
+      @media (width <= bkp(lg)) {
+        .column-1 {
+          --_alignment: center;
+        }
+      }
+    }
+
+    &[data-variant="content-apart"] {
+      --_row-gap: var(--sp-7);
+
+      flex-direction: row;
+      align-items: end;
+      justify-content: space-between;
+
+      .column-1 {
+        flex: 1;
+        inline-size: auto;
+      }
+      .column-2 {
+        flex: none;
+        inline-size: auto;
+
+        aspect-ratio: auto;
+        border-radius: 0;
+        overflow: visible;
+        position: static;
+      }
+
+      @media (width <= bkp(lg)) {
+        flex-direction: column;
+        align-items: revert;
+        justify-content: revert;
+      }
+    }
+  }
+}
