@@ -9,6 +9,7 @@ type Alignment = "inherit" | "start" | "center" | "end";
 type Props<T extends ElementType = "div"> = PolymorphicProps<
   T,
   {
+    variant?: "primary" | "cta-primary";
     alignment?: ScreenSizes<Alignment>;
     hidden?: boolean;
   }
@@ -18,6 +19,7 @@ type Props<T extends ElementType = "div"> = PolymorphicProps<
  * @props `alignment` `tag` `hidden`
  */
 export default function ContentWrap<T extends ElementType = "div">({
+  variant = "primary",
   alignment,
   tag,
   hidden = false,
@@ -45,7 +47,12 @@ export default function ContentWrap<T extends ElementType = "div">({
   }
 
   return (
-    <Tag className={clsx("content-wrap", className)} style={style} {...rest}>
+    <Tag
+      className={clsx("content-wrap", className)}
+      data-variant={variant !== "primary" ? variant : undefined}
+      style={style}
+      {...rest}
+    >
       {children}
     </Tag>
   );

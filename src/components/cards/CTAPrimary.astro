@@ -1,0 +1,91 @@
+---
+import starLeafVectore from "$/assets/images/star-leaf-vector.svg";
+import { getImage } from "astro:assets";
+import Img from "../media/img/img";
+import ContentWrap from "../structure/content-wrap/content-wrap";
+import HStack from "../structure/h-stack/h-stack";
+import Eyebrow from "../typography/eyebrow/eyebrow";
+import Text from "../typography/text/text";
+import Button from "../ui/button/button";
+
+const optPattern = await getImage({
+  src: starLeafVectore,
+  format: "svg",
+});
+---
+
+<ContentWrap variant="cta-primary">
+  <Eyebrow>START ONLINE CONSULTATION</Eyebrow>
+
+  <Text tag="h1" textStyle="h1" maxWidth={16}>
+    Ready to feel better?
+  </Text>
+
+  <Text tag="p" textStyle="md" maxWidth={45}>
+    Start your online consultation today. It takes a few minutes, and a
+    clinician reviews every answer.
+  </Text>
+
+  <HStack variant="button-wrap">
+    <Button href="/contact">
+      Start Your Consultation
+      <Button.Icon />
+    </Button>
+  </HStack>
+
+  <div class="cta-primary-pattern-wrap">
+    <Img
+      className="cta-primary-pattern is-secondary"
+      imageFit="cover-transparent"
+      src={optPattern.src}
+      alt=""
+      {...optPattern.attributes}
+    />
+    <Img
+      className="cta-primary-pattern"
+      imageFit="cover-transparent"
+      src={optPattern.src}
+      alt=""
+      {...optPattern.attributes}
+    />
+  </div>
+</ContentWrap>
+
+<style is:global>
+  @layer components {
+    .cta-primary-pattern-wrap {
+      display: flex;
+      justify-content: space-between;
+      inline-size: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      z-index: var(--z-below);
+      pointer-events: none;
+      user-select: none;
+
+      .cta-primary-pattern {
+        inline-size: 14rem;
+        block-size: 14rem;
+        transform: translate(30%, -40%);
+
+        @media (width <= bkp(md)) {
+          transform: translate(40%, -70%);
+        }
+      }
+
+      .cta-primary-pattern.is-secondary {
+        margin-block-start: auto;
+        transform: translate(-30%, 40%);
+
+        @media (width <= bkp(md)) {
+          transform: translate(-40%, 70%);
+        }
+      }
+
+      @media (width <= bkp(sm)) {
+        display: none;
+      }
+    }
+  }
+</style>

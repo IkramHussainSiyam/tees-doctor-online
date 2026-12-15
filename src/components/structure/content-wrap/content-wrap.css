@@ -20,5 +20,22 @@
     @media (width <= bkp(sm)) {
       --_alignment: var(--_alignment-sm);
     }
+
+    &[data-variant="cta-primary"] {
+      --_alignment: center;
+
+      padding: var(--sp-sec-sm);
+      overflow: clip;
+      position: relative;
+      z-index: var(--z-raised);
+      background-color: var(--bg-1);
+      color: var(--text-1);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-secondary);
+
+      @media (width <= bkp(sm)) {
+        padding-inline: 1.5rem;
+      }
+    }
   }
 }

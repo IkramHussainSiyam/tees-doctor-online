@@ -6,11 +6,13 @@ import CardMain from "$/components/cards/CardMain.astro";
 import CardSecondary from "$/components/cards/CardSecondary.astro";
 import CardSimple from "$/components/cards/CardSimple.astro";
 import CardTertiary from "$/components/cards/CardTertiary.astro";
+import CtaPrimary from "$/components/cards/CTAPrimary.astro";
 import ListCard from "$/components/cards/ListCard.astro";
 import StatCard from "$/components/cards/StatCard.astro";
 import TeamCard from "$/components/cards/TeamCard.astro";
 import IconCheckCircle from "$/components/icons/IconCheckCircle.astro";
 import BgImage1 from "$/components/images/BGImage1.astro";
+import BgImage2 from "$/components/images/BGImage2.astro";
 import BGImage4 from "$/components/images/BGImage4.astro";
 import BgImageDark from "$/components/images/BGImageDark.astro";
 import HeroImage from "$/components/images/HeroImage.astro";
@@ -477,7 +479,7 @@ const optPostImageExample = await getImage({
     </Container>
   </Section>
 
-  <!-- Section Safe Care -->
+  <!-- Section FAQ -->
   <Section variant="gray" spaceTop="sm">
     <Container>
       <Layout variant="columns">
@@ -532,6 +534,16 @@ const optPostImageExample = await getImage({
           </Grid>
         </Layout.Column2>
       </Layout>
+    </Container>
+  </Section>
+
+  <!-- Section CTA -->
+  <Section variant="gray" spaceTop="none">
+    <BGSlot>
+      <BgImage2 />
+    </BGSlot>
+    <Container>
+      <CtaPrimary />
     </Container>
   </Section>
 </BaseLayout>
