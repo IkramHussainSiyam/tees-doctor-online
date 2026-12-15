@@ -1,5 +1,7 @@
 ---
-import doctorImage from "$/assets/images/profile-exmaple-image.jpg";
+import postImageExample from "$/assets/images/post-image-example.jpg";
+import profileImageExample from "$/assets/images/profile-exmaple-image.jpg";
+import BlogCard from "$/components/cards/BlogCard.astro";
 import CardMain from "$/components/cards/CardMain.astro";
 import CardSecondary from "$/components/cards/CardSecondary.astro";
 import CardSimple from "$/components/cards/CardSimple.astro";
@@ -26,9 +28,15 @@ import BaseLayout from "$/layouts/BaseLayout.astro";
 import { getImage } from "astro:assets";
 
 const optProfileImage = await getImage({
-  src: doctorImage,
+  src: profileImageExample,
   width: 500,
   height: 500,
+});
+
+const optPostImageExample = await getImage({
+  src: postImageExample,
+  width: 600,
+  height: 600,
 });
 ---
 
@@ -130,7 +138,7 @@ const optProfileImage = await getImage({
     </Container>
   </Section>
 
-  <!-- Section Care -->
+  <!-- Section Treatments -->
   <Section>
     <BGSlot>
       <BgImage1 />
@@ -402,5 +410,69 @@ const optProfileImage = await getImage({
       </Layout>
     </Container>
   </Section>
+
+  <!-- Section Treatments -->
+  <Section>
+    <Container>
+      <Layout variant="content-apart">
+        <Layout.Column1>
+          <Eyebrow>ADVICE HUB</Eyebrow>
+          <Text tag="h2" textStyle="h2" maxWidth={18}>
+            Guides to support your health
+          </Text>
+          <Text tag="p" textStyle="md" maxWidth={45}>
+            Care without the waiting room. Most assessments take 5 to 8 minutes.
+          </Text>
+        </Layout.Column1>
+        <Layout.Column2>
+          <HStack variant="button-wrap">
+            <Button href="/blogs">
+              View All Advices
+              <Button.Icon />
+            </Button>
+          </HStack>
+        </Layout.Column2>
+      </Layout>
+
+      <Grid
+        variant="columns"
+        colCount={{ base: 3, lg: 2, sm: 1 }}
+        className="gap-row-8"
+      >
+        <BlogCard
+          title="Planning a trip? Malaria prevention and jet lag basics"
+          description="Discover simple yet powerful techniques to prioritize your mental, emotional & physical well-being."
+          category="Self-care"
+          date="Jun 12, 2024"
+          link="/blogs/1"
+
+          src={optPostImageExample.src}
+          alt="Weight Loss Management"
+          {...optPostImageExample.attributes}
+        />
+        <BlogCard
+          title="Planning a trip? Malaria prevention and jet lag basics"
+          description="Discover simple yet powerful techniques to prioritize your mental, emotional & physical well-being."
+          category="Self-care"
+          date="Jun 12, 2024"
+          link="/blogs/1"
+
+          src={optPostImageExample.src}
+          alt="Weight Loss Management"
+          {...optPostImageExample.attributes}
+        />
+        <BlogCard
+          title="Planning a trip? Malaria prevention and jet lag basics"
+          description="Discover simple yet powerful techniques to prioritize your mental, emotional & physical well-being."
+          category="Self-care"
+          date="Jun 12, 2024"
+          link="/blogs/1"
+
+          src={optPostImageExample.src}
+          alt="Weight Loss Management"
+          {...optPostImageExample.attributes}
+        />
+      </Grid>
+    </Container>
+  </Section>
 </BaseLayout>
-d

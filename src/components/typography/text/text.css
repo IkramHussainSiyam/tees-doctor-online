@@ -3,7 +3,6 @@
     --_mw: revert;
     --_margin: 0;
 
-    inline-size: 100%;
     max-inline-size: var(--_mw);
     margin-block-end: var(--_margin);
 

@@ -1,0 +1,99 @@
+---
+import Text from "$/components/typography/text/text";
+import type { ElementType } from "react";
+import Img, { type ImgProps } from "../media/img/img";
+import ContentWrap from "../structure/content-wrap/content-wrap";
+import HStack from "../structure/h-stack/h-stack";
+import Badge from "../ui/badge/badge";
+
+type Props = ImgProps & {
+  title: string;
+  titleTag?: ElementType;
+  description: string;
+  category: string;
+  date: string;
+  link: string;
+};
+
+const {
+  title,
+  titleTag = "h3",
+  description,
+  category,
+  date,
+  link,
+
+  ...imageProps
+} = Astro.props;
+---
+
+<a href={link} class="blog-card">
+  <Img {...imageProps} radius="sm" />
+
+  <div class="blog-card-content">
+    <ContentWrap>
+      <Text
+        tag={titleTag}
+        textStyle="h5"
+        maxWidth={0}
+        margin="1"
+        className="fw-primary-medium"
+      >
+        {title}
+      </Text>
+      <Text
+        tag={"p"}
+        textStyle="md"
+        maxWidth={0}
+        margin="none"
+        className="text-color-accent"
+      >
+        {description}
+      </Text>
+    </ContentWrap>
+
+    <HStack variant="button-wrap" className="align-self-start">
+      <Badge>{category}</Badge>
+      <Text
+        tag={"span"}
+        textStyle="md"
+        maxWidth={0}
+        margin="none"
+        className="text-color-accent"
+      >
+        {date}
+      </Text>
+    </HStack>
+  </div>
+</a>
+
+<style is:global>
+  @layer components {
+    .blog-card {
+      display: flex;
+      flex-direction: column;
+      row-gap: var(--sp-4);
+      padding: 0;
+
+      background-color: transparent;
+      color: var(--text-1);
+
+      border: none;
+      border-radius: 0;
+
+      .blog-card-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        row-gap: var(--sp-4);
+      }
+
+      > :first-child {
+        margin-block-start: 0;
+      }
+      > :last-child {
+        margin-block-end: 0;
+      }
+    }
+  }
+</style>
