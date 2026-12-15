@@ -8,6 +8,7 @@ type LayoutProps = {
     | "stacked"
     | "stacked-center"
     | "columns"
+    | "columns-5x7"
     | "columns-reverse"
     | "columns-center"
     | "columns-reverse-center"

@@ -1,0 +1,55 @@
+---
+import Text from "$/components/typography/text/text";
+import type { HTMLAttributes } from "astro/types";
+import type { ElementType } from "react";
+
+type Props = HTMLAttributes<"div"> & {
+  title: string;
+  titleTag?: ElementType;
+  description: string;
+};
+
+const {
+  title = "18%",
+  titleTag = "h3",
+  description = "conditions treated online",
+} = Astro.props;
+---
+
+<div class="card-simple">
+  <Text tag={titleTag} textStyle="h3" maxWidth={0} margin="none">
+    {title}
+  </Text>
+
+  <Text
+    tag={"p"}
+    textStyle="md"
+    maxWidth={0}
+    margin="none"
+    className="text-color-accent"
+  >
+    {description}
+  </Text>
+</div>
+
+<style is:global>
+  @layer components {
+    .card-simple {
+      display: flex;
+      flex-direction: column;
+      row-gap: 1rem;
+
+      &:not(:last-child) {
+        padding-block-end: 2rem;
+        border-block-end: var(--border-size-sm) solid var(--border-2);
+      }
+
+      > :first-child {
+        margin-block-start: 0;
+      }
+      > :last-child {
+        margin-block-end: 0;
+      }
+    }
+  }
+</style>

@@ -9,6 +9,7 @@ import type { ComponentPropsWithRef } from "react";
 import "./section.css";
 
 type Props = ComponentPropsWithRef<"section"> & {
+  variant?: "white" | "gray" | "clipped";
   theme?: Theme;
   spaceTop?: SectionSpace;
   spaceBottom?: SectionSpace;
@@ -21,6 +22,7 @@ type Props = ComponentPropsWithRef<"section"> & {
  * @props `theme` `spaceTop` `spaceBottom` `fullHeight` `rowGap` `hidden`
  */
 export default function Section({
+  variant = "white",
   theme,
   spaceTop,
   spaceBottom,
@@ -61,6 +63,7 @@ export default function Section({
     <section
       className={clsx("section", className)}
       data-theme={theme}
+      data-variant={variant !== "white" ? variant : undefined}
       style={style}
       {...rest}
     >

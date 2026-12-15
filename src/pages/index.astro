@@ -1,8 +1,10 @@
 ---
 import CardMain from "$/components/cards/CardMain.astro";
 import CardSecondary from "$/components/cards/CardSecondary.astro";
+import CardSimple from "$/components/cards/CardSimple.astro";
 import CardTertiary from "$/components/cards/CardTertiary.astro";
 import ListCard from "$/components/cards/ListCard.astro";
+import StatCard from "$/components/cards/StatCard.astro";
 import IconCheckCircle from "$/components/icons/IconCheckCircle.astro";
 import BgImage1 from "$/components/images/BGImage1.astro";
 import BGImage4 from "$/components/images/BGImage4.astro";
@@ -212,7 +214,7 @@ import BaseLayout from "$/layouts/BaseLayout.astro";
   </Section>
 
   <!-- Section How It Works -->
-  <Section>
+  <Section variant="gray">
     <Container>
       <Layout variant="content-apart">
         <Layout.Column1>
@@ -251,6 +253,55 @@ import BaseLayout from "$/layouts/BaseLayout.astro";
           serial="03"
         />
       </Grid>
+    </Container>
+  </Section>
+
+  <!-- Section Why Tees -->
+  <Section variant="gray" spaceTop="sm">
+    <Container>
+      <Layout variant="content-apart">
+        <Layout.Column1>
+          <Eyebrow>WHY TEES ONLINE DOCTOR</Eyebrow>
+          <Text tag="h2" textStyle="h2" maxWidth={18}>
+            Safe, Supported & Accountable
+          </Text>
+        </Layout.Column1>
+        <Layout.Column2>
+          <Text tag="p" textStyle="md" maxWidth={35}>
+            Convenient care with real clinical accountability, from a team based
+            in Teesside.
+          </Text>
+        </Layout.Column2>
+      </Layout>
+
+      <Layout variant="columns-5x7">
+        <Layout.Column1>
+          <Grid variant="columns" colCount={{ base: 1 }} className="gap-8">
+            <StatCard title="19" description="conditions treated online" />
+            <StatCard title="18+" description="adults across the UK" />
+            <StatCard
+              title="Every"
+              description="assessment reviewed by a UK-registered clinician"
+            />
+          </Grid>
+        </Layout.Column1>
+        <Layout.Column2>
+          <Grid variant="columns" colCount={{ base: 1 }} className="gap-8">
+            <CardSimple
+              title="Real clinicians, real accountability"
+              description="No waiting rooms. Treatment is dispensed by a registered pharmacy and delivered in plain, unbranded packaging. Delivery fees are shown before you pay."
+            />
+            <CardSimple
+              title="Safe & Supported"
+              description="Prescriptions are issued only where clinically appropriate, and we will tell you in clear terms if online care is not right for you. You can contact our team with questions after your order."
+            />
+            <CardSimple
+              title="Discreet & convenient"
+              description="No waiting rooms. Treatment is dispensed by a registered pharmacy and delivered in plain, unbranded packaging. Delivery fees are shown before you pay."
+            />
+          </Grid>
+        </Layout.Column2>
+      </Layout>
     </Container>
   </Section>
 </BaseLayout>

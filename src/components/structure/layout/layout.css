@@ -14,6 +14,7 @@
     .column-1 {
       --_alignment: start;
 
+      inline-size: 100%;
       display: flex;
       flex-direction: column;
 
@@ -21,8 +22,6 @@
       justify-content: var(--_alignment);
       justify-items: var(--_alignment);
       text-align: var(--_alignment);
-
-      inline-size: 100%;
     }
 
     .column-2 {
@@ -130,6 +129,19 @@
         flex-direction: column;
         align-items: revert;
         justify-content: revert;
+      }
+    }
+
+    &[data-variant="columns-5x7"] {
+      @media (width >= bkp(lg)) {
+        flex-direction: row;
+
+        .column-1 {
+          max-inline-size: calc(100% / var(--site-column-count) * 5);
+        }
+        .column-2 {
+          max-inline-size: calc(100% / var(--site-column-count) * 7);
+        }
       }
     }
   }

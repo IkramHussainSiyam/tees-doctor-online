@@ -36,10 +36,6 @@
   border-radius: var(--radius-md);
   border: var(--border-size-sm) solid var(--border-1);
 
-  :is(h2, h3, h4, h5, h6, p) {
-    text-box: var(--text-trim);
-  }
-
   > :first-child {
     margin-block-start: 0;
   }
