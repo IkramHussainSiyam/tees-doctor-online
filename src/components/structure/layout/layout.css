@@ -30,31 +30,6 @@
       border-radius: var(--radius-md);
       overflow: clip;
       position: relative;
-
-      &:not(:has(> :is(.image-wrap, .video, .overlay))) {
-        aspect-ratio: auto;
-        border-radius: 0;
-        overflow: visible;
-        position: initial;
-      }
-
-      & > :is(.image-wrap, .video, .overlay) {
-        aspect-ratio: unset;
-        inline-size: 100%;
-        max-inline-size: 100%;
-        position: absolute;
-        inset: 0;
-      }
-    }
-
-    .column-1,
-    .column-2 {
-      > :first-child {
-        margin-block-start: 0;
-      }
-      > :last-child {
-        margin-block-end: 0;
-      }
     }
 
     &[data-variant="stacked-center"] {
@@ -143,6 +118,31 @@
           max-inline-size: calc(100% / var(--site-column-count) * 7);
         }
       }
+    }
+
+    .column-1,
+    .column-2 {
+      > :first-child {
+        margin-block-start: 0;
+      }
+      > :last-child {
+        margin-block-end: 0;
+      }
+    }
+
+    .column-2:not(:has(> :is(.image-wrap, .video, .overlay))) {
+      aspect-ratio: auto;
+      border-radius: 0;
+      overflow: visible;
+      position: initial;
+    }
+
+    .column-2 > :is(.image-wrap, .video, .overlay) {
+      aspect-ratio: unset;
+      inline-size: 100%;
+      max-inline-size: 100%;
+      position: absolute;
+      inset: 0;
     }
   }
 }

@@ -1,0 +1,65 @@
+---
+import Text from "$/components/typography/text/text";
+import type { ElementType } from "react";
+import Img, { type ImgProps } from "../media/img/img";
+
+type Props = ImgProps & {
+  name: string;
+  nameTag?: ElementType;
+  role: string;
+};
+
+const {
+  title = "John Doe",
+  nameTag = "h3",
+  role = "Sexologist",
+
+  ...imageProps
+} = Astro.props;
+---
+
+<div class="profile-card">
+  <Img {...imageProps} radius="sm" variant="square-1x1" />
+
+  <div class="profile-card-content">
+    <Text tag={nameTag} textStyle="h5" maxWidth={0} margin="none">
+      {title}
+    </Text>
+    <Text
+      tag={"p"}
+      textStyle="md"
+      maxWidth={0}
+      margin="none"
+      className="text-color-accent"
+    >
+      {role}
+    </Text>
+  </div>
+</div>
+
+<style is:global>
+  @layer components {
+    .profile-card {
+      display: flex;
+      flex-direction: column;
+      row-gap: 0.5rem;
+
+      padding: 0.2rem;
+
+      border: var(--border-size-sm) solid var(--border-2);
+      border-radius: var(--radius-sm);
+
+      > :first-child {
+        margin-block-start: 0;
+      }
+      > :last-child {
+        margin-block-end: 0;
+      }
+    }
+
+    .profile-card-content {
+      padding-block: 0.5rem;
+      padding-inline: 1rem;
+    }
+  }
+</style>

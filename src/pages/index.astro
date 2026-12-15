@@ -1,10 +1,12 @@
 ---
+import doctorImage from "$/assets/images/profile-exmaple-image.jpg";
 import CardMain from "$/components/cards/CardMain.astro";
 import CardSecondary from "$/components/cards/CardSecondary.astro";
 import CardSimple from "$/components/cards/CardSimple.astro";
 import CardTertiary from "$/components/cards/CardTertiary.astro";
 import ListCard from "$/components/cards/ListCard.astro";
 import StatCard from "$/components/cards/StatCard.astro";
+import TeamCard from "$/components/cards/TeamCard.astro";
 import IconCheckCircle from "$/components/icons/IconCheckCircle.astro";
 import BgImage1 from "$/components/images/BGImage1.astro";
 import BGImage4 from "$/components/images/BGImage4.astro";
@@ -20,6 +22,13 @@ import List from "$/components/typography/list/list";
 import Text from "$/components/typography/text/text";
 import Button from "$/components/ui/button/button";
 import BaseLayout from "$/layouts/BaseLayout.astro";
+import { getImage } from "astro:assets";
+
+const optProfileImage = await getImage({
+  src: doctorImage,
+  width: 500,
+  height: 500,
+});
 ---
 
 <BaseLayout
@@ -298,6 +307,51 @@ import BaseLayout from "$/layouts/BaseLayout.astro";
             <CardSimple
               title="Discreet & convenient"
               description="No waiting rooms. Treatment is dispensed by a registered pharmacy and delivered in plain, unbranded packaging. Delivery fees are shown before you pay."
+            />
+          </Grid>
+        </Layout.Column2>
+      </Layout>
+    </Container>
+  </Section>
+
+  <!-- Section Team -->
+  <Section variant="gray" spaceTop="sm">
+    <Container>
+      <Layout variant="columns-center">
+        <Layout.Column1>
+          <Eyebrow>MEET YOUR CLINICIANS</Eyebrow>
+
+          <Text tag="h1" textStyle="h1" maxWidth={20}>
+            Real People. Real Accountability.
+          </Text>
+
+          <Text tag="p" textStyle="md" maxWidth={45}>
+            Every assessment is reviewed by a UK-registered clinician working to
+            clear clinical governance. Our founding clinicians have worked
+            across the NHS and private practice.
+          </Text>
+
+          <HStack variant="button-wrap" className="mbe-8">
+            <Button href="/contact" variant="primary">
+              Meet The Full Team <Button.Icon />
+            </Button>
+          </HStack>
+        </Layout.Column1>
+        <Layout.Column2>
+          <Grid variant="columns" colCount={{ lg: 2, sm: 1 }}>
+            <TeamCard
+              name="John Doe"
+              role="Cardiologist"
+              src={optProfileImage.src}
+              alt="John Doe"
+              {...optProfileImage.attributes}
+            />
+            <TeamCard
+              name="John Doe"
+              role="Cardiologist"
+              src={optProfileImage.src}
+              alt="John Doe"
+              {...optProfileImage.attributes}
             />
           </Grid>
         </Layout.Column2>
