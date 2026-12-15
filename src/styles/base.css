@@ -35,6 +35,12 @@
   --focus-offset: 0.25rem;
 
   /* -------------------------- */
+  /* --- Shadows  */
+  /* -------------------------- */
+
+  --shadow-main: rgba(0, 0, 0, 0.05) 0px 10px 30px;
+
+  /* -------------------------- */
   /* --- Nav & Banner  */
   /* -------------------------- */
 
@@ -54,6 +60,7 @@
   --sp-sec-sm: fluid(6rem, 3.5rem);
   --sp-sec-md: fluid(7.5rem, 4.5rem);
   --sp-sec-lg: fluid(8rem, 5.5rem);
+  --sp-sec-siteMargin: var(--site-margin);
   --sp-sec-header: calc(var(--header-total) + var(--sp-sec-md));
 
   /* -------------------------- */
@@ -104,6 +111,7 @@
   --ls-tight: -0.02em;
   --ls-normal: 0em;
   --ls-loose: 0.02em;
+  --ls-wide: 0.05em;
 
   /* -------------------------- */
   /* --- Font Family  */
@@ -136,7 +144,7 @@
   --ts-lg-tt: none;
   --ts-lg-tw: pretty;
   --ts-lg-ls: var(--ls-normal);
-  --ts-lg-margin: var(--sp-4);
+  --ts-lg-margin: var(--sp-5);
 
   /* ---------- MD ---------- */
 
@@ -147,7 +155,7 @@
   --ts-md-tt: none;
   --ts-md-tw: pretty;
   --ts-md-ls: var(--ls-normal);
-  --ts-md-margin: var(--sp-4);
+  --ts-md-margin: var(--sp-5);
 
   /* ---------- SM ---------- */
 
@@ -158,7 +166,7 @@
   --ts-sm-tt: none;
   --ts-sm-tw: pretty;
   --ts-sm-ls: var(--ls-normal);
-  --ts-sm-margin: var(--sp-4);
+  --ts-sm-margin: var(--sp-5);
 
   /* ---------- Display ---------- */
 
@@ -169,7 +177,7 @@
   --ts-display-tt: none;
   --ts-display-tw: balance;
   --ts-display-ls: var(--ls-tight);
-  --ts-display-margin: var(--sp-5);
+  --ts-display-margin: var(--sp-6);
 
   /* ---------- H1 ---------- */
 
@@ -180,7 +188,7 @@
   --ts-h1-tt: none;
   --ts-h1-tw: balance;
   --ts-h1-ls: var(--ls-tight);
-  --ts-h1-margin: var(--sp-5);
+  --ts-h1-margin: var(--sp-6);
 
   /* ---------- H2 ---------- */
 
@@ -191,7 +199,7 @@
   --ts-h2-tt: none;
   --ts-h2-tw: balance;
   --ts-h2-ls: var(--ls-tight);
-  --ts-h2-margin: var(--sp-5);
+  --ts-h2-margin: var(--sp-6);
 
   /* ---------- H3 ---------- */
 
@@ -202,7 +210,7 @@
   --ts-h3-tt: none;
   --ts-h3-tw: pretty;
   --ts-h3-ls: var(--ls-tight);
-  --ts-h3-margin: var(--sp-5);
+  --ts-h3-margin: var(--sp-6);
 
   /* ---------- H4 ---------- */
 
@@ -213,7 +221,7 @@
   --ts-h4-tt: none;
   --ts-h4-tw: pretty;
   --ts-h4-ls: var(--ls-normal);
-  --ts-h4-margin: var(--sp-5);
+  --ts-h4-margin: var(--sp-6);
 
   /* ---------- H5 ---------- */
 
@@ -224,7 +232,7 @@
   --ts-h5-tt: none;
   --ts-h5-tw: pretty;
   --ts-h5-ls: var(--ls-normal);
-  --ts-h5-margin: var(--sp-4);
+  --ts-h5-margin: var(--sp-5);
 
   /* ---------- H6 ---------- */
 
@@ -235,7 +243,7 @@
   --ts-h6-tt: none;
   --ts-h6-tw: pretty;
   --ts-h6-ls: var(--ls-normal);
-  --ts-h6-margin: var(--sp-4);
+  --ts-h6-margin: var(--sp-5);
 
   /* -------------------------- */
   /* --- Color Swatch  */
@@ -302,7 +310,7 @@
   --btn-1-border-hover: var(--btn-1-bg-hover);
 
   --btn-1-icon-bg: var(--clr-white);
-  --btn-1-icon-bg-hover: var(--btn-1-bg);
+  --btn-1-icon-text: var(--btn-1-bg);
 
   /* -- Secondary -- */
 
@@ -316,7 +324,7 @@
   --btn-2-border-hover: var(--btn-2-border);
 
   --btn-2-icon-bg: var(--clr-green-main);
-  --btn-2-icon-bg-hover: var(--clr-white);
+  --btn-2-icon-text: var(--clr-white);
 
   /* -- Link -- */
 
@@ -364,7 +372,7 @@
   --btn-1-border-hover: var(--btn-1-bg-hover);
 
   --btn-1-icon-bg: var(--clr-white);
-  --btn-1-icon-bg-hover: var(--btn-1-bg);
+  --btn-1-icon-text: var(--btn-1-bg);
 
   /* -- Secondary -- */
 
@@ -378,7 +386,7 @@
   --btn-2-border-hover: var(--btn-2-border);
 
   --btn-2-icon-bg: var(--clr-green-main);
-  --btn-2-icon-bg-hover: var(--clr-white);
+  --btn-2-icon-text: var(--clr-white);
 
   /* -- Link -- */
 
@@ -426,7 +434,7 @@
   --btn-1-border-hover: var(--btn-1-bg-hover);
 
   --btn-1-icon-bg: var(--clr-white);
-  --btn-1-icon-bg-hover: var(--btn-1-bg);
+  --btn-1-icon-text: var(--btn-1-bg);
 
   /* -- Secondary -- */
 
@@ -440,7 +448,7 @@
   --btn-2-border-hover: var(--btn-2-border);
 
   --btn-2-icon-bg: var(--clr-green-main);
-  --btn-2-icon-bg-hover: var(--clr-white);
+  --btn-2-icon-text: var(--clr-white);
 
   /* -- Link -- */
 

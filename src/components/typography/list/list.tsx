@@ -7,6 +7,7 @@ import "./list.css";
 type ListProps<T extends ElementType = "ul"> = PolymorphicProps<
   T,
   {
+    variant?: "primary" | "secondary";
     hidden?: boolean;
   }
 >;
@@ -15,8 +16,9 @@ type ListProps<T extends ElementType = "ul"> = PolymorphicProps<
  * @props `tag` `hidden`
  */
 export default function List<T extends ElementType = "ul">({
-  tag,
+  variant = "primary",
   hidden = false,
+  tag,
 
   className,
   children,
@@ -29,7 +31,11 @@ export default function List<T extends ElementType = "ul">({
   }
 
   return (
-    <Tag className={clsx("list-component", className)} {...rest}>
+    <Tag
+      className={clsx("list-component", className)}
+      data-variant={variant !== "primary" ? variant : undefined}
+      {...rest}
+    >
       {children}
     </Tag>
   );
@@ -37,6 +43,7 @@ export default function List<T extends ElementType = "ul">({
 
 type ListItemProps = ComponentPropsWithRef<"li"> & {
   hidden?: boolean;
+  variant?: "secondary";
 };
 
 List.Item = function ListItem({

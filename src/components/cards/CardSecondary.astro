@@ -1,0 +1,82 @@
+---
+import IconArrowRight from "$/components/icons/IconArrowRight.astro";
+import Text from "$/components/typography/text/text";
+import type { HTMLAttributes } from "astro/types";
+import type { ElementType } from "react";
+import IconCheckCircle from "../icons/IconCheckCircle.astro";
+import List from "../typography/list/list";
+import Button from "../ui/button/button";
+
+type Props = HTMLAttributes<"div"> & {
+  title: string;
+  titleTag?: ElementType;
+  description: string;
+  list: Array<string>;
+
+  buttonText?: string;
+  buttonLink: string;
+};
+
+const {
+  title,
+  titleTag = "h3",
+  description = "00%",
+  list = ["List Item 1", "List Item 2"],
+  buttonText = "Browse Treatments",
+  buttonLink = "/",
+} = Astro.props;
+---
+
+<article class="card-secondary | card">
+  <Text tag={titleTag} textStyle="h3" maxWidth={0} margin="none">
+    {title}
+  </Text>
+
+  <Text
+    tag={"p"}
+    textStyle="md"
+    maxWidth={0}
+    margin="none"
+    className="text-color-accent"
+  >
+    {description}
+  </Text>
+
+  <List>
+    {list.map((item) => (
+      <List.Item>
+        <List.Icon>
+          <IconCheckCircle />
+        </List.Icon>
+
+        {item}
+      </List.Item>
+    ))}
+  </List>
+
+  <Button variant="link" href={buttonLink} className="mbs-2">
+    {buttonText}
+
+    <Button.Icon>
+      <IconArrowRight />
+    </Button.Icon>
+  </Button>
+</article>
+
+<style is:global>
+  @layer components {
+    .card-secondary {
+      --_row-gap: var(--sp-6);
+
+      justify-content: space-between;
+      padding: var(--sp-7);
+
+      background-color: var(--bg-1);
+      color: var(--text-1);
+
+      border: none;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-main);
+    }
+  }
+</style>

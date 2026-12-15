@@ -6,8 +6,9 @@
     align-items: center;
     column-gap: var(--_col-gap);
 
-    padding-block: fluid(1rem, 0.75rem);
-    padding-inline: fluid(1.75rem, 1.5rem);
+    padding-block: 0.25rem;
+    padding-inline-start: 1.75rem;
+    padding-inline-end: 0.25rem;
 
     position: relative;
 
@@ -22,10 +23,30 @@
     transition: 200ms ease;
     transition-property: background-color, color, border-color;
 
+    .button-icon-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 2.88rem;
+      aspect-ratio: var(--ratio-1x1);
+      margin-inline-start: 0.75rem;
+      border-radius: var(--radius-round);
+    }
+
+    .button-icon {
+      inline-size: 1.5rem;
+      color: inherit;
+    }
+
     &[data-variant="primary"] {
       background-color: var(--btn-1-bg);
       color: var(--btn-1-text);
       border-color: var(--btn-1-border);
+
+      .button-icon-wrap {
+        background-color: var(--btn-1-icon-bg);
+        color: var(--btn-1-icon-text);
+      }
 
       @media (hover: hover) {
         &:hover {
@@ -41,6 +62,11 @@
       color: var(--btn-2-text);
       border-color: var(--btn-2-border);
 
+      .button-icon-wrap {
+        background-color: var(--btn-2-icon-bg);
+        color: var(--btn-2-icon-text);
+      }
+
       @media (hover: hover) {
         &:hover {
           background-color: var(--btn-2-bg-hover);
@@ -51,13 +77,30 @@
     }
 
     &[data-variant="link"] {
+      --_col-gap: var(--sp-1);
+
       background-color: transparent;
       color: var(--link-text);
       border-color: var(--link-border);
 
       padding-inline: 0;
       padding-block-start: 0;
-      padding-block-end: 0.75rem;
+      padding-block-end: 0.625rem;
+
+      border-radius: 0;
+      border-inline: none;
+      border-block-start: none;
+
+      .button-icon-wrap {
+        inline-size: revert;
+        aspect-ratio: revert;
+        margin-inline-start: 0;
+        border-radius: 0;
+      }
+
+      .button-icon {
+        inline-size: 1.25rem;
+      }
 
       @media (hover: hover) {
         &:hover {
@@ -66,9 +109,5 @@
         }
       }
     }
-  }
-
-  .button-icon {
-    inline-size: 1.125rem;
   }
 }

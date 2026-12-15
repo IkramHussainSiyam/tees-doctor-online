@@ -1,6 +1,6 @@
 import type { PolymorphicProps } from "$/utils/types";
 import clsx from "clsx";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { ComponentPropsWithRef, ElementType } from "react";
 import "./button.css";
 
@@ -49,8 +49,8 @@ Button.Icon = function ButtonIcon({
   ...rest
 }: ButtonIconProps) {
   return (
-    <div className={clsx("button-icon | icon", className)} {...rest}>
-      {children || <ArrowRight />}
+    <div className={clsx("button-icon-wrap", className)} {...rest}>
+      {children || <ArrowUpRight className="button-icon | icon" />}
     </div>
   );
 };

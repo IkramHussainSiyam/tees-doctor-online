@@ -1,0 +1,11 @@
+---
+import bgImage1 from "$/assets/images/bg-image-1.webp";
+import { getImage } from "astro:assets";
+import Img from "../media/img/img";
+
+const optImage = await getImage({
+  src: bgImage1,
+});
+---
+
+<Img src={optImage.src} alt="" {...optImage.attributes} />

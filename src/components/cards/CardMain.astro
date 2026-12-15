@@ -1,0 +1,56 @@
+---
+import Text from "$/components/typography/text/text";
+import type { HTMLAttributes } from "astro/types";
+import type { ElementType } from "react";
+
+type Props = HTMLAttributes<"div"> & {
+  title: string;
+  subtitle?: string;
+  titleTag?: ElementType;
+  variant?: "primary" | "secondary";
+};
+
+const {
+  variant = "primary",
+  title,
+  titleTag = "h3",
+  subtitle = "00%",
+} = Astro.props;
+---
+
+<article
+  class="card-main | card"
+  data-variant={variant !== "primary" ? variant : undefined}
+>
+  <Text tag={titleTag} textStyle="h5" maxWidth={0}>
+    {title}
+  </Text>
+
+  {variant === "primary" && (
+    <Text tag={"p"} textStyle="display" maxWidth={0}>
+      {subtitle}
+    </Text>
+  )}
+
+  <slot />
+</article>
+
+<style is:global>
+  @layer components {
+    .card-main {
+      --_row-gap: var(--sp-5);
+
+      justify-content: space-between;
+      padding: var(--sp-7);
+
+      background-color: var(--text-brand);
+      color: var(--bg-1);
+
+      &[data-variant="secondary"] {
+        --_row-gap: var(--sp-2);
+
+        background-color: var(--text-1);
+      }
+    }
+  }
+</style>

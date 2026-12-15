@@ -1,0 +1,33 @@
+---
+import homeHeroImage from "$/assets/images/home-hero-image.jpg";
+import { getImage } from "astro:assets";
+import Img from "../media/img/img";
+
+const optImage = await getImage({
+  src: homeHeroImage,
+  width: 525,
+  height: 344,
+});
+---
+
+<Img
+  className="home-hero-image"
+  imagePosition={{ y: 0 }}
+  src={optImage.src}
+  alt={"A woman reciving percel from a delivery man"}
+  {...optImage.attributes}
+/>
+
+<style is:global>
+  @layer components {
+    .home-hero-image {
+      @media (width >= bkp(sm)) {
+        grid-column-end: span 2;
+      }
+
+      @media (width <= bkp(lg)) {
+        order: 3;
+      }
+    }
+  }
+</style>

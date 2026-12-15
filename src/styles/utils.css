@@ -3,14 +3,14 @@
 .text-color-1 {
   color: var(--text-1);
 }
-.text-color-2 {
-  color: var(--text-2);
+.text-color-accent {
+  color: var(--text-accent);
 }
-.text-color-3 {
-  color: var(--text-3);
+.text-color-muted {
+  color: var(--text-muted);
 }
-.text-color-highlight {
-  color: var(--text-highlight);
+.text-color-brand {
+  color: var(--text-brand);
 }
 
 .bg-color-1 {

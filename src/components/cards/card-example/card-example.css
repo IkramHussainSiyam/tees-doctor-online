@@ -1,5 +1,0 @@
-@layer components {
-  .card-example {
-    --_row-gap: var(--sp-3);
-  }
-}

@@ -20,6 +20,10 @@
       background-color: transparent;
     }
 
+    &[data-fit="cover-transparent"] {
+      background-color: transparent;
+    }
+
     &[data-variant="wide-2_39x1"] {
       aspect-ratio: var(--ratio-2_39x1);
     }

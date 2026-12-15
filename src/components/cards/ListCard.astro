@@ -1,0 +1,51 @@
+---
+import Text from "$/components/typography/text/text";
+import type { HTMLAttributes } from "astro/types";
+import IconCheckRadial from "../icons/IconCheckRadial.astro";
+
+type Props = HTMLAttributes<"div"> & {
+  title: string;
+};
+
+const { title = "Lorem ipsum" } = Astro.props;
+---
+
+<div class="list-card | card">
+  <div class="list-card-icon | icon">
+    <IconCheckRadial />
+  </div>
+
+  <Text tag={"p"} textStyle="lg" maxWidth={0}>
+    {title}
+  </Text>
+</div>
+
+<style is:global>
+  @layer components {
+    .list-card {
+      --_row-gap: var(--sp-2);
+      --_col-gap: var(--sp-2);
+
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      column-gap: var(--_col-gap);
+      row-gap: var(--_row-gap);
+      padding: var(--sp-5);
+      height: fit-content;
+
+      background-color: color-mix(
+        in srgb,
+        var(--clr-green-main) 10%,
+        transparent
+      );
+      color: var(--text-1);
+      border-color: var(--border-2);
+
+      .list-card-icon {
+        color: var(--clr-green-main);
+        width: 1.25rem;
+      }
+    }
+  }
+</style>

@@ -1,11 +1,212 @@
 ---
-import SectionHero from "$/components/sections/SectionHero.astro";
-import BaseLayout from "../layouts/BaseLayout.astro";
+import CardMain from "$/components/cards/CardMain.astro";
+import CardSecondary from "$/components/cards/CardSecondary.astro";
+import ListCard from "$/components/cards/ListCard.astro";
+import IconCheckCircle from "$/components/icons/IconCheckCircle.astro";
+import BgImage1 from "$/components/images/BGImage1.astro";
+import BGImage4 from "$/components/images/BGImage4.astro";
+import HeroImage from "$/components/images/HeroImage.astro";
+import BGSlot from "$/components/structure/bg-slot/bg-slot";
+import Container from "$/components/structure/container/container";
+import Grid from "$/components/structure/grid/grid";
+import HStack from "$/components/structure/h-stack/h-stack";
+import Layout from "$/components/structure/layout/layout";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import List from "$/components/typography/list/list";
+import Text from "$/components/typography/text/text";
+import Button from "$/components/ui/button/button";
+import BaseLayout from "$/layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
   title="Tees Doctor Online Web Framework - By Ikram"
   description="Discover Tees Doctor Online, a state-of-the-art flexible Webflow framework designed to build clean, scalable, and fully responsive websites with modular components and best practices."
 >
-  <SectionHero />
+  <!-- Section Hero -->
+  <Section spaceBottom="sm">
+    <BGSlot>
+      <BGImage4 />
+    </BGSlot>
+    <Container>
+      <Layout variant="stacked-center">
+        <Layout.Column1>
+          <Eyebrow>Regulated Online Clinic</Eyebrow>
+
+          <Text tag="h1" textStyle="h1" maxWidth={20}>
+            Healthcare that fits your life
+          </Text>
+
+          <Text tag="p" textStyle="md" maxWidth={45}>
+            See a UK-registered clinician online, with treatment delivered
+            discreetly to your door.
+          </Text>
+
+          <HStack variant="button-wrap" className="mbe-8">
+            <Button href="/contact" variant="primary">
+              Start Your Consultation <Button.Icon />
+            </Button>
+
+            <Button href="/contact" variant="secondary">
+              View All Treatments <Button.Icon />
+            </Button>
+          </HStack>
+
+          <Text tag="p" textStyle="h4" maxWidth={30}>
+            Led by clinicians based in Teesside, serving adults across the UK
+          </Text>
+        </Layout.Column1>
+        <Layout.Column2>
+          <Grid variant="columns" colCount={{ base: 4, lg: 2, sm: 1 }}>
+            <CardMain
+              title="Conditions treated online, with more in clinical review"
+              subtitle="11%"
+            />
+
+            <HeroImage />
+
+            <CardMain
+              variant="secondary"
+              title="Reviewed by UK-registered clinicians (AA, KL)"
+            >
+              <List variant="secondary">
+                <List.Item>
+                  <List.Icon>
+                    <IconCheckCircle />
+                  </List.Icon>
+                  Every assessment reviewed by a UK-registered clinician
+                </List.Item>
+
+                <List.Item>
+                  <List.Icon>
+                    <IconCheckCircle />
+                  </List.Icon>
+                  Prescribed only where it is clinically appropriate
+                </List.Item>
+
+                <List.Item>
+                  <List.Icon>
+                    <IconCheckCircle />
+                  </List.Icon>
+                  Dispensed by a registered pharmacy, sent in plain packaging
+                </List.Item>
+              </List>
+            </CardMain>
+          </Grid>
+        </Layout.Column2>
+      </Layout>
+    </Container>
+  </Section>
+
+  <!-- Section Card List -->
+  <Section spaceTop="sm" spaceBottom="sm">
+    <Container>
+      <Layout variant="stacked-center">
+        <Layout.Column1>
+          <Eyebrow variant="muted">Regulated and Registered</Eyebrow>
+        </Layout.Column1>
+        <Layout.Column2>
+          <HStack variant="list-card">
+            <ListCard title="Care Quality Commission" />
+            <ListCard title="UK-registered clinicians" />
+            <ListCard title="Secure, private health records" />
+            <ListCard title="UK-based support team for your needs" />
+          </HStack>
+        </Layout.Column2>
+      </Layout>
+    </Container>
+  </Section>
+
+  <!-- Section Care -->
+  <Section>
+    <BGSlot>
+      <BgImage1 />
+    </BGSlot>
+    <Container>
+      <Layout variant="content-apart">
+        <Layout.Column1>
+          <Eyebrow>Treatments</Eyebrow>
+          <Text tag="h2" textStyle="h2" maxWidth={18}>
+            Care for the conditions that matter to you
+          </Text>
+          <Text tag="p" textStyle="md" maxWidth={45}>
+            19 conditions across seven areas. Choose one to begin, and a
+            clinician will confirm whether treatment is suitable.
+          </Text>
+        </Layout.Column1>
+        <Layout.Column2>
+          <HStack variant="button-wrap">
+            <Button href="/treatments">
+              Browse All Treatments
+              <Button.Icon />
+            </Button>
+          </HStack>
+        </Layout.Column2>
+      </Layout>
+
+      <Grid variant="columns" colCount={{ base: 1 }}>
+        <Grid variant="columns" colCount={{ base: 3 }}>
+          <CardSecondary
+            title="Weight Loss Management"
+            description="Clinician-led support for long-term weight management."
+            list={["Weight loss management"]}
+            buttonLink="/treatment"
+          />
+          <CardSecondary
+            title="Weight Loss Management"
+            description="Clinician-led support for long-term weight management."
+            list={["Weight loss management", "Weight loss management"]}
+            buttonLink="/treatment"
+          />
+          <CardSecondary
+            title="Weight Loss Management"
+            description="Clinician-led support for long-term weight management."
+            list={[
+              "Weight loss management",
+              "Weight loss management",
+              "Weight loss management",
+              "Weight loss management",
+            ]}
+            buttonLink="/treatment"
+          />
+        </Grid>
+        <Grid variant="columns" colCount={{ base: 4 }}>
+          <CardSecondary
+            title="Weight Loss Management"
+            description="Clinician-led support for long-term weight management."
+            list={["Weight loss management"]}
+            buttonLink="/treatment"
+          />
+          <CardSecondary
+            title="Weight Loss Management"
+            description="Clinician-led support for long-term weight management."
+            list={["Weight loss management", "Weight loss management"]}
+            buttonLink="/treatment"
+          />
+          <CardSecondary
+            title="Weight Loss Management"
+            description="Clinician-led support for long-term weight management."
+            list={[
+              "Weight loss management",
+              "Weight loss management",
+              "Weight loss management",
+              "Weight loss management",
+            ]}
+            buttonLink="/treatment"
+          />
+          <CardSecondary
+            title="Weight Loss Management"
+            description="Clinician-led support for long-term weight management."
+            list={[
+              "Weight loss management",
+              "Weight loss management",
+              "Weight loss management",
+              "Weight loss management",
+            ]}
+            buttonLink="/treatment"
+          />
+        </Grid>
+      </Grid>
+    </Container>
+  </Section>
 </BaseLayout>

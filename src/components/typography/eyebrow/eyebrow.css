@@ -1,21 +1,14 @@
 @layer components {
   .eyebrow {
-    --_col-gap: var(--sp-2);
-
-    display: flex;
-    align-items: center;
-    column-gap: var(--_col-gap);
     text-box: var(--text-trim);
+    color: var(--text-brand-2);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-wide);
 
     margin-block-end: var(--ts-md-margin);
 
-    &::before {
-      content: "";
-      inline-size: 0.38rem;
-      aspect-ratio: var(--ratio-1x1);
-
-      background-color: var(--clr-brand);
-      border-radius: var(--radius-round);
+    &[data-variant="muted"] {
+      color: var(--text-accent);
     }
   }
 }

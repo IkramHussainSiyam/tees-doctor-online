@@ -1,0 +1,17 @@
+---
+import bgImage4 from "$/assets/images/bg-image-4.avif";
+import { getImage } from "astro:assets";
+import Img from "../media/img/img";
+
+const optImage = await getImage({
+  src: bgImage4,
+});
+---
+
+<Img
+  imageFit="cover-transparent"
+  imagePosition={{ y: -65 }}
+  src={optImage.src}
+  alt=""
+  {...optImage.attributes}
+/>

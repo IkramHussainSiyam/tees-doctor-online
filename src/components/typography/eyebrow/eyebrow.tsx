@@ -6,6 +6,7 @@ import "./eyebrow.css";
 type Props<T extends ElementType = "p"> = PolymorphicProps<
   T,
   {
+    variant?: "default" | "muted";
     hidden?: boolean;
   }
 >;
@@ -14,6 +15,7 @@ type Props<T extends ElementType = "p"> = PolymorphicProps<
  * @props `variant` `tag`
  */
 export default function Eyebrow<T extends ElementType = "p">({
+  variant = "default",
   hidden = false,
   tag,
 
@@ -29,7 +31,11 @@ export default function Eyebrow<T extends ElementType = "p">({
   }
 
   return (
-    <Tag className={clsx("eyebrow", className)} {...rest}>
+    <Tag
+      className={clsx("eyebrow", className)}
+      data-variant={variant !== "default" ? variant : undefined}
+      {...rest}
+    >
       {children}
     </Tag>
   );

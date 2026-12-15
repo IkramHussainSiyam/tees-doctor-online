@@ -21,10 +21,10 @@ export type ImgProps = Omit<ComponentPropsWithRef<"img">, "src" | "alt"> & {
   alt: ComponentPropsWithRef<"img">["alt"];
   variant?: Variant;
 
-  imageFit?: "cover" | "contain";
+  imageFit?: "cover" | "contain" | "cover-transparent";
   imagePosition?: {
-    x: number;
-    y: number;
+    x?: number;
+    y?: number;
   };
   radius?: RadiusSizes;
 

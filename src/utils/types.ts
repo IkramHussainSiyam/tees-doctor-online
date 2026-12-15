@@ -11,7 +11,13 @@ export type GeneralSpace =
   | "8"
   | "9"
   | "10";
-export type SectionSpace = "none" | "sm" | "md" | "lg" | "header";
+export type SectionSpace =
+  | "none"
+  | "sm"
+  | "md"
+  | "lg"
+  | "header"
+  | "siteMargin";
 
 export type ScreenSizes<T extends unknown> = {
   base?: T;

@@ -20,4 +20,15 @@
 
   /* .list-icon {
   } */
+
+  .list-component[data-variant="secondary"] {
+    .list-item {
+      --_col-gap: var(--sp-2);
+      align-items: start;
+    }
+    .list-icon {
+      margin-top: 0.35em;
+      width: 1.125rem;
+    }
+  }
 }
