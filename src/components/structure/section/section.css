@@ -24,6 +24,7 @@
     }
 
     &[data-variant="clipped"] {
+      clip-path: inset(0.75rem round var(--radius-md));
     }
   }
 }

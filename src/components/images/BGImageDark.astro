@@ -1,0 +1,12 @@
+---
+import BGImageDark from "$/assets/images/section-dark-bg.webp";
+import { getImage } from "astro:assets";
+import Img from "../media/img/img";
+
+const optImage = await getImage({
+  src: BGImageDark,
+  width: 1440,
+});
+---
+
+<Img src={optImage.src} alt="" {...optImage.attributes} />

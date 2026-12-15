@@ -10,6 +10,7 @@ import TeamCard from "$/components/cards/TeamCard.astro";
 import IconCheckCircle from "$/components/icons/IconCheckCircle.astro";
 import BgImage1 from "$/components/images/BGImage1.astro";
 import BGImage4 from "$/components/images/BGImage4.astro";
+import BgImageDark from "$/components/images/BGImageDark.astro";
 import HeroImage from "$/components/images/HeroImage.astro";
 import BGSlot from "$/components/structure/bg-slot/bg-slot";
 import Container from "$/components/structure/container/container";
@@ -358,4 +359,48 @@ const optProfileImage = await getImage({
       </Layout>
     </Container>
   </Section>
+
+  <!-- Section Safe Care -->
+  <Section variant="clipped" theme="dark" spaceTop="sm">
+    <BGSlot>
+      <BgImageDark />
+    </BGSlot>
+
+    <Container>
+      <Layout variant="columns">
+        <Layout.Column1>
+          <Eyebrow>SAFE CARE</Eyebrow>
+
+          <Text tag="h1" textStyle="h1" maxWidth={20}>
+            Designed for safety, not just speed
+          </Text>
+        </Layout.Column1>
+        <Layout.Column2>
+          <Text tag="p" textStyle="h3" maxWidth={30}>
+            What to expect from our clinical team
+          </Text>
+
+          <Grid variant="columns" colCount={{ base: 1 }}>
+            <ListCard
+              variant="secondary"
+              title="A proper clinical assessment before any prescription"
+            />
+            <ListCard
+              variant="secondary"
+              title="Medicines supplied through a registered UK pharmacy"
+            />
+            <ListCard
+              variant="secondary"
+              title="Your health information kept secure and private"
+            />
+            <ListCard
+              variant="secondary"
+              title="A straightforward online assessment process, advice on further treatment, GP involvement, referrals where necessary or appropriate escalation when a condition cannot safely be managed online."
+            />
+          </Grid>
+        </Layout.Column2>
+      </Layout>
+    </Container>
+  </Section>
 </BaseLayout>
+d

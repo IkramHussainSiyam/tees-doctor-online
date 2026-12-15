@@ -1,21 +1,32 @@
 ---
 import Text from "$/components/typography/text/text";
 import type { HTMLAttributes } from "astro/types";
+import { undefined } from "astro:schema";
 import IconCheckRadial from "../icons/IconCheckRadial.astro";
 
 type Props = HTMLAttributes<"div"> & {
+  variant?: "primary" | "secondary";
   title: string;
 };
 
-const { title = "Lorem ipsum" } = Astro.props;
+const { variant = "primary", title = "Lorem ipsum" } = Astro.props;
 ---
 
-<div class="list-card | card">
+<div
+  class="list-card | card"
+  data-variant={variant !== "primary" ? variant : undefined}
+>
   <div class="list-card-icon | icon">
     <IconCheckRadial />
   </div>
 
-  <Text tag={"p"} textStyle="lg" maxWidth={0}>
+  <Text
+    tag={"p"}
+    textStyle={
+      variant === "primary" ? "lg" : variant === "secondary" ? "h4" : "md"
+    }
+    maxWidth={0}
+  >
     {title}
   </Text>
 </div>
@@ -45,6 +56,18 @@ const { title = "Lorem ipsum" } = Astro.props;
       .list-card-icon {
         color: var(--clr-green-main);
         width: 1.25rem;
+      }
+
+      &[data-variant="secondary"] {
+        --_col-gap: var(--sp-3);
+        align-items: start;
+        background-color: color-mix(in srgb, var(--clr-black) 20%, transparent);
+        border-color: var(--border-1);
+
+        .list-card-icon {
+          margin-block-start: 0.35em;
+          width: 1.5rem;
+        }
       }
     }
   }

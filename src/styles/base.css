@@ -339,7 +339,7 @@
   color-scheme: dark;
 
   --bg-1: var(--clr-black);
-  --bg-2: var(--clr-gray-bg);
+  --bg-2: var(--clr-gray-deep);
   --bg-skeleton: color-mix(in lab, currentcolor 10%, transparent);
 
   --text-1: var(--clr-white);
