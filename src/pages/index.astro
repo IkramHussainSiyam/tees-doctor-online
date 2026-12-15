@@ -1,7 +1,5 @@
 ---
-import postImageExample from "$/assets/images/post-image-example.jpg";
 import profileImageExample from "$/assets/images/profile-exmaple-image.jpg";
-import BlogCard from "$/components/cards/BlogCard.astro";
 import CardMain from "$/components/cards/CardMain.astro";
 import CardSecondary from "$/components/cards/CardSecondary.astro";
 import CardSimple from "$/components/cards/CardSimple.astro";
@@ -16,7 +14,9 @@ import BgImage2 from "$/components/images/BGImage2.astro";
 import BGImage4 from "$/components/images/BGImage4.astro";
 import BgImageDark from "$/components/images/BGImageDark.astro";
 import HeroImage from "$/components/images/HeroImage.astro";
-import Accordion from "$/components/interactive/accordion/accordion";
+import SectionBlog from "$/components/sections/SectionBlog.astro";
+import SectionCtaPrimary from "$/components/sections/SectionCTAPrimary.astro";
+import SectionFaq from "$/components/sections/SectionFAQ.astro";
 import BGSlot from "$/components/structure/bg-slot/bg-slot";
 import Container from "$/components/structure/container/container";
 import Grid from "$/components/structure/grid/grid";
@@ -34,12 +34,6 @@ const optProfileImage = await getImage({
   src: profileImageExample,
   width: 500,
   height: 500,
-});
-
-const optPostImageExample = await getImage({
-  src: postImageExample,
-  width: 600,
-  height: 600,
 });
 ---
 
@@ -378,11 +372,11 @@ const optPostImageExample = await getImage({
     </BGSlot>
 
     <Container>
-      <Layout variant="columns">
+      <Layout variant="columns" className="gap-col-9">
         <Layout.Column1>
           <Eyebrow>SAFE CARE</Eyebrow>
 
-          <Text tag="h1" textStyle="h1" maxWidth={20}>
+          <Text tag="h1" textStyle="h1" maxWidth={16}>
             Designed for safety, not just speed
           </Text>
         </Layout.Column1>
@@ -414,136 +408,7 @@ const optPostImageExample = await getImage({
     </Container>
   </Section>
 
-  <!-- Section Blog -->
-  <Section>
-    <Container>
-      <Layout variant="content-apart">
-        <Layout.Column1>
-          <Eyebrow>ADVICE HUB</Eyebrow>
-          <Text tag="h2" textStyle="h2" maxWidth={18}>
-            Guides to support your health
-          </Text>
-          <Text tag="p" textStyle="md" maxWidth={45}>
-            Care without the waiting room. Most assessments take 5 to 8 minutes.
-          </Text>
-        </Layout.Column1>
-        <Layout.Column2>
-          <HStack variant="button-wrap">
-            <Button href="/blogs">
-              View All Advices
-              <Button.Icon />
-            </Button>
-          </HStack>
-        </Layout.Column2>
-      </Layout>
-
-      <Grid
-        variant="columns"
-        colCount={{ base: 3, lg: 2, sm: 1 }}
-        className="gap-row-8"
-      >
-        <BlogCard
-          title="Planning a trip? Malaria prevention and jet lag basics"
-          description="Discover simple yet powerful techniques to prioritize your mental, emotional & physical well-being."
-          category="Self-care"
-          date="Jun 12, 2024"
-          link="/blogs/1"
-
-          src={optPostImageExample.src}
-          alt="Weight Loss Management"
-          {...optPostImageExample.attributes}
-        />
-        <BlogCard
-          title="Planning a trip? Malaria prevention and jet lag basics"
-          description="Discover simple yet powerful techniques to prioritize your mental, emotional & physical well-being."
-          category="Self-care"
-          date="Jun 12, 2024"
-          link="/blogs/1"
-
-          src={optPostImageExample.src}
-          alt="Weight Loss Management"
-          {...optPostImageExample.attributes}
-        />
-        <BlogCard
-          title="Planning a trip? Malaria prevention and jet lag basics"
-          description="Discover simple yet powerful techniques to prioritize your mental, emotional & physical well-being."
-          category="Self-care"
-          date="Jun 12, 2024"
-          link="/blogs/1"
-
-          src={optPostImageExample.src}
-          alt="Weight Loss Management"
-          {...optPostImageExample.attributes}
-        />
-      </Grid>
-    </Container>
-  </Section>
-
-  <!-- Section FAQ -->
-  <Section variant="gray" spaceTop="sm">
-    <Container>
-      <Layout variant="columns">
-        <Layout.Column1>
-          <Eyebrow>FREQUENTLY ASKED QUESTIONS</Eyebrow>
-
-          <Text tag="h1" textStyle="h1" maxWidth={16}>
-            Have Questions? We have answers
-          </Text>
-
-          <Text tag="p" textStyle="md" maxWidth={45}>
-            Here are answers to what other patients ask us most. Can't find
-            yours? Our care team is always happy to help.
-          </Text>
-
-          <HStack variant="button-wrap">
-            <Button href="/contact">
-              Contact Us
-              <Button.Icon />
-            </Button>
-          </HStack>
-        </Layout.Column1>
-        <Layout.Column2>
-          <Grid variant="columns" colCount={{ base: 1 }}>
-            <Accordion>
-              <Accordion.Item title="What is Tees Online Doctor?" name="faqs">
-                Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                Mollitia voluptatum, iusto molestias porro eaque dolore
-                asperiores vel dicta minus ducimus!
-              </Accordion.Item>
-              <Accordion.Item title="What is Tees Online Doctor?" name="faqs">
-                Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                Mollitia voluptatum, iusto molestias porro eaque dolore
-                asperiores vel dicta minus ducimus!
-              </Accordion.Item>
-              <Accordion.Item title="What is Tees Online Doctor?" name="faqs">
-                Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                Mollitia voluptatum, iusto molestias porro eaque dolore
-                asperiores vel dicta minus ducimus!
-              </Accordion.Item>
-              <Accordion.Item title="What is Tees Online Doctor?" name="faqs">
-                Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                Mollitia voluptatum, iusto molestias porro eaque dolore
-                asperiores vel dicta minus ducimus!
-              </Accordion.Item>
-              <Accordion.Item title="What is Tees Online Doctor?" name="faqs">
-                Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                Mollitia voluptatum, iusto molestias porro eaque dolore
-                asperiores vel dicta minus ducimus!
-              </Accordion.Item>
-            </Accordion>
-          </Grid>
-        </Layout.Column2>
-      </Layout>
-    </Container>
-  </Section>
-
-  <!-- Section CTA -->
-  <Section variant="gray" spaceTop="none">
-    <BGSlot>
-      <BgImage2 />
-    </BGSlot>
-    <Container>
-      <CtaPrimary />
-    </Container>
-  </Section>
+  <SectionBlog />
+  <SectionFaq />
+  <SectionCtaPrimary />
 </BaseLayout>

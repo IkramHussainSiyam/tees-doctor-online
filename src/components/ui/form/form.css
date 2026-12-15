@@ -62,7 +62,7 @@
   .form-field :is(input, textarea, select) {
     padding-block: 0.75rem;
     padding-inline: 1rem;
-    border-radius: 0.75rem;
+    border-radius: var(--radius-xs);
     border: 1px solid var(--border-1);
   }
 

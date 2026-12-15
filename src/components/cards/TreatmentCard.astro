@@ -1,0 +1,90 @@
+---
+import IconArrowRight from "$/components/icons/IconArrowRight.astro";
+import Text from "$/components/typography/text/text";
+import type { ElementType } from "react";
+import Img, { type ImgProps } from "../media/img/img";
+import ContentWrap from "../structure/content-wrap/content-wrap";
+import Badge from "../ui/badge/badge";
+import Button from "../ui/button/button";
+
+type Props = ImgProps & {
+  title: string;
+  titleTag?: ElementType;
+  description: string;
+  category: string;
+
+  buttonText?: string;
+  buttonLink: string;
+};
+
+const {
+  title,
+  titleTag = "h3",
+  description,
+  category,
+  buttonText = "View Treatment",
+  buttonLink,
+
+  ...imageProps
+} = Astro.props;
+---
+
+<article class="treatment-card | card">
+  <Img
+    {...imageProps}
+    radius="sm"
+    variant="wide-2x1"
+    imagePosition={{ y: 0 }}
+  />
+
+  <div class="treatment-card-content">
+    <ContentWrap>
+      <Text tag={titleTag} textStyle="h3" maxWidth={0} margin="2">
+        {title}
+      </Text>
+      <Text
+        tag={"p"}
+        textStyle="md"
+        maxWidth={0}
+        margin="none"
+        className="text-color-accent"
+      >
+        {description}
+      </Text>
+    </ContentWrap>
+    <Badge>{category}</Badge>
+    <Button variant="link" href={buttonLink} className="mbs-2">
+      {buttonText}
+      <Button.Icon>
+        <IconArrowRight />
+      </Button.Icon>
+    </Button>
+  </div>
+</article>
+
+<style is:global>
+  @layer components {
+    .treatment-card {
+      --_row-gap: var(--sp-1);
+      justify-content: space-between;
+      padding: 0.5rem;
+
+      background-color: var(--bg-1);
+      color: var(--text-1);
+
+      border: var(--border-size-sm) solid var(--border-1);
+      border-radius: var(--radius-sm);
+
+      .treatment-card-content {
+        --_row-gap: var(--sp-6);
+
+        padding: var(--sp-3);
+        padding-block-end: var(--sp-1);
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        row-gap: var(--_row-gap);
+      }
+    }
+  }
+</style>

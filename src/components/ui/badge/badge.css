@@ -11,5 +11,19 @@
     background-color: var(--clr-green-light);
     color: var(--clr-gray-deep);
     border-radius: var(--radius-round);
+
+    &[data-variant="secondary"] {
+      padding-block: 0.88rem;
+      padding-inline: 1.5rem;
+      color: var(--clr-gray-light);
+      background-color: var(--bg-1);
+      border-radius: var(--radius-xs);
+      border: var(--border-size-sm) solid var(--border-1);
+
+      &[data-state="active"] {
+        background-color: var(--text-brand);
+        color: var(--bg-1);
+      }
+    }
   }
 }

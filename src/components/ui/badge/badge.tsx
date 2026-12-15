@@ -33,7 +33,7 @@ export default function Badge<T extends ElementType = "span">({
   return (
     <Tag
       className={clsx("badge-component", className)}
-      data-variant={variant}
+      data-variant={variant !== "primary" ? variant : undefined}
       {...rest}
     >
       {children}

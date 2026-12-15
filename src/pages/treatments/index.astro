@@ -1,0 +1,66 @@
+---
+import treatmentImgExample from "$/assets/images/treatment-image-example.jpg";
+import TreatmentCard from "$/components/cards/TreatmentCard.astro";
+import BgImage1 from "$/components/images/BGImage1.astro";
+import SectionBlog from "$/components/sections/SectionBlog.astro";
+import SectionCtaPrimary from "$/components/sections/SectionCTAPrimary.astro";
+import SectionFaq from "$/components/sections/SectionFAQ.astro";
+import BGSlot from "$/components/structure/bg-slot/bg-slot";
+import Container from "$/components/structure/container/container";
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import Grid from "$/components/structure/grid/grid";
+import Section from "$/components/structure/section/section";
+import TreatmentFilter from "$/components/TreatmentFilter.astro";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import BaseLayout from "$/layouts/BaseLayout.astro";
+import { getImage } from "astro:assets";
+
+const optTreatmentImgExample = await getImage({
+  src: treatmentImgExample,
+});
+---
+
+<BaseLayout
+  title="Treatments - Tees Doctor Online"
+  description="Discover Tees Doctor Online, a state-of-the-art flexible Webflow framework designed to build clean, scalable, and fully responsive websites with modular components and best practices."
+>
+  <Section>
+    <BGSlot>
+      <BgImage1 />
+    </BGSlot>
+
+    <Container>
+      <ContentWrap>
+        <Eyebrow>Treatments</Eyebrow>
+        <Text tag="h1" textStyle="h1" maxWidth={18}>
+          Treatments We Offer
+        </Text>
+        <Text tag="p" textStyle="md" maxWidth={45}>
+          Choose your condition to see who it is for, what to expect and how to
+          start. A clinician will confirm whether treatment is suitable.
+        </Text>
+      </ContentWrap>
+
+      <TreatmentFilter />
+
+      <Grid variant="columns" colCount={{ base: 3, lg: 2, sm: 1 }}>
+        {Array.from({ length: 12 }).map(() => (
+          <TreatmentCard
+            title="Weight Loss Management"
+            description="Clinician-led support for long-term weight management."
+            category={"Weight Management"}
+            buttonLink="/treatment"
+            src={optTreatmentImgExample.src}
+            alt="Weight Loss Management"
+            {...optTreatmentImgExample.attributes}
+          />
+        ))}
+      </Grid>
+    </Container>
+  </Section>
+
+  <SectionBlog />
+  <SectionFaq />
+  <SectionCtaPrimary />
+</BaseLayout>

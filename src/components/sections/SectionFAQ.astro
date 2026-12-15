@@ -1,0 +1,68 @@
+---
+import Container from "$/components/structure/container/container";
+import Grid from "$/components/structure/grid/grid";
+import HStack from "$/components/structure/h-stack/h-stack";
+import Layout from "$/components/structure/layout/layout";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import Button from "$/components/ui/button/button";
+import Accordion from "../interactive/accordion/accordion";
+---
+
+<Section variant="gray" spaceTop="sm">
+  <Container>
+    <Layout variant="columns">
+      <Layout.Column1>
+        <Eyebrow>FREQUENTLY ASKED QUESTIONS</Eyebrow>
+
+        <Text tag="h1" textStyle="h1" maxWidth={16}>
+          Have Questions? We have answers
+        </Text>
+
+        <Text tag="p" textStyle="md" maxWidth={45}>
+          Here are answers to what other patients ask us most. Can't find yours?
+          Our care team is always happy to help.
+        </Text>
+
+        <HStack variant="button-wrap">
+          <Button href="/contact">
+            Contact Us
+            <Button.Icon />
+          </Button>
+        </HStack>
+      </Layout.Column1>
+      <Layout.Column2>
+        <Grid variant="columns" colCount={{ base: 1 }}>
+          <Accordion>
+            <Accordion.Item title="What is Tees Online Doctor?" name="faqs">
+              Lorem ipsum dolor sit amet consectetur adipisicing elit. Mollitia
+              voluptatum, iusto molestias porro eaque dolore asperiores vel
+              dicta minus ducimus!
+            </Accordion.Item>
+            <Accordion.Item title="What is Tees Online Doctor?" name="faqs">
+              Lorem ipsum dolor sit amet consectetur adipisicing elit. Mollitia
+              voluptatum, iusto molestias porro eaque dolore asperiores vel
+              dicta minus ducimus!
+            </Accordion.Item>
+            <Accordion.Item title="What is Tees Online Doctor?" name="faqs">
+              Lorem ipsum dolor sit amet consectetur adipisicing elit. Mollitia
+              voluptatum, iusto molestias porro eaque dolore asperiores vel
+              dicta minus ducimus!
+            </Accordion.Item>
+            <Accordion.Item title="What is Tees Online Doctor?" name="faqs">
+              Lorem ipsum dolor sit amet consectetur adipisicing elit. Mollitia
+              voluptatum, iusto molestias porro eaque dolore asperiores vel
+              dicta minus ducimus!
+            </Accordion.Item>
+            <Accordion.Item title="What is Tees Online Doctor?" name="faqs">
+              Lorem ipsum dolor sit amet consectetur adipisicing elit. Mollitia
+              voluptatum, iusto molestias porro eaque dolore asperiores vel
+              dicta minus ducimus!
+            </Accordion.Item>
+          </Accordion>
+        </Grid>
+      </Layout.Column2>
+    </Layout>
+  </Container>
+</Section>

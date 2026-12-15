@@ -1,0 +1,51 @@
+---
+import HStack from "./structure/h-stack/h-stack";
+import Badge from "./ui/badge/badge";
+import Separator from "./ui/separator/separator";
+---
+
+<div class="treatment-filter-wrap">
+  <div class="treatment-filter-input">
+    <input type="search" placeholder="Search..." />
+  </div>
+
+  <Separator />
+
+  <HStack variant="button-wrap">
+    <Badge variant="secondary" data-state="active">
+      All
+    </Badge>
+    <Badge variant="secondary">Weight Management</Badge>
+    <Badge variant="secondary">Men's Health</Badge>
+    <Badge variant="secondary">Women's Health</Badge>
+    <Badge variant="secondary">Sexual Health</Badge>
+    <Badge variant="secondary">Skin, Hair & Nails</Badge>
+    <Badge variant="secondary">Travel Health</Badge>
+    <Badge variant="secondary">Everyday Health</Badge>
+  </HStack>
+</div>
+
+<style is:global>
+  @layer components {
+    .treatment-filter-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .treatment-filter-input {
+      inline-size: 100%;
+      max-inline-size: 80ch;
+
+      input {
+        display: block;
+        padding-inline: 1.25rem;
+        inline-size: 100%;
+        block-size: 3.75rem;
+        background-color: var(--bg-1);
+        color: var(--text-1);
+        border: var(--border-size-sm) solid var(--border-1);
+        border-radius: var(--radius-xs);
+      }
+    }
+  }
+</style>
