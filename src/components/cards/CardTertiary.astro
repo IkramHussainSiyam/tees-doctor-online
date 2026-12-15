@@ -1,0 +1,106 @@
+---
+import Text from "$/components/typography/text/text";
+import type { HTMLAttributes } from "astro/types";
+import type { ElementType } from "react";
+
+type Props = HTMLAttributes<"div"> & {
+  title: string;
+  titleTag?: ElementType;
+  description: string;
+  serial: string;
+};
+
+const {
+  title = "Aliqua duis fugiat qui laboris labore magna consequat",
+  titleTag = "h3",
+  description = "aliquip eiusmod nisi dolore reprehenderit ex eu adipisicing nostrud et laboris labore esse irure qui",
+  serial = "00",
+} = Astro.props;
+---
+
+<article class="card-tertiary | card">
+  <div class="card-tertiary-line">
+    <div class="card-tertiary-dot"></div>
+  </div>
+
+  <Text tag={titleTag} textStyle="h3" maxWidth={0} margin="none">
+    {title}
+  </Text>
+
+  <Text
+    tag={"p"}
+    textStyle="md"
+    maxWidth={0}
+    margin="4"
+    className="text-color-accent"
+  >
+    {description}
+  </Text>
+
+  <Text tag={"p"} textStyle="h2" maxWidth={0} margin="none">
+    {serial}
+  </Text>
+</article>
+
+<style is:global>
+  @layer components {
+    .card-tertiary {
+      --_row-gap: var(--sp-7);
+
+      justify-content: space-between;
+      padding: 0;
+      padding-block-start: var(--sp-9);
+      padding-inline-end: var(--sp-7);
+
+      background-color: var(--bg-1);
+      color: var(--text-1);
+
+      border: none;
+      border-radius: 0;
+
+      position: relative;
+
+      .card-tertiary-line {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        inline-size: 100%;
+        block-size: var(--border-size-md);
+        background-color: var(--text-brand);
+      }
+
+      .card-tertiary-dot {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 0;
+        transform: translateY(-50%);
+
+        inline-size: 1rem;
+        aspect-ratio: var(--ratio-1x1);
+        background-color: var(--clr-green-main);
+        border-radius: var(--radius-round);
+      }
+
+      @media (width <= bkp(lg)) {
+        padding-block-start: 0;
+        padding-inline-end: 0;
+
+        &:not(:last-child) {
+          padding-block-end: var(--sp-10);
+        }
+        padding-inline-start: var(--sp-9);
+
+        .card-tertiary-line {
+          block-size: 100%;
+          inline-size: var(--border-size-md);
+        }
+
+        .card-tertiary-dot {
+          inset-block-start: 0;
+          inset-inline-start: 50%;
+          transform: translateX(-50%);
+        }
+      }
+    }
+  }
+</style>

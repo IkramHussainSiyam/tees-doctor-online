@@ -1,6 +1,7 @@
 ---
 import CardMain from "$/components/cards/CardMain.astro";
 import CardSecondary from "$/components/cards/CardSecondary.astro";
+import CardTertiary from "$/components/cards/CardTertiary.astro";
 import ListCard from "$/components/cards/ListCard.astro";
 import IconCheckCircle from "$/components/icons/IconCheckCircle.astro";
 import BgImage1 from "$/components/images/BGImage1.astro";
@@ -206,6 +207,49 @@ import BaseLayout from "$/layouts/BaseLayout.astro";
             buttonLink="/treatment"
           />
         </Grid>
+      </Grid>
+    </Container>
+  </Section>
+
+  <!-- Section How It Works -->
+  <Section>
+    <Container>
+      <Layout variant="content-apart">
+        <Layout.Column1>
+          <Eyebrow>How it works</Eyebrow>
+          <Text tag="h2" textStyle="h2" maxWidth={18}>
+            Simple, Safe & Discreet
+          </Text>
+          <Text tag="p" textStyle="md" maxWidth={45}>
+            Care without the waiting room. Most assessments take 5 to 8 minutes.
+          </Text>
+        </Layout.Column1>
+        <Layout.Column2>
+          <HStack variant="button-wrap">
+            <Button href="/contact">
+              Contact Us
+              <Button.Icon />
+            </Button>
+          </HStack>
+        </Layout.Column2>
+      </Layout>
+
+      <Grid variant="columns" colCount={{ base: 3 }} className="gap-0">
+        <CardTertiary
+          title="Choose & answer"
+          description="Pick your condition and answer a short, private health assessment."
+          serial="01"
+        />
+        <CardTertiary
+          title="A clinician reviews it"
+          description="We verify your identity, and a UK-registered clinician reviews your answers."
+          serial="02"
+        />
+        <CardTertiary
+          title="Dispensed and delivered"
+          description="A registered pharmacy dispenses your treatment and sends it in plain, unbranded packaging."
+          serial="03"
+        />
       </Grid>
     </Container>
   </Section>
