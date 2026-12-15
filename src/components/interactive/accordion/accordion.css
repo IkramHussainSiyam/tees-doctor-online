@@ -1,18 +1,20 @@
 @layer components {
   .accordion-component {
     display: grid;
-    row-gap: 0;
+    row-gap: var(--sp-2);
   }
 
-  .accordion-item:not(:last-child) {
-    border-bottom: 1px solid var(--border-1);
+  .accordion-item {
+    background-color: var(--bg-1);
+    border: var(--border-size-sm) solid var(--border-1);
+    border-radius: var(--radius-sm);
   }
 
   .accordion-trigger {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-block: var(--sp-5);
+    padding: var(--sp-4);
     cursor: pointer;
     user-select: none;
 
@@ -23,13 +25,14 @@
   }
 
   .accordion-icon {
-    inline-size: var(--ts-h6-fs);
+    color: var(--clr-black);
+    inline-size: var(--ts-h4-fs);
 
     transition: transform 200ms ease;
   }
 
   .accordion-item[open] .accordion-icon {
-    transform: rotate(180deg);
+    transform: rotate(135deg);
   }
 
   .accordion-item::details-content {
@@ -50,6 +53,7 @@
   }
 
   .accordion-content-inner {
-    padding-block-end: var(--sp-5);
+    padding: var(--sp-5);
+    padding-block-start: 0;
   }
 }

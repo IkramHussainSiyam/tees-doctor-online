@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ChevronDown } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import "./accordion.css";
 
@@ -58,7 +58,7 @@ Accordion.Item = function AccordionItem({
         {title}
 
         <div className="accordion-icon | icon">
-          <ChevronDown />
+          <Plus />
         </div>
       </summary>
 
