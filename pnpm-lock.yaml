@@ -14,6 +14,9 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.7
         version: 3.7.7
+      '@lucide/astro':
+        specifier: ^1.92.0
+        version: 1.92.0(astro@7.4.13(@types/node@26.6.12)(yaml@2.9.1))
       '@radix-ui/react-slot':
         specifier: ^1.5.3
         version: 1.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -502,6 +505,11 @@ packages:
 
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
+
+  '@lucide/astro@1.92.0':
+    resolution: {integrity: sha512-acLNx2dhP+7hIm58G5EYTTi3rVYVfkVUlszGqHLeky+FcoYRJIp0ULsQhe78QdpVzxvQF+T43N0cwl7zs60CJg==}
+    peerDependencies:
+      astro: ^4 || ^5 || ^6 || ^7
 
   '@napi-rs/wasm-runtime@1.2.6':
     resolution: {integrity: sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw==}
@@ -2310,6 +2318,10 @@ snapshots:
     optional: true
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
+
+  '@lucide/astro@1.92.0(astro@7.4.13(@types/node@26.6.12)(yaml@2.9.1))':
+    dependencies:
+      astro: 7.4.13(@types/node@26.6.12)(yaml@2.9.1)
 
   '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':
     dependencies:

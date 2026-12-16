@@ -7,7 +7,7 @@ import "./list.css";
 type ListProps<T extends ElementType = "ul"> = PolymorphicProps<
   T,
   {
-    variant?: "primary" | "secondary";
+    variant?: "primary" | "secondary" | 'contact-list';
     hidden?: boolean;
   }
 >;
