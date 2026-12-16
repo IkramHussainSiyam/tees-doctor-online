@@ -6,6 +6,7 @@ import "./text.css";
 
 type TextStyle =
   | "inherit"
+  | "xl"
   | "lg"
   | "md"
   | "sm"

@@ -1,0 +1,100 @@
+---
+import Grid from "./structure/grid/grid";
+import Text from "./typography/text/text";
+import Button from "./ui/button/button";
+import Form from "./ui/form/form";
+---
+
+<Form className="contact-form">
+  <Text tag="h2" textStyle="xl" maxWidth={0}>
+    Send us a message
+  </Text>
+  <Form.FieldSet>
+    <Grid variant="columns">
+      <Form.Field>
+        <Form.FieldLabel htmlFor="full_name">Full Name*</Form.FieldLabel>
+        <input
+          id="full_name"
+          name="Full Name"
+          type="text"
+          placeholder="John Doe"
+          required
+        />
+      </Form.Field>
+
+      <Form.Field>
+        <Form.FieldLabel htmlFor="phone">Phone Number*</Form.FieldLabel>
+        <input
+          id="phone"
+          name="Phone Number"
+          type="tel"
+          placeholder="000 000 000"
+          required
+        />
+      </Form.Field>
+    </Grid>
+
+    <Form.FieldGroup>
+      <Form.Field>
+        <Form.FieldLabel htmlFor="email">Email Address*</Form.FieldLabel>
+        <input
+          id="email"
+          name="Email Address"
+          type="email"
+          placeholder="johndoe@example.com"
+          required
+        />
+      </Form.Field>
+
+      <Form.Field>
+        <Form.FieldLabel htmlFor="about">What is this about?</Form.FieldLabel>
+
+        <select id="about" name="About" required>
+          <option value="" selected>
+            Please select an option
+          </option>
+          <option value="Option 1">Option 1</option>
+          <option value="Option 2">Option 2</option>
+          <option value="Option 3">Option 3</option>
+        </select>
+      </Form.Field>
+
+      <Form.Field>
+        <Form.FieldLabel htmlFor="details">
+          Please provide us with any details that will help us with your
+          enquiry*
+        </Form.FieldLabel>
+
+        <textarea
+          id="details"
+          name="Detailed Message"
+          placeholder="Write here..."
+        ></textarea>
+      </Form.Field>
+    </Form.FieldGroup>
+
+    <Text
+      tag="strong"
+      textStyle="md"
+      maxWidth={0}
+      className="text-color-red fw-primary-bold"
+    >
+      Please do not include health details in this form. For anything clinical,
+      use the secure assessment or call us.
+    </Text>
+
+    <Button tag="button" type="submit">
+      Submit Message
+      <Button.Icon />
+    </Button>
+  </Form.FieldSet>
+</Form>
+
+<style is:global>
+  .contact-form {
+    padding-block: fluid(2rem, 1.5rem);
+    padding-inline: fluid(2rem, 1.25rem);
+    background-color: #eef2eb;
+    border-radius: var(--radius-md);
+  }
+</style>

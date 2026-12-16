@@ -11,6 +11,17 @@
       color: var(--text-highlight);
     }
 
+    &[data-text-style="xl"] {
+      font-size: var(--ts-xl-fs);
+      font-family: var(--ts-xl-ff);
+      font-weight: var(--ts-xl-fw);
+      line-height: var(--ts-xl-lh);
+      text-transform: var(--ts-xl-tt);
+      text-wrap: var(--ts-xl-tw);
+      letter-spacing: var(--ts-xl-ls);
+      --_margin: var(--ts-xl-margin);
+    }
+
     &[data-text-style="lg"] {
       font-size: var(--ts-lg-fs);
       font-family: var(--ts-lg-ff);

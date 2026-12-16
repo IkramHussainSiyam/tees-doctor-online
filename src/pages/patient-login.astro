@@ -12,14 +12,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 <BaseLayout
   title="Page not found | Tees Doctor Online"
   description="The page you are looking for could not be found."
-  noindex
 >
   <Section variant="gray" fullHeight>
     <Container>
       <ContentWrap alignment={{ base: "center" }}>
         <Eyebrow>LOG IN To your Account</Eyebrow>
 
-        <Text tag="h1" textStyle="h2" maxWidth={20}>
+        <Text tag="h1" textStyle="xl" maxWidth={20}>
           Welcome to Tees Online Doctor
         </Text>
       </ContentWrap>
@@ -52,12 +51,17 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             Login
           </Button>
 
-          <p class="flex-x-wrap gap-col-1 align-self-center">
+          <Text
+            tag="p"
+            textStyle="md"
+            maxWidth={0}
+            className="flex-x-wrap gap-col-1 align-self-center"
+          >
             First time here?
             <Button variant="link" href="/forgot-password">
               Forgot your password?
             </Button>
-          </p>
+          </Text>
         </Form.FieldSet>
       </Form>
     </Container>

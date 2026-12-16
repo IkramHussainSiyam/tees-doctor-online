@@ -1,0 +1,64 @@
+---
+import ContactForm from "$/components/ContactForm.astro";
+import SectionCtaPrimary from "$/components/sections/SectionCTAPrimary.astro";
+import Container from "$/components/structure/container/container";
+import HStack from "$/components/structure/h-stack/h-stack";
+import Layout from "$/components/structure/layout/layout";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import Alert from "$/components/ui/alert/alert";
+import Button from "$/components/ui/button/button";
+import BaseLayout from "$/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Page not found | Tees Doctor Online"
+  description="The page you are looking for could not be found."
+>
+  <Section spaceTop="sm">
+    <Container>
+      <Layout variant="columns">
+        <Layout.Column1>
+          <Eyebrow>FREQUENTLY ASKED QUESTIONS</Eyebrow>
+
+          <Text tag="h1" textStyle="h1" maxWidth={16}>
+            Have Questions? We have answers
+          </Text>
+
+          <Text tag="p" textStyle="md" maxWidth={45}>
+            Here are answers to what other patients ask us most. Can't find
+            yours? Our care team is always happy to help.
+          </Text>
+
+          <HStack variant="button-wrap">
+            <Button href="/contact">
+              Contact Us
+              <Button.Icon />
+            </Button>
+          </HStack>
+        </Layout.Column1>
+        <Layout.Column2>
+          <ContactForm />
+        </Layout.Column2>
+      </Layout>
+    </Container>
+  </Section>
+
+  <Section spaceTop="siteMargin">
+    <Alert
+      variant="error"
+      className="mi-auto"
+      style={{ maxInlineSize: "85ch" }}
+    >
+      <Alert.Description>
+        <strong>Important:</strong> Tees Online Doctor is not an emergency
+        service. If you have a medical emergency, such as chest pain, severe
+        bleeding or difficulty breathing, call 999 or go to your nearest A&E.
+        For urgent advice call NHS 111.
+      </Alert.Description>
+    </Alert>
+  </Section>
+
+  <SectionCtaPrimary variant="white" />
+</BaseLayout>

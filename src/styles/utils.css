@@ -12,6 +12,9 @@
 .text-color-brand {
   color: var(--text-brand);
 }
+.text-color-red {
+  color: var(--clr-red);
+}
 
 .bg-color-1 {
   background-color: var(--bg-1);

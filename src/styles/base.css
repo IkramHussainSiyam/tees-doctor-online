@@ -86,6 +86,7 @@
   /* --- Font Size  */
   /* -------------------------- */
 
+  --fs-xl: fluid(3rem, 2.25rem);
   --fs-lg: fluid(1.125rem, 1rem);
   --fs-md: fluid(1rem, 0.9375rem);
   --fs-sm: fluid(0.875rem, 0.8125rem);
@@ -136,6 +137,17 @@
   /* -------------------------- */
   /* --- Text Styles  */
   /* -------------------------- */
+
+  /* ---------- XL ---------- */
+
+  --ts-xl-fs: var(--fs-xl);
+  --ts-xl-ff: var(--ff-heading);
+  --ts-xl-fw: var(--fw-secondary-regular);
+  --ts-xl-lh: var(--lh-md);
+  --ts-xl-tt: none;
+  --ts-xl-tw: pretty;
+  --ts-xl-ls: var(--ls-tight);
+  --ts-xl-margin: var(--sp-6);
 
   /* ---------- LG ---------- */
 

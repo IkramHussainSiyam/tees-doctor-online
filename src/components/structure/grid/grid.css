@@ -3,6 +3,7 @@
     --_row-gap: var(--site-gutter);
     --_col-gap: var(--site-gutter);
 
+    inline-size: 100%;
     display: grid;
     row-gap: var(--_row-gap);
     column-gap: var(--_col-gap);

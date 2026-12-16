@@ -1,12 +1,17 @@
 ---
-import bgImage2 from "$/assets/images/bg-image-2.webp";
+import bgImage2 from "$/assets/images/bg-image-2.png";
 import { getImage } from "astro:assets";
 import Img from "../media/img/img";
 
 const optImage = await getImage({
   src: bgImage2,
-  width: 1440,
+  width: 2000,
 });
 ---
 
-<Img src={optImage.src} alt="" {...optImage.attributes} />
+<Img
+  src={optImage.src}
+  alt=""
+  imageFit="cover-transparent"
+  {...optImage.attributes}
+/>

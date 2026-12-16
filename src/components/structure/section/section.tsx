@@ -8,7 +8,7 @@ import clsx from "clsx";
 import type { ComponentPropsWithRef } from "react";
 import "./section.css";
 
-type Props = ComponentPropsWithRef<"section"> & {
+export type SectionProps = ComponentPropsWithRef<"section"> & {
   variant?: "white" | "gray" | "clipped";
   theme?: Theme;
   spaceTop?: SectionSpace;
@@ -35,7 +35,7 @@ export default function Section({
   children,
 
   ...rest
-}: Props) {
+}: SectionProps) {
   const style = mapInlineStyles(
     {
       "--_space-top":

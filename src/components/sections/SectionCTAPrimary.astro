@@ -3,10 +3,14 @@ import CtaPrimary from "../cards/CTAPrimary.astro";
 import BgImage2 from "../images/BGImage2.astro";
 import BGSlot from "../structure/bg-slot/bg-slot";
 import Container from "../structure/container/container";
-import Section from "../structure/section/section";
+import Section, { type SectionProps } from "../structure/section/section";
+
+type Props = SectionProps & {};
+
+const { variant = "gray", spaceTop = "none", ...sectionProps } = Astro.props;
 ---
 
-<Section variant="gray" spaceTop="none">
+<Section variant={variant} spaceTop={spaceTop}>
   <BGSlot>
     <BgImage2 />
   </BGSlot>
