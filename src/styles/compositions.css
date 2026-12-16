@@ -47,11 +47,15 @@
 .flex-x-nowrap {
   display: flex;
   align-content: center;
+  row-gap: var(--_row-gap, inherit);
+  column-gap: var(--_col-gap, inherit);
 }
 .flex-x-wrap {
   display: flex;
   flex-wrap: wrap;
   align-content: center;
+  row-gap: var(--_row-gap, inherit);
+  column-gap: var(--_col-gap, inherit);
 }
 
 .flex-y-wrap {
@@ -59,11 +63,15 @@
   flex-direction: column;
   flex-wrap: wrap;
   justify-content: center;
+  row-gap: var(--_row-gap, inherit);
+  column-gap: var(--_col-gap, inherit);
 }
 .flex-y-nowrap {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  row-gap: var(--_row-gap, inherit);
+  column-gap: var(--_col-gap, inherit);
 }
 
 .line-clamp-1,

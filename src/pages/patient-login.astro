@@ -1,0 +1,72 @@
+---
+import Container from "$/components/structure/container/container";
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import Button from "$/components/ui/button/button";
+import Form from "$/components/ui/form/form";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Page not found | Tees Doctor Online"
+  description="The page you are looking for could not be found."
+  noindex
+>
+  <Section variant="gray" fullHeight>
+    <Container>
+      <ContentWrap alignment={{ base: "center" }}>
+        <Eyebrow>LOG IN To your Account</Eyebrow>
+
+        <Text tag="h1" textStyle="h2" maxWidth={20}>
+          Welcome to Tees Online Doctor
+        </Text>
+      </ContentWrap>
+
+      <Form className="patient-login-form">
+        <Form.FieldSet>
+          <Form.FieldGroup>
+            <Form.Field>
+              <Form.FieldLabel htmlFor="email">Email Address*</Form.FieldLabel>
+              <input id="email" name="email" type="email" required />
+            </Form.Field>
+
+            <Form.Field>
+              <Form.FieldLabel htmlFor="password">Password*</Form.FieldLabel>
+
+              <input id="password" name="password" type="password" required />
+            </Form.Field>
+          </Form.FieldGroup>
+
+          <Button variant="link" href="/forgot-password" className="mbs-2">
+            Forgot your password?
+          </Button>
+
+          <Button
+            tag="button"
+            type="submit"
+            variant="no-icon"
+            className="mbs-6 mbe-3 align-self-stretch"
+          >
+            Login
+          </Button>
+
+          <p class="flex-x-wrap gap-col-1 align-self-center">
+            First time here?
+            <Button variant="link" href="/forgot-password">
+              Forgot your password?
+            </Button>
+          </p>
+        </Form.FieldSet>
+      </Form>
+    </Container>
+  </Section>
+</BaseLayout>
+
+<style is:global>
+  .patient-login-form {
+    max-inline-size: 30rem;
+    margin-inline: auto;
+  }
+</style>

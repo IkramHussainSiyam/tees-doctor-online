@@ -570,6 +570,9 @@
   flex: none;
 }
 
+.align-self-stretch {
+  align-self: stretch;
+}
 .align-self-start {
   align-self: start;
 }

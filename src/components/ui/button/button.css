@@ -2,7 +2,7 @@
   .button-component {
     --_col-gap: var(--sp-2);
 
-    display: flex;
+    display: inline-flex;
     align-items: center;
     column-gap: var(--_col-gap);
 
@@ -36,6 +36,24 @@
     .button-icon {
       inline-size: 1.5rem;
       color: inherit;
+    }
+
+    &[data-variant="no-icon"] {
+      padding-block: 1.125rem;
+      padding-inline: 1.75rem;
+      justify-content: center;
+
+      background-color: var(--btn-1-bg);
+      color: var(--btn-1-text);
+      border-color: var(--btn-1-border);
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--btn-1-bg-hover);
+          color: var(--btn-1-text-hover);
+          border-color: var(--btn-1-border-hover);
+        }
+      }
     }
 
     &[data-variant="primary"] {
@@ -85,7 +103,7 @@
 
       padding-inline: 0;
       padding-block-start: 0;
-      padding-block-end: 0.625rem;
+      padding-block-end: 0.5rem;
 
       border-radius: 0;
       border-inline: none;

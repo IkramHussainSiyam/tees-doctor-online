@@ -8,7 +8,7 @@ type Props<T extends ElementType = "a"> = PolymorphicProps<
   T,
   {
     hidden?: boolean;
-    variant?: "primary" | "secondary" | "link";
+    variant?: "primary" | "secondary" | "link" | "no-icon";
   }
 >;
 

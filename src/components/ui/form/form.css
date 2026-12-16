@@ -6,6 +6,7 @@
   .form-fieldset {
     display: flex;
     flex-direction: column;
+    align-items: start;
     gap: var(--sp-4);
   }
 
@@ -62,6 +63,7 @@
   .form-field :is(input, textarea, select) {
     padding-block: 0.75rem;
     padding-inline: 1rem;
+    background-color: var(--bg-1);
     border-radius: var(--radius-xs);
     border: 1px solid var(--border-1);
   }
