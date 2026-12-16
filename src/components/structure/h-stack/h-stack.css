@@ -6,12 +6,10 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: inherit;
+    justify-content: var(--_alignment, inherit);
 
     row-gap: var(--_row-gap);
     column-gap: var(--_col-gap);
-
-    
 
     &[data-variant="button-wrap"] {
       margin-block-start: var(--sp-3);
@@ -25,7 +23,7 @@
       }
     }
 
-     &[data-variant="list-card"] {
+    &[data-variant="list-card"] {
       justify-content: center;
     }
   }

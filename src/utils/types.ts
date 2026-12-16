@@ -26,7 +26,7 @@ export type ScreenSizes<T extends unknown> = {
   sm?: T;
 };
 
-export type RadiusSizes = "sm" | "md" | "lg" | "round";
+export type RadiusSizes = "none" | "sm" | "md" | "lg" | "round";
 
 export type Theme = "light" | "dark" | "brand";
 

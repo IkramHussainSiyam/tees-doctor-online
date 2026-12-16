@@ -50,7 +50,8 @@ export default function Img({
 }: ImgProps) {
   const style = mapInlineStyles(
     {
-      "--_radius": radius && `var(--radius-${radius})`,
+      "--_radius":
+        radius && `${radius === "none" ? "0" : `var(--radius-${radius})`}`,
       "--_pos-x": imagePosition?.x && `${imagePosition.x}%`,
       "--_pos-y": imagePosition?.y && `${imagePosition.y}%`,
     },

@@ -2,7 +2,6 @@
   "recommendations": [
     // Essentials
     "astro-build.astro-vscode",
-    "phoenisx.cssvar",
     "cipchk.cssrem",
     "ionutvmi.path-autocomplete",
 
