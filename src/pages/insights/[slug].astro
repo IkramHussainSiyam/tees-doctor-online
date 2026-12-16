@@ -1,0 +1,193 @@
+---
+import postImageExample from "$/assets/images/post-image-example.jpg";
+import BlogCard from "$/components/cards/BlogCard.astro";
+import Img from "$/components/media/img/img";
+import SectionCtaPrimary from "$/components/sections/SectionCTAPrimary.astro";
+import Container from "$/components/structure/container/container";
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import Grid from "$/components/structure/grid/grid";
+import HStack from "$/components/structure/h-stack/h-stack";
+import Layout from "$/components/structure/layout/layout";
+import Section from "$/components/structure/section/section";
+import Article from "$/components/typography/article/article";
+import Text from "$/components/typography/text/text";
+import Badge from "$/components/ui/badge/badge";
+import Button from "$/components/ui/button/button";
+import BaseLayout from "$/layouts/BaseLayout.astro";
+import type { GetStaticPaths } from "astro";
+import { getImage } from "astro:assets";
+
+export const getStaticPaths = (() => {
+  return [
+    { params: { slug: "insights-1" } },
+    { params: { slug: "insights-1" } },
+  ];
+}) satisfies GetStaticPaths;
+
+const optPostImageExample = await getImage({
+  src: postImageExample,
+  width: 1920,
+  height: 1080,
+});
+---
+
+<BaseLayout
+  title="Treatments - Tees Doctor Online"
+  description="Discover Tees Doctor Online, a state-of-the-art flexible Webflow framework designed to build clean, scalable, and fully responsive websites with modular components and best practices."
+>
+  <Section>
+    <Container rowGap="6">
+      <ContentWrap alignment={{ base: "center" }}>
+        <Badge className="mbe-6">Everyday Health</Badge>
+        <Text tag="h1" textStyle="h1" maxWidth={18} margin="9">
+          A practical guide to managing hay fever
+        </Text>
+        <Text
+          tag="p"
+          textStyle="md"
+          maxWidth={45}
+          className="text-color-accent"
+        >
+          5 min read • 14 Jan 2026
+        </Text>
+      </ContentWrap>
+
+      <Img
+        variant="wide-2x1"
+        src={optPostImageExample.src}
+        alt=""
+        {...optPostImageExample.attributes}
+      />
+    </Container>
+  </Section>
+
+  <Section spaceTop="none" spaceBottom="none">
+    <Container type="article">
+      <Article>
+        <h2>Blog Title Goes Here</h2>
+        <p>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam finibus
+          hendrerit tempus. Nunc aliquet ut sem posuere ullamcorper. Lorem ipsum
+          dolor sit amet, consectetur adipiscing elit. Fusce vel dignissim
+          lacus, a rhoncus velit. Ut at est in quam fringilla fermentum. Nam
+          egestas elit vel mattis sagittis.
+        </p>
+        <p>
+          Mauris hendrerit nunc mattis neque accumsan rutrum. Pellentesque
+          convallis mi ut neque ullamcorper lobortis. Suspendisse sodales tempor
+          libero, nec semper lacus porta ac. Cras ac dolor vel ligula accumsan
+          tempus sed quis nisi. Donec sodales eros vel fermentum lacinia. Mauris
+          pulvinar sollicitudin lacinia. Pellentesque sed leo vel leo consequat
+          molestie. Pellentesque semper arcu ultricies, maximus lorem et,
+          dapibus est.
+        </p>
+        <h2>Blog Title Goes Here</h2>
+        <p>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam finibus
+          hendrerit tempus. Nunc aliquet ut sem posuere ullamcorper. Lorem ipsum
+          dolor sit amet, consectetur adipiscing elit. Fusce vel dignissim
+          lacus, a rhoncus velit. Ut at est in quam fringilla fermentum. Nam
+          egestas elit vel mattis sagittis.
+        </p>
+        <p>
+          Mauris hendrerit nunc mattis neque accumsan rutrum. Pellentesque
+          convallis mi ut neque ullamcorper lobortis. Suspendisse sodales tempor
+          libero, nec semper lacus porta ac. Cras ac dolor vel ligula accumsan
+          tempus sed quis nisi. Donec sodales eros vel fermentum lacinia. Mauris
+          pulvinar sollicitudin lacinia. Pellentesque sed leo vel leo consequat
+          molestie. Pellentesque semper arcu ultricies, maximus lorem et,
+          dapibus est.
+        </p>
+        <h2>Blog Title Goes Here</h2>
+        <p>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam finibus
+          hendrerit tempus. Nunc aliquet ut sem posuere ullamcorper. Lorem ipsum
+          dolor sit amet, consectetur adipiscing elit. Fusce vel dignissim
+          lacus, a rhoncus velit. Ut at est in quam fringilla fermentum. Nam
+          egestas elit vel mattis sagittis.
+        </p>
+        <p>
+          Mauris hendrerit nunc mattis neque accumsan rutrum. Pellentesque
+          convallis mi ut neque ullamcorper lobortis. Suspendisse sodales tempor
+          libero, nec semper lacus porta ac. Cras ac dolor vel ligula accumsan
+          tempus sed quis nisi. Donec sodales eros vel fermentum lacinia. Mauris
+          pulvinar sollicitudin lacinia. Pellentesque sed leo vel leo consequat
+          molestie. Pellentesque semper arcu ultricies, maximus lorem et,
+          dapibus est.
+        </p>
+        <h2>Blog Title Goes Here</h2>
+        <p>
+          Mauris hendrerit nunc mattis neque accumsan rutrum. Pellentesque
+          convallis mi ut neque ullamcorper lobortis. Suspendisse sodales tempor
+          libero, nec semper lacus porta ac. Cras ac dolor vel ligula accumsan
+          tempus sed quis nisi. Donec sodales eros vel fermentum lacinia. Mauris
+          pulvinar sollicitudin lacinia. Pellentesque sed leo vel leo consequat
+          molestie. Pellentesque semper arcu ultricies, maximus lorem et,
+          dapibus est.
+        </p>
+      </Article>
+    </Container>
+  </Section>
+
+  <Section>
+    <Container>
+      <Layout variant="content-apart">
+        <Layout.Column1>
+          <Text tag="h2" textStyle="h2" maxWidth={18}>
+            More Insights
+          </Text>
+        </Layout.Column1>
+        <Layout.Column2>
+          <HStack variant="button-wrap">
+            <Button href="/blogs">
+              View All Advices
+              <Button.Icon />
+            </Button>
+          </HStack>
+        </Layout.Column2>
+      </Layout>
+
+      <Grid
+        variant="columns"
+        colCount={{ base: 3, lg: 2, sm: 1 }}
+        className="gap-row-8"
+      >
+        <BlogCard
+          title="Planning a trip? Malaria prevention and jet lag basics"
+          description="Discover simple yet powerful techniques to prioritize your mental, emotional & physical well-being."
+          category="Self-care"
+          date="Jun 12, 2024"
+          link="/blogs/1"
+
+          src={optPostImageExample.src}
+          alt="Weight Loss Management"
+          {...optPostImageExample.attributes}
+        />
+        <BlogCard
+          title="Planning a trip? Malaria prevention and jet lag basics"
+          description="Discover simple yet powerful techniques to prioritize your mental, emotional & physical well-being."
+          category="Self-care"
+          date="Jun 12, 2024"
+          link="/blogs/1"
+
+          src={optPostImageExample.src}
+          alt="Weight Loss Management"
+          {...optPostImageExample.attributes}
+        />
+        <BlogCard
+          title="Planning a trip? Malaria prevention and jet lag basics"
+          description="Discover simple yet powerful techniques to prioritize your mental, emotional & physical well-being."
+          category="Self-care"
+          date="Jun 12, 2024"
+          link="/blogs/1"
+
+          src={optPostImageExample.src}
+          alt="Weight Loss Management"
+          {...optPostImageExample.attributes}
+        />
+      </Grid>
+    </Container>
+  </Section>
+
+  <SectionCtaPrimary variant="white" />
+</BaseLayout>
