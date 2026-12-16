@@ -4,8 +4,8 @@ import Badge from "./ui/badge/badge";
 import Separator from "./ui/separator/separator";
 ---
 
-<div class="treatment-filter-wrap">
-  <div class="treatment-filter-input">
+<div class="filter-box-wrap">
+  <div class="filter-box-input">
     <input type="search" placeholder="Search..." />
   </div>
 
@@ -27,12 +27,12 @@ import Separator from "./ui/separator/separator";
 
 <style is:global>
   @layer components {
-    .treatment-filter-wrap {
+    .filter-box-wrap {
       display: flex;
       flex-direction: column;
     }
 
-    .treatment-filter-input {
+    .filter-box-input {
       inline-size: 100%;
       max-inline-size: 80ch;
 

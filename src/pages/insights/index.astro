@@ -1,0 +1,115 @@
+---
+import postImageExample from "$/assets/images/post-image-example.jpg";
+import BlogFilter from "$/components/BlogFilter.astro";
+import BlogCard from "$/components/cards/BlogCard.astro";
+import Img from "$/components/media/img/img";
+import SectionCtaPrimary from "$/components/sections/SectionCTAPrimary.astro";
+import Container from "$/components/structure/container/container";
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import Grid from "$/components/structure/grid/grid";
+import HStack from "$/components/structure/h-stack/h-stack";
+import Layout from "$/components/structure/layout/layout";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import Badge from "$/components/ui/badge/badge";
+import Button from "$/components/ui/button/button";
+import BaseLayout from "$/layouts/BaseLayout.astro";
+import { getImage } from "astro:assets";
+
+const optPostImageExample = await getImage({
+  src: postImageExample,
+  width: 600,
+  height: 600,
+});
+---
+
+<BaseLayout
+  title="Treatments - Tees Doctor Online"
+  description="Discover Tees Doctor Online, a state-of-the-art flexible Webflow framework designed to build clean, scalable, and fully responsive websites with modular components and best practices."
+>
+  <Section >
+    <Container>
+      <ContentWrap alignment={{ base: "center" }}>
+        <Eyebrow>ADVICE HUB</Eyebrow>
+        <Text tag="h1" textStyle="h1" maxWidth={18}>
+          Latest Guides & Insights
+        </Text>
+        <Text tag="p" textStyle="md" maxWidth={45}>
+          Trusted insight and practical guidance for better health and
+          wellbeing, backed by clinical expertise.
+        </Text>
+      </ContentWrap>
+    </Container>
+  </Section>
+
+  <Section spaceTop="none">
+    <Container>
+      <Layout variant="columns-center" className="gap-col-9">
+        <Layout.Column2>
+          <Img
+            src={optPostImageExample.src}
+            alt=""
+            {...optPostImageExample.attributes}
+          />
+        </Layout.Column2>
+        <Layout.Column1>
+          <Badge className="mbe-4">Featured</Badge>
+
+          <Text tag="h2" textStyle="xl" maxWidth={20}>
+            A practical guide to managing hay fever
+          </Text>
+
+          <Text
+            tag="p"
+            textStyle="md"
+            maxWidth={45}
+            className="text-color-accent"
+          >
+            5 min read • 14 Jan 2026
+          </Text>
+
+          <HStack variant="button-wrap" className="mbe-8">
+            <Button href="/contact" variant="primary">
+              Read The Article <Button.Icon />
+            </Button>
+          </HStack>
+        </Layout.Column1>
+      </Layout>
+    </Container>
+  </Section>
+
+  <Section spaceTop="none">
+    <Container rowGap="5">
+      <ContentWrap>
+        <Text tag="h2" textStyle="h2" maxWidth={18}>
+          More Insights
+        </Text>
+
+        <BlogFilter />
+      </ContentWrap>
+
+      <Grid
+        variant="columns"
+        colCount={{ base: 3, lg: 2, sm: 1 }}
+        className="gap-row-8"
+      >
+        {Array.from({ length: 12 }).map(() => (
+          <BlogCard
+            title="Planning a trip? Malaria prevention and jet lag basics"
+            description="Discover simple yet powerful techniques to prioritize your mental, emotional & physical well-being."
+            category="Self-care"
+            date="Jun 12, 2024"
+            link="/blogs/1"
+
+            src={optPostImageExample.src}
+            alt="Weight Loss Management"
+            {...optPostImageExample.attributes}
+          />
+        ))}
+      </Grid>
+    </Container>
+  </Section>
+
+  <SectionCtaPrimary variant="white" />
+</BaseLayout>
