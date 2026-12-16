@@ -62,7 +62,7 @@
 
   --sp-sec-sm: fluid(6rem, 3.5rem);
   --sp-sec-md: fluid(7.5rem, 4.5rem);
-  --sp-sec-lg: fluid(8rem, 5.5rem);
+  --sp-sec-lg: fluid(8.5rem, 5.5rem);
   --sp-sec-siteMargin: var(--site-margin);
   --sp-sec-header: calc(var(--header-total) + var(--sp-sec-md));
 

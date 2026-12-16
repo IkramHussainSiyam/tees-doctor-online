@@ -1,0 +1,178 @@
+---
+import postImageExample from "$/assets/images/post-image-example.jpg";
+import profileImageExample from "$/assets/images/profile-exmaple-image.jpg";
+import BlogCard from "$/components/cards/BlogCard.astro";
+import PartnerCard from "$/components/cards/PartnerCard.astro";
+import TeamCard from "$/components/cards/TeamCard.astro";
+import BgImage1 from "$/components/images/BGImage1.astro";
+import SectionCtaPrimary from "$/components/sections/SectionCTAPrimary.astro";
+import BGSlot from "$/components/structure/bg-slot/bg-slot";
+import Container from "$/components/structure/container/container";
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import Grid from "$/components/structure/grid/grid";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import BaseLayout from "$/layouts/BaseLayout.astro";
+import { getImage } from "astro:assets";
+
+const optProfileImage = await getImage({
+  src: profileImageExample,
+  width: 1000,
+  height: 1000,
+});
+
+const optPostImageExample = await getImage({
+  src: postImageExample,
+  width: 600,
+  height: 600,
+});
+---
+
+<BaseLayout
+  title="Treatments - Tees Doctor Online"
+  description="Discover Tees Doctor Online, a state-of-the-art flexible Webflow framework designed to build clean, scalable, and fully responsive websites with modular components and best practices."
+>
+  <Section>
+    <BGSlot className="clinicians-bg-image">
+      <BgImage1 />
+    </BGSlot>
+
+    <Container>
+      <ContentWrap>
+        <Eyebrow>Treatments</Eyebrow>
+        <Text tag="h1" textStyle="h1" maxWidth={18}>
+          Treatments We Offer
+        </Text>
+        <Text tag="p" textStyle="md" maxWidth={45}>
+          Choose your condition to see who it is for, what to expect and how to
+          start. A clinician will confirm whether treatment is suitable.
+        </Text>
+      </ContentWrap>
+
+      <Grid
+        variant="columns"
+        colCount={{ base: 2, lg: 2, md: 1 }}
+        className="hero-card-group"
+      >
+        {Array.from({ length: 2 }).map(() => (
+          <TeamCard
+            variant="secondary"
+            name="John Doe"
+            role="Cardiologist"
+            src={optProfileImage.src}
+            alt="John Doe"
+            {...optProfileImage.attributes}
+          />
+        ))}
+      </Grid>
+
+      <ContentWrap alignment={{ base: "center" }} className="pbs-sec-sm">
+        <Text tag="p" textStyle="xl" maxWidth={45}>
+          Choose your condition to see who it is for, what to expect and how to
+          start. A clinician will confirm whether treatment is suitable.
+        </Text>
+      </ContentWrap>
+    </Container>
+  </Section>
+
+  <Section spaceTop="lg">
+    <Container>
+      <ContentWrap alignment={{ base: "center" }}>
+        <Eyebrow>HOW WE DO IT</Eyebrow>
+        <Text tag="h1" textStyle="h1" maxWidth={18}>
+          How we are run
+        </Text>
+      </ContentWrap>
+
+      <Grid
+        variant="columns"
+        colCount={{ base: 2, lg: 2, md: 1 }}
+        className="hero-card-group is-secondary is-left"
+      >
+        {Array.from({ length: 2 }).map(() => (
+          <BlogCard
+            title="Planning a trip? Malaria prevention and jet lag basics"
+            description="Discover simple yet powerful techniques to prioritize your mental, emotional & physical well-being."
+            category="Self-care"
+            date="Jun 12, 2024"
+            link="/blogs/1"
+            src={optPostImageExample.src}
+            alt="Weight Loss Management"
+            {...optPostImageExample.attributes}
+          />
+        ))}
+      </Grid>
+
+      <Grid
+        variant="columns"
+        colCount={{ base: 2, lg: 2, md: 1 }}
+        className="hero-card-group is-secondary"
+      >
+        {Array.from({ length: 2 }).map(() => (
+          <BlogCard
+            title="Planning a trip? Malaria prevention and jet lag basics"
+            description="Discover simple yet powerful techniques to prioritize your mental, emotional & physical well-being."
+            category="Self-care"
+            date="Jun 12, 2024"
+            link="/blogs/1"
+
+            src={optPostImageExample.src}
+            alt="Weight Loss Management"
+            {...optPostImageExample.attributes}
+          />
+        ))}
+      </Grid>
+    </Container>
+  </Section>
+
+  <Section spaceTop="sm" spaceBottom="lg">
+    <Container>
+      <ContentWrap alignment={{ base: "center" }}>
+        <Eyebrow>REGISTRATIONS</Eyebrow>
+        <Text tag="h2" textStyle="h2" maxWidth={18}>
+          Complete Your Registrations
+        </Text>
+      </ContentWrap>
+
+      <Grid
+        variant="columns"
+        colCount={{ base: 2, lg: 2, sm: 1 }}
+        className="clinician-partner-group"
+      >
+        <PartnerCard />
+        <PartnerCard />
+      </Grid>
+    </Container>
+  </Section>
+
+  <SectionCtaPrimary variant="white" />
+</BaseLayout>
+
+<style is:global>
+  @layer components {
+    .hero-card-group {
+      max-inline-size: 55rem;
+      margin-inline-start: auto;
+      row-gap: var(--sp-8);
+
+      &.is-secondary {
+        max-inline-size: 62.5rem;
+
+        &.is-left {
+          margin-inline-start: revert;
+          margin-inline-end: auto;
+        }
+      }
+    }
+
+    .clinicians-bg-image {
+      opacity: 25%;
+    }
+
+    .clinician-partner-group {
+      max-inline-size: 37rem;
+      margin-inline: auto;
+    }
+  }
+</style>

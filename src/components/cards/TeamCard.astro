@@ -3,13 +3,16 @@ import Text from "$/components/typography/text/text";
 import type { ElementType } from "react";
 import Img, { type ImgProps } from "../media/img/img";
 
-type Props = ImgProps & {
+type Props = Omit<ImgProps, "variant"> & {
+  variant?: "base" | "secondary";
+
   name: string;
   nameTag?: ElementType;
   role: string;
 };
 
 const {
+  variant = "base",
   title = "John Doe",
   nameTag = "h3",
   role = "Sexologist",
@@ -18,7 +21,10 @@ const {
 } = Astro.props;
 ---
 
-<div class="profile-card">
+<div
+  class="profile-card"
+  data-variant={variant !== "base" ? variant : undefined}
+>
   <Img {...imageProps} radius="sm" variant="square-1x1" />
 
   <div class="profile-card-content">
@@ -48,6 +54,11 @@ const {
 
       border: var(--border-size-sm) solid var(--border-2);
       border-radius: var(--radius-sm);
+
+      &[data-variant="secondary"] {
+        background-color: var(--bg-1);
+        border-color: var(--border-1);
+      }
 
       > :first-child {
         margin-block-start: 0;
