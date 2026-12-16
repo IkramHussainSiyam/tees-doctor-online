@@ -7,7 +7,7 @@ import "./container.css";
 type Props<T extends ElementType = "div"> = PolymorphicProps<
   T,
   {
-    type?: "main" | "full" | "article";
+    type?: "main" | "full" | "article" | "card-group";
     rowGap?: "inherit" | "none" | GeneralSpace;
     hidden?: boolean;
   }

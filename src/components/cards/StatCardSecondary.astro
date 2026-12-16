@@ -1,0 +1,62 @@
+---
+import Text from "$/components/typography/text/text";
+import type { HTMLAttributes } from "astro/types";
+import type { ElementType } from "react";
+
+type Props = HTMLAttributes<"div"> & {
+  title: string;
+  titleTag?: ElementType;
+  description: string;
+  subtitle: string;
+};
+
+const { title, titleTag = "h3", description, subtitle } = Astro.props;
+---
+
+<article class="stat-card-secondary | card">
+  <Text tag={titleTag} textStyle="h3" maxWidth={0} margin="2">
+    {title}
+  </Text>
+
+  <Text
+    tag={"p"}
+    textStyle="md"
+    maxWidth={0}
+    margin="8"
+    className="text-color-accent"
+  >
+    {description}
+  </Text>
+
+  <Text
+    tag={"p"}
+    textStyle="h2"
+    maxWidth={0}
+    className="text-color-brand align-self-end fw-primary-medium"
+  >
+    {subtitle}
+  </Text>
+</article>
+
+<style is:global>
+  @layer components {
+    .stat-card-secondary {
+      --_row-gap: 0;
+
+      justify-content: space-between;
+      padding: var(--sp-7);
+
+      background-color: color-mix(
+        in srgb,
+        var(--clr-green-main) 10%,
+        transparent
+      );
+      color: var(--text-1);
+
+      border-color: var(--clr-gray-light-stroke);
+      border-radius: var(--radius-sm);
+
+      position: relative;
+    }
+  }
+</style>

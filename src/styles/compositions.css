@@ -31,8 +31,8 @@
   row-gap: var(--_row-gap);
 
   padding: var(--sp-7);
-  background-color: var(--bg-2);
-  color: var(--text-2);
+  background-color: transparent;
+  color: var(--text-1);
   border-radius: var(--radius-md);
   border: var(--border-size-sm) solid var(--border-1);
 

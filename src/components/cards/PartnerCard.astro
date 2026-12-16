@@ -1,0 +1,34 @@
+---
+import partnerLogoExample from "$/assets/images/partners-logo-example.svg";
+import { getImage } from "astro:assets";
+import Img from "../media/img/img";
+
+const optPartnerLogoExample = await getImage({
+  src: partnerLogoExample,
+  format: "svg",
+});
+---
+
+<div class="partner-card | card">
+  <Img
+    variant="auto"
+    imageFit="cover-transparent"
+    src={optPartnerLogoExample.src}
+    alt=""
+    {...optPartnerLogoExample.attributes}
+  />
+</div>
+
+<style is:global>
+ @layer components {
+  .partner-card {
+    border-color: var(--border-2);
+    align-items: center;
+    justify-content: center;
+
+    .image-wrap {
+      inline-size: 9.5rem;
+    }
+  }
+ }
+</style>

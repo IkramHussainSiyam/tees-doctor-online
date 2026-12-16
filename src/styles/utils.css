@@ -38,6 +38,14 @@
   border: var(--border-size-md) solid var(--border-1);
 }
 
+.border-color-1 {
+  border-color: var(--border-1);
+}
+
+.border-color-2 {
+  border-color: var(--border-2);
+}
+
 .radius-none {
   border-radius: 0;
 }

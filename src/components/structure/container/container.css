@@ -19,5 +19,10 @@
     &[data-type="full"] {
       max-inline-size: none;
     }
+
+    &[data-type="card-group"] {
+      inline-size: 100%;
+      max-inline-size: var(--mw-sm);
+    }
   }
 }
