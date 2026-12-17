@@ -23,6 +23,16 @@
       background-color: var(--bg-2);
     }
 
+    &[data-variant="gradient-gray"] {
+      background-color: revert;
+      background: linear-gradient(180deg, #f7f8f5 0%, #ffffff 100%);
+    }
+
+    &[data-variant="gradient-green"] {
+      background-color: revert;
+      background: linear-gradient(180deg, #ffffff 0%, #dbe8c5 100%);
+    }
+
     &[data-variant="clipped"] {
       clip-path: inset(0.75rem round var(--radius-md));
     }

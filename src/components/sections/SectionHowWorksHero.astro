@@ -1,0 +1,200 @@
+---
+import HowWorksCard from "$/components/cards/HowWorksCard.astro";
+import Container from "$/components/structure/container/container";
+import HStack from "$/components/structure/h-stack/h-stack";
+import Layout from "$/components/structure/layout/layout";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import Button from "$/components/ui/button/button";
+import {
+  BadgeCheck,
+  CreditCard,
+  FileText,
+  MessagesSquare,
+  Stethoscope,
+  Truck,
+} from "@lucide/astro";
+
+const steps = [
+  {
+    title: "Choose your treatment",
+    description:
+      "Find your condition and start the short assessment. It asks about your symptoms, health, allergies and medicines. Most take 5 to 8 minutes.",
+    icon: Stethoscope,
+  },
+  {
+    title: "We check who you are",
+    description:
+      "We verify your identity and age. We may email you a secure link to upload photo ID. We never prescribe without confirming this.",
+    icon: BadgeCheck,
+  },
+  {
+    title: "Clinician reviews assessment",
+    description:
+      "A UK-registered clinician reviews your answers. They may contact you for more information, and they decide whether treatment is suitable. Not every assessment ends in a prescription.",
+    icon: FileText,
+  },
+  {
+    title: "Payment, once approved",
+    description:
+      "If treatment is suitable you pay for your medicine and your chosen delivery. You are not charged for an assessment the clinician declines.",
+    icon: CreditCard,
+  },
+  {
+    title: "Dispensed and delivered",
+    description:
+      "A registered pharmacy dispenses your treatment and posts it in plain, unbranded packaging. You get delivery confirmation once it has been dispatched.",
+    icon: Truck,
+  },
+  {
+    title: "Ongoing safety",
+    description:
+      "You get clear advice on side effects and when to seek help. With your consent we tell your GP and some treatments are reviewed regularly.",
+    icon: MessagesSquare,
+  },
+];
+---
+
+<Section variant="gradient-green">
+  <Container>
+    <Layout variant="content-apart">
+      <Layout.Column1>
+        <Eyebrow>HOW IT WORKS</Eyebrow>
+        <Text tag="h1" textStyle="h1" maxWidth={18}>
+          From assessment to doorstep, safely
+        </Text>
+      </Layout.Column1>
+      <Layout.Column2>
+        <HStack className="mbs-7">
+          <Button href="/treatments">
+            Start Your Assesment
+            <Button.Icon />
+          </Button>
+        </HStack>
+      </Layout.Column2>
+    </Layout>
+
+    <ol class="how-works-timeline">
+      {steps.map((step, index) => (
+        <li class="how-works-step">
+          <span class="how-works-step-number" aria-hidden="true">
+            {index + 1}
+          </span>
+          <HowWorksCard title={step.title} description={step.description}>
+            <step.icon
+              slot="icon"
+              size={20}
+              stroke-width={1.5}
+              aria-hidden="true"
+            />
+          </HowWorksCard>
+        </li>
+      ))}
+    </ol>
+  </Container>
+</Section>
+
+<style is:global>
+  @layer components {
+    .how-works-timeline {
+      --_marker-size: 4rem;
+      --_track-width: 4rem;
+      --_column-gap: var(--sp-5);
+      --_row-gap: 0;
+      --_track-start: calc(var(--_marker-size) / 2 + 4.6rem);
+      --_track-end: var(--_track-start);
+
+      margin-block-start: var(--sp-10);
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--_track-width) minmax(0, 1fr);
+      column-gap: var(--_column-gap);
+      row-gap: var(--_row-gap);
+      inline-size: 100%;
+      max-inline-size: 110ch;
+      margin-inline: auto;
+      padding: 0;
+      list-style: none;
+
+      &::before {
+        position: absolute;
+        z-index: 0;
+        inset-block-start: var(--_track-start);
+        inset-block-end: var(--_track-end);
+        inset-inline-start: 50%;
+        inline-size: var(--border-size-md);
+        content: "";
+        background-color: var(--clr-green-main);
+        transform: translateX(-50%);
+      }
+
+      @media (width > bkp(lg)) {
+        --_track-end: calc(var(--_track-start) + var(--sp-10));
+      }
+
+      @media (width <= bkp(lg)) {
+        --_track-width: 3.5rem;
+        --_column-gap: var(--sp-5);
+        --_row-gap: var(--sp-4);
+      }
+
+      @media (width <= bkp(md)) {
+        --_column-gap: 0;
+        --_row-gap: var(--sp-4);
+
+        grid-template-columns: minmax(0, 1fr);
+        margin-block-start: 0;
+
+        &::before {
+          display: none;
+        }
+      }
+    }
+
+    .how-works-step {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      align-items: center;
+
+      &:nth-child(odd) .how-works-card {
+        grid-column: 1;
+      }
+
+      &:nth-child(even) .how-works-card {
+        grid-column: 3;
+      }
+
+      @media (width > bkp(md)) {
+        &:not(:first-child) {
+          margin-block-start: -3.5rem;
+        }
+      }
+    }
+
+    .how-works-step-number {
+      grid-column: 2;
+      grid-row: 1;
+      display: grid;
+      place-items: center;
+      inline-size: var(--_marker-size, 3rem);
+      aspect-ratio: 1;
+      justify-self: center;
+      border: var(--border-size-sm) solid var(--clr-green-main);
+      border-radius: var(--radius-round);
+      background-color: var(--clr-green-main);
+      color: white;
+      font-size: var(--ts-lg-fs);
+      font-weight: var(--fw-primary-bold);
+    }
+
+    @media (width <= bkp(md)) {
+      .how-works-step-number {
+        display: none;
+      }
+    }
+  }
+</style>

@@ -9,7 +9,7 @@ import type { ComponentPropsWithRef } from "react";
 import "./section.css";
 
 export type SectionProps = ComponentPropsWithRef<"section"> & {
-  variant?: "white" | "gray" | "clipped";
+  variant?: "white" | "gray" | "clipped" | "gradient-green";
   theme?: Theme;
   spaceTop?: SectionSpace;
   spaceBottom?: SectionSpace;

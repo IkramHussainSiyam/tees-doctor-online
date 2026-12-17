@@ -1,0 +1,60 @@
+---
+import Text from "$/components/typography/text/text";
+import type { ElementType } from "react";
+
+type Props = {
+  title: string;
+  titleTag?: ElementType;
+  description: string;
+};
+
+const { title, titleTag = "h5", description } = Astro.props;
+---
+
+<article class="how-works-card | card">
+  <div class="hwc-icon-wrap">
+    <div class="hwc-icon | icon">
+      <slot name="icon" />
+    </div>
+  </div>
+
+  <Text tag={titleTag} textStyle="h3" maxWidth={0} margin="none">
+    {title}
+  </Text>
+  <Text
+    tag={"p"}
+    textStyle="md"
+    maxWidth={0}
+    margin="none"
+    className="text-color-accent"
+  >
+    {description}
+  </Text>
+</article>
+
+<style is:global>
+  @layer components {
+    .how-works-card {
+      --_row-gap: var(--sp-3);
+
+      padding: var(--sp-7);
+      border-color: color-mix(in srgb, var(--border-1) 65%, transparent);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-1);
+    }
+
+    .hwc-icon-wrap {
+      display: grid;
+      place-items: center;
+      inline-size: 3.5rem;
+      aspect-ratio: 1;
+      border-radius: var(--radius-xs);
+      background-color: var(--clr-green-lighter);
+    }
+
+    .hwc-icon {
+      inline-size: 1.75rem;
+      color: var(--text-1);
+    }
+  }
+</style>
