@@ -1,0 +1,76 @@
+---
+import Text from "$/components/typography/text/text";
+import Badge from "$/components/ui/badge/badge";
+import Button from "$/components/ui/button/button";
+import Img, { type ImgProps } from "../media/img/img";
+
+type Props = ImgProps & {
+  title: string;
+  strength: string;
+  description: string;
+  link: string;
+};
+
+const { title, strength, description, link, ...imageProps } = Astro.props;
+---
+
+<article class="treatment-option-card | card">
+  <div class="treatment-option-pack">
+    <Img imageFit="contain" variant="auto" {...imageProps} />
+  </div>
+
+  <Badge>Tablet Treatment</Badge>
+
+  <Text tag="h3" textStyle="h4" maxWidth={0} margin="none">
+    {title} <span class="treatment-option-strength">({strength})</span>
+  </Text>
+
+  <Text
+    tag="p"
+    textStyle="sm"
+    maxWidth={60}
+    margin="none"
+    className="text-color-accent"
+  >
+    {description}
+  </Text>
+
+  <Button href={link} className="mbs-4">
+    Start Assessment
+    <Button.Icon />
+  </Button>
+</article>
+
+<style is:global>
+  @layer components {
+    .treatment-option-card {
+      --_row-gap: var(--sp-3);
+
+      min-inline-size: 0;
+      border-color: color-mix(in srgb, var(--border-1) 65%, transparent);
+      border-radius: var(--radius-xs);
+      background-color: var(--bg-1);
+    }
+
+    .treatment-option-pack {
+      position: relative;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      inline-size: 7rem;
+      max-inline-size: 100%;
+      min-block-size: 4.25rem;
+      overflow: hidden;
+      padding: var(--sp-2);
+      border: var(--border-size-sm) solid color-mix(in srgb, #112b23 15%, white);
+      background: linear-gradient(110deg, #f8fff8 0 48%, #d7f0e2 48% 100%);
+    }
+
+    .treatment-option-strength {
+      margin-inline-start: 0.25em;
+      font-size: 0.65em;
+      font-weight: var(--fw-primary-regular);
+      white-space: nowrap;
+    }
+  }
+</style>

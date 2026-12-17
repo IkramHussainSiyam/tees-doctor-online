@@ -7,11 +7,13 @@ type Props = HTMLAttributes<"div"> & {
   title: string;
   subtitle?: string;
   titleTag?: ElementType;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "tertiary";
+  color?: "green" | "red";
 };
 
 const {
   variant = "primary",
+  color,
   title,
   titleTag = "h3",
   subtitle = "00%",
@@ -21,10 +23,17 @@ const {
 <article
   class="card-main | card"
   data-variant={variant !== "primary" ? variant : undefined}
+  data-color={color}
 >
-  <Text tag={titleTag} textStyle="h5" maxWidth={0}>
-    {title}
-  </Text>
+  {variant !== "tertiary" ? (
+    <Text tag={titleTag} textStyle="h5" maxWidth={0}>
+      {title}
+    </Text>
+  ) : (
+    <Text tag={titleTag} textStyle="h3" maxWidth={0} margin="none">
+      {title}
+    </Text>
+  )}
 
   {variant === "primary" && (
     <Text tag={"p"} textStyle="display" maxWidth={0}>
@@ -50,6 +59,28 @@ const {
         --_row-gap: var(--sp-2);
 
         background-color: var(--text-1);
+      }
+
+      &[data-variant="tertiary"] {
+        --_row-gap: var(--sp-4);
+
+        border: none;
+
+        &,
+        .icon {
+          color: var(--text-1);
+        }
+
+        &[data-color="green"] {
+          background: color-mix(
+            in srgb,
+            var(--clr-green-main) 10%,
+            transparent
+          );
+        }
+        &[data-color="red"] {
+          background: color-mix(in srgb, var(--clr-red) 10%, transparent);
+        }
       }
     }
   }

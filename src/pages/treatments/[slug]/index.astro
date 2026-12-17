@@ -1,9 +1,11 @@
 ---
 import homeHeroImage from "$/assets/images/home-hero-image.jpg";
 import treatmentImgExample from "$/assets/images/treatment-image-example.jpg";
+import CardMain from "$/components/cards/CardMain.astro";
 import CardTertiary from "$/components/cards/CardTertiary.astro";
 import StatCardSecondary from "$/components/cards/StatCardSecondary.astro";
 import TreatmentCard from "$/components/cards/TreatmentCard.astro";
+import TreatmentOptionCard from "$/components/cards/TreatmentOptionCard.astro";
 import IconCheckCircle from "$/components/icons/IconCheckCircle.astro";
 import BgImage1 from "$/components/images/BGImage1.astro";
 import Img from "$/components/media/img/img";
@@ -57,6 +59,11 @@ export const getStaticPaths = (() => {
             Have Questions? We have answers
           </Text>
 
+          <Text tag="p" textStyle="md" maxWidth={60}>
+            Our plans are created by our medical team to offer the most
+            effective combination of treatments
+          </Text>
+
           <List>
             <List.Item>
               <List.Icon>
@@ -89,6 +96,13 @@ export const getStaticPaths = (() => {
               Keep your health information private
             </List.Item>
           </List>
+
+          <HStack className="mbs-8">
+            <Button>
+              Button Text
+              <Button.Icon />
+            </Button>
+          </HStack>
         </Layout.Column1>
         <Layout.Column2>
           <Img
@@ -101,7 +115,114 @@ export const getStaticPaths = (() => {
     </Container>
   </Section>
 
-  <Section>
+  <Section spaceTop="siteMargin">
+    <Container>
+      <ContentWrap>
+        <Eyebrow>About erectile dysfunction</Eyebrow>
+        <Text tag="h2" textStyle="h2" maxWidth={18}>
+          About the erectile dysfunction
+        </Text>
+        <Text tag="p" textStyle="md" maxWidth={65}>
+          Erection problems are common and often treatable. Our assessment asks
+          about your symptoms, health and medicines so a clinician can decide
+          whether treatment is safe for you, and whether you need an in-person
+          check first.
+        </Text>
+      </ContentWrap>
+
+      <Grid variant="columns" className="gap-row-9">
+        <CardMain
+          variant="tertiary"
+          color="green"
+          title="Reviewed by UK-registered clinicians (AA, KL)"
+        >
+          <List variant="secondary">
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Every assessment reviewed by a UK-registered clinician
+            </List.Item>
+
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Prescribed only where it is clinically appropriate
+            </List.Item>
+
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Dispensed by a registered pharmacy, sent in plain packaging
+            </List.Item>
+          </List>
+        </CardMain>
+
+        <CardMain
+          variant="tertiary"
+          color="red"
+          title="Reviewed by UK-registered clinicians (AA, KL)"
+        >
+          <List variant="secondary">
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Every assessment reviewed by a UK-registered clinician
+            </List.Item>
+
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Prescribed only where it is clinically appropriate
+            </List.Item>
+
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Dispensed by a registered pharmacy, sent in plain packaging
+            </List.Item>
+          </List>
+        </CardMain>
+      </Grid>
+    </Container>
+  </Section>
+
+  <Section spaceTop="siteMargin">
+    <Container>
+      <ContentWrap>
+        <Eyebrow>Treatment Options</Eyebrow>
+        <Text tag="h2" textStyle="h2" maxWidth={18}>
+          Our available treatment options
+        </Text>
+        <Text tag="p" textStyle="md" maxWidth={60}>
+          Our plans are created by our medical team to offer the most effective
+          combination of treatments
+        </Text>
+      </ContentWrap>
+
+      <Grid variant="columns" colCount={{ lg: 2, md: 1 }}>
+        <TreatmentOptionCard
+          title="Sildenafil"
+          strength="50mg tablet"
+          description="A clinician will review your health and medicines to decide whether this option is suitable for you."
+          link={`/treatments/${Astro.params.slug}/assessment`}
+        />
+        <TreatmentOptionCard
+          title="Tadalafil"
+          strength="10mg tablet"
+          description="Your answers help a UK-registered clinician determine whether this treatment is appropriate."
+          link={`/treatments/${Astro.params.slug}/assessment`}
+        />
+      </Grid>
+    </Container>
+  </Section>
+
+  <Section spaceTop="siteMargin">
     <Container>
       <ContentWrap>
         <Eyebrow>How it works</Eyebrow>
