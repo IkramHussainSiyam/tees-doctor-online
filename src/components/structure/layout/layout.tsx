@@ -5,14 +5,15 @@ import "./layout.css";
 
 type LayoutProps = {
   variant?:
-    | "stacked"
-    | "stacked-center"
-    | "columns"
-    | "columns-5x7"
-    | "columns-reverse"
-    | "columns-center"
-    | "columns-reverse-center"
-    | "content-apart";
+  | "stacked"
+  | "stacked-center"
+  | "columns"
+  | "columns-5x7"
+  | "columns-reverse"
+  | "columns-center"
+  | "columns-reverse-center"
+  | "content-apart"
+  | "treatment-columns";
   hidden?: boolean;
 } & ComponentPropsWithRef<"div">;
 

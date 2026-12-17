@@ -4,6 +4,7 @@ import type { HTMLAttributes } from "astro/types";
 import type { ElementType } from "react";
 
 type Props = HTMLAttributes<"div"> & {
+  variant?: "base" | "reverse";
   title: string;
   titleTag?: ElementType;
   description: string;
@@ -11,6 +12,7 @@ type Props = HTMLAttributes<"div"> & {
 };
 
 const {
+  variant = "base",
   title = "Aliqua duis fugiat qui laboris labore magna consequat",
   titleTag = "h3",
   description = "aliquip eiusmod nisi dolore reprehenderit ex eu adipisicing nostrud et laboris labore esse irure qui",
@@ -18,10 +20,27 @@ const {
 } = Astro.props;
 ---
 
-<article class="card-tertiary | card">
-  <div class="card-tertiary-line">
-    <div class="card-tertiary-dot"></div>
-  </div>
+<article
+  class="card-tertiary | card"
+  data-variant={variant !== "base" ? variant : undefined}
+>
+  {variant === "base" && (
+    <div class="card-tertiary-line">
+      <div class="card-tertiary-dot"></div>
+    </div>
+  )}
+
+  {variant === "reverse" && (
+    <Text
+      tag={"p"}
+      textStyle="h2"
+      maxWidth={0}
+      margin="5"
+      className="text-color-brand"
+    >
+      {serial}
+    </Text>
+  )}
 
   <Text tag={titleTag} textStyle="h3" maxWidth={0} margin="none">
     {title}
@@ -37,15 +56,17 @@ const {
     {description}
   </Text>
 
-  <Text tag={"p"} textStyle="h2" maxWidth={0} margin="none">
-    {serial}
-  </Text>
+  {variant === "base" && (
+    <Text tag={"p"} textStyle="h2" maxWidth={0} margin="none">
+      {serial}
+    </Text>
+  )}
 </article>
 
 <style is:global>
   @layer components {
     .card-tertiary {
-      --_row-gap: var(--sp-7);
+      --_row-gap: var(--sp-5);
 
       justify-content: space-between;
       padding: 0;
@@ -100,6 +121,13 @@ const {
           inset-inline-start: 50%;
           transform: translateX(-50%);
         }
+      }
+
+      &[data-variant="reverse"] {
+        --_row-gap: var(--sp-1);
+
+        padding-block-start: 0;
+        padding-inline-end: 0;
       }
     }
   }

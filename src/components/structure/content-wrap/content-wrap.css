@@ -37,5 +37,12 @@
         padding-inline: 1.5rem;
       }
     }
+
+    & > :first-child {
+      margin-block-start: 0;
+    }
+    & > :last-child {
+      margin-block-end: 0;
+    }
   }
 }

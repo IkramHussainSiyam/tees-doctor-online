@@ -1,0 +1,239 @@
+---
+import homeHeroImage from "$/assets/images/home-hero-image.jpg";
+import treatmentImgExample from "$/assets/images/treatment-image-example.jpg";
+import CardTertiary from "$/components/cards/CardTertiary.astro";
+import StatCardSecondary from "$/components/cards/StatCardSecondary.astro";
+import TreatmentCard from "$/components/cards/TreatmentCard.astro";
+import IconCheckCircle from "$/components/icons/IconCheckCircle.astro";
+import BgImage1 from "$/components/images/BGImage1.astro";
+import Img from "$/components/media/img/img";
+import SectionBlog from "$/components/sections/SectionBlog.astro";
+import SectionCtaPrimary from "$/components/sections/SectionCTAPrimary.astro";
+import SectionFaq from "$/components/sections/SectionFAQ.astro";
+import BGSlot from "$/components/structure/bg-slot/bg-slot";
+import Container from "$/components/structure/container/container";
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import Grid from "$/components/structure/grid/grid";
+import HStack from "$/components/structure/h-stack/h-stack";
+import Layout from "$/components/structure/layout/layout";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import List from "$/components/typography/list/list";
+import Text from "$/components/typography/text/text";
+import Button from "$/components/ui/button/button";
+import BaseLayout from "$/layouts/BaseLayout.astro";
+import type { GetStaticPaths } from "astro";
+import { getImage } from "astro:assets";
+
+const optImage = await getImage({
+  src: homeHeroImage,
+  width: 525,
+  height: 344,
+});
+
+const optTreatmentImgExample = await getImage({
+  src: treatmentImgExample,
+});
+
+export const getStaticPaths = (() => {
+  return [
+    { params: { slug: "treatment-1" } },
+    { params: { slug: "treatment-2" } },
+  ];
+}) satisfies GetStaticPaths;
+---
+
+<BaseLayout
+  title="Treatments - Tees Doctor Online"
+  description="Discover Tees Doctor Online, a state-of-the-art flexible Webflow framework designed to build clean, scalable, and fully responsive websites with modular components and best practices."
+>
+  <Section spaceTop="siteMargin">
+    <Container>
+      <Layout variant="treatment-columns">
+        <Layout.Column1>
+          <Eyebrow>FREQUENTLY ASKED QUESTIONS</Eyebrow>
+
+          <Text tag="h1" textStyle="h1" maxWidth={16}>
+            Have Questions? We have answers
+          </Text>
+
+          <List>
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Check your identity and age
+            </List.Item>
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Have a UK-registered clinician review your answers
+            </List.Item>
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Tell you honestly when online care is not right for you
+            </List.Item>
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Use a registered UK pharmacy to dispense your approved treatment
+            </List.Item>
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Keep your health information private
+            </List.Item>
+          </List>
+        </Layout.Column1>
+        <Layout.Column2>
+          <Img
+            src={optImage.src}
+            alt={"A woman reciving percel from a delivery man"}
+            {...optImage.attributes}
+          />
+        </Layout.Column2>
+      </Layout>
+    </Container>
+  </Section>
+
+  <Section>
+    <Container>
+      <ContentWrap>
+        <Eyebrow>How it works</Eyebrow>
+        <Text tag="h2" textStyle="h2" maxWidth={18}>
+          Simple, Safe & Discreet
+        </Text>
+        <Text tag="p" textStyle="md" maxWidth={45}>
+          Care without the waiting room. Most assessments take 5 to 8 minutes.
+        </Text>
+      </ContentWrap>
+
+      <Grid variant="columns" colCount={{ base: 3 }} className="gap-0">
+        <CardTertiary
+          variant="reverse"
+          title="Choose & answer"
+          description="Pick your condition and answer a short, private health assessment."
+          serial="01"
+        />
+        <CardTertiary
+          variant="reverse"
+          title="A clinician reviews it"
+          description="We verify your identity, and a UK-registered clinician reviews your answers."
+          serial="02"
+        />
+        <CardTertiary
+          variant="reverse"
+          title="Dispensed and delivered"
+          description="A registered pharmacy dispenses your treatment and sends it in plain, unbranded packaging."
+          serial="03"
+        />
+      </Grid>
+    </Container>
+  </Section>
+
+  <Section spaceTop="siteMargin">
+    <Container>
+      <ContentWrap alignment={{ base: "center" }}>
+        <Eyebrow>DELIVERY AND RETURNS</Eyebrow>
+        <Text tag="h1" textStyle="h1" maxWidth={18}>
+          Discreet delivery to your door
+        </Text>
+      </ContentWrap>
+
+      <Container type="card-group">
+        <Grid variant="columns" colCount={{ base: 2 }}>
+          <StatCardSecondary
+            title="Standard delivery (1-3 days)"
+            subtitle="£2.85"
+            description="Estimated within 24 to 72 hours of approval and dispatch."
+          />
+          <StatCardSecondary
+            title="Standard delivery (1-3 days)"
+            subtitle="£2.85"
+            description="Estimated within 24 to 72 hours of approval and dispatch."
+          />
+        </Grid>
+      </Container>
+
+      <ContentWrap alignment={{ base: "center" }}>
+        <Text
+          tag="p"
+          textStyle="md"
+          maxWidth={60}
+          className="text-color-accent"
+        >
+          Delivery or estimated delivery time will be confirmed once your
+          prescription is approved and dispatched, not at the point of order or
+          checkout.
+        </Text>
+        <Text
+          tag="p"
+          textStyle="md"
+          maxWidth={60}
+          className="text-color-accent"
+        >
+          <strong class="text-color-1">
+            Order before 4pm for next-day dispatch
+          </strong>
+          , subject to clinician review and approval.
+        </Text>
+        <HStack>
+          <Button>
+            Lern More About Delivery
+            <Button.Icon />
+          </Button>
+        </HStack>
+      </ContentWrap>
+    </Container>
+  </Section>
+
+  <Section variant="gradient-green">
+    <BGSlot>
+      <BgImage1 />
+    </BGSlot>
+    <Container>
+      <Layout variant="content-apart">
+        <Layout.Column1>
+          <Eyebrow>ADVICE HUB</Eyebrow>
+          <Text tag="h2" textStyle="h2" maxWidth={18}>
+            Guides to support your health
+          </Text>
+          <Text tag="p" textStyle="md" maxWidth={45}>
+            Care without the waiting room. Most assessments take 5 to 8 minutes.
+          </Text>
+        </Layout.Column1>
+        <Layout.Column2>
+          <HStack variant="button-wrap">
+            <Button href="/blogs">
+              View All Advices
+              <Button.Icon />
+            </Button>
+          </HStack>
+        </Layout.Column2>
+      </Layout>
+
+      <Grid variant="columns" colCount={{ base: 3, lg: 2, sm: 1 }}>
+        {Array.from({ length: 3 }).map(() => (
+          <TreatmentCard
+            title="Weight Loss Management"
+            description="Clinician-led support for long-term weight management."
+            category={"Weight Management"}
+            buttonLink="/treatment"
+            src={optTreatmentImgExample.src}
+            alt="Weight Loss Management"
+            {...optTreatmentImgExample.attributes}
+          />
+        ))}
+      </Grid>
+    </Container>
+  </Section>
+
+  <SectionBlog />
+  <SectionFaq />
+  <SectionCtaPrimary />
+</BaseLayout>

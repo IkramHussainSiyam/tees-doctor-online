@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths } from "astro";
+
+export const getStaticPaths = (() => {
+  return [
+    { params: { slug: "treatment-1" } },
+    { params: { slug: "treatment-2" } },
+  ];
+}) satisfies GetStaticPaths;
+---
+
+<h1>Treatment Assessment</h1>
