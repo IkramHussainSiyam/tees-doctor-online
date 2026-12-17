@@ -1,0 +1,33 @@
+---
+import LegalDocument from "$/components/legal/LegalDocument.astro";
+import Button from "$/components/ui/button/button";
+import BaseLayout from "$/layouts/BaseLayout.astro";
+import type { GetStaticPaths } from "astro";
+import { getCollection, render } from "astro:content";
+
+export const getStaticPaths = (async () => {
+  const documents = await getCollection("legal");
+
+  return Promise.all(
+    documents.map(async (doc) => ({
+      params: { slug: doc.id },
+      props: { doc, rendered: await render(doc) },
+    })),
+  );
+}) satisfies GetStaticPaths;
+
+const { doc, rendered } = Astro.props;
+const { Content, headings } = rendered;
+const { title, lastUpdated } = doc.data;
+---
+
+<BaseLayout
+  title={`${title} | Tees Doctor Online`}
+  description={
+    "Review the legal notices, terms, policies, and disclosures that apply to our services."
+  }
+>
+  <LegalDocument {title} {lastUpdated} {headings}>
+    <Content components={{ Button }} />
+  </LegalDocument>
+</BaseLayout>

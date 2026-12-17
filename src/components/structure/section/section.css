@@ -25,7 +25,7 @@
 
     &[data-variant="gradient-gray"] {
       background-color: revert;
-      background: linear-gradient(180deg, #f7f8f5 0%, #ffffff 100%);
+      background: linear-gradient(180deg, #f0f1ed 0%, #ffffff 100%);
     }
 
     &[data-variant="gradient-green"] {

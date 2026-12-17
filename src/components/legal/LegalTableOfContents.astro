@@ -1,0 +1,92 @@
+---
+import Text from "../typography/text/text";
+
+type Heading = {
+  depth: number;
+  slug: string;
+  text: string;
+};
+
+type Props = {
+  headings: Heading[];
+};
+
+const { headings } = Astro.props;
+const sections: { heading: Heading; children: Heading[] }[] = [];
+
+for (const heading of headings) {
+  if (heading.depth === 2) {
+    sections.push({ heading, children: [] });
+  } else if (heading.depth === 3 && sections.length > 0) {
+    sections[sections.length - 1].children.push(heading);
+  }
+}
+---
+
+<nav class="legal-toc" aria-labelledby="legal-toc-title">
+  <Text tag="h2" textStyle="h3" maxWidth={0} id="legal-toc-title">
+    Table of contents
+  </Text>
+  <ol class="legal-toc-list">
+    {sections.map(({ heading, children }) => (
+      <li class="legal-toc-section">
+        <a class="legal-toc-section-link" href={`#${heading.slug}`}>
+          {heading.text}
+        </a>
+        {children.length > 0 && (
+          <ol class="legal-toc-subsection-list">
+            {children.map((child) => (
+              <li>
+                <a href={`#${child.slug}`}>{child.text}</a>
+              </li>
+            ))}
+          </ol>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style is:global>
+  @layer components {
+    .legal-toc {
+      inline-size: 100%;
+      padding: var(--sp-7);
+      border-radius: var(--radius-md);
+      background-color: var(--clr-green-light);
+      color: var(--text-1);
+    }
+
+    .legal-toc-list,
+    .legal-toc-subsection-list {
+      display: grid;
+      row-gap: var(--sp-2);
+      list-style: none;
+    }
+
+    .legal-toc-list {
+      row-gap: var(--sp-3);
+    }
+
+    .legal-toc-section-link {
+      font-weight: var(--fw-primary-semibold);
+    }
+
+    .legal-toc-subsection-list {
+      padding-inline-start: var(--sp-3);
+      padding-block-start: var(--sp-2);
+    }
+
+    .legal-toc a {
+      color: inherit;
+      line-height: var(--lh-lg);
+      text-decoration: none;
+      text-underline-offset: 0.2em;
+
+      &:hover,
+      &:focus-visible {
+        text-decoration: underline;
+      }
+    }
+  }
+</style>

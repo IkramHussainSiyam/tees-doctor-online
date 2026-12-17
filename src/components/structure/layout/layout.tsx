@@ -13,6 +13,7 @@ type LayoutProps = {
   | "columns-center"
   | "columns-reverse-center"
   | "content-apart"
+  | "legal"
   | "treatment-columns";
   hidden?: boolean;
 } & ComponentPropsWithRef<"div">;

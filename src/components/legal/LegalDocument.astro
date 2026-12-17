@@ -1,0 +1,48 @@
+---
+import LegalTableOfContents from "$/components/legal/LegalTableOfContents.astro";
+import Container from "$/components/structure/container/container";
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import Layout from "$/components/structure/layout/layout";
+import Section from "$/components/structure/section/section";
+import Article from "$/components/typography/article/article";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import type { MarkdownHeading } from "astro";
+
+type Props = {
+  title: string;
+  lastUpdated: string;
+  headings: MarkdownHeading[];
+};
+
+const { title, lastUpdated, headings } = Astro.props;
+---
+
+<Section variant="gradient-gray">
+  <Container>
+    <ContentWrap alignment={{ base: "center" }}>
+      <Eyebrow>LEGAL</Eyebrow>
+      <Text tag="h1" textStyle="h1" maxWidth={18}>
+        {title}
+      </Text>
+      <Text tag="p" textStyle="sm" maxWidth={30} className="text-color-accent">
+        Last updated: {lastUpdated}
+      </Text>
+    </ContentWrap>
+  </Container>
+</Section>
+
+<Section spaceTop="none">
+  <Container>
+    <Layout variant="legal">
+      <Layout.Column1>
+        <LegalTableOfContents headings={headings} />
+      </Layout.Column1>
+      <Layout.Column2>
+        <Article>
+          <slot />
+        </Article>
+      </Layout.Column2>
+    </Layout>
+  </Container>
+</Section>

@@ -2,6 +2,7 @@ import { defineConfig, fontProviders } from "astro/config";
 import { createNoindexSitemapFilter } from "./config.helper";
 
 import react from "@astrojs/react";
+import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 
 const noindexSitemapFilter = createNoindexSitemapFilter();
@@ -10,6 +11,7 @@ const noindexSitemapFilter = createNoindexSitemapFilter();
 export default defineConfig({
   site: "https://example.com",
   integrations: [
+    mdx(),
     react(),
     noindexSitemapFilter.integration,
     sitemap({ filter: noindexSitemapFilter.filter }),

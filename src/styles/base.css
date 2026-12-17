@@ -543,7 +543,7 @@ html {
 }
 
 :target {
-  scroll-margin-block-start: 10vb;
+  scroll-margin-block-start: 3rem;
 }
 
 :focus-visible {
