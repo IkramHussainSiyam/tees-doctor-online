@@ -1,9 +1,12 @@
 ---
+import CardSimple from "$/components/cards/CardSimple.astro";
 import CardTertiary from "$/components/cards/CardTertiary.astro";
 import PartnerCard from "$/components/cards/PartnerCard.astro";
 import StatCardSecondary from "$/components/cards/StatCardSecondary.astro";
+import BgImageDark from "$/components/images/BGImageDark.astro";
 import Accordion from "$/components/interactive/accordion/accordion";
 import SectionCtaPrimary from "$/components/sections/SectionCTAPrimary.astro";
+import BGSlot from "$/components/structure/bg-slot/bg-slot";
 import Container from "$/components/structure/container/container";
 import ContentWrap from "$/components/structure/content-wrap/content-wrap";
 import Grid from "$/components/structure/grid/grid";
@@ -76,6 +79,32 @@ import BaseLayout from "$/layouts/BaseLayout.astro";
           , subject to clinician review and approval.
         </Text>
       </ContentWrap>
+    </Container>
+  </Section>
+
+  <Section spaceTop="none">
+    <Container>
+      <Container type="card-group-dark">
+        <Grid
+          variant="columns"
+          colCount={{ base: 2, lg: 2, md: 1 }}
+          className="gap-row-7"
+        >
+          <BGSlot className="z-below">
+            <BgImageDark />
+          </BGSlot>
+          <CardSimple
+            variant="secondary"
+            title="UK-registered clinicians"
+            description="Every consultation is reviewed by a qualified UK-registered clinician."
+          />
+          <CardSimple
+            variant="secondary"
+            title="CQC Regulated"
+            description="Our clinical services meet the high standards set by the Care Quality Commission."
+          />
+        </Grid>
+      </Container>
     </Container>
   </Section>
 

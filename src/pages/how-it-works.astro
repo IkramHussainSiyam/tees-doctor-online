@@ -1,0 +1,208 @@
+---
+import StatCardSecondary from "$/components/cards/StatCardSecondary.astro";
+import SectionCtaPrimary from "$/components/sections/SectionCTAPrimary.astro";
+import Container from "$/components/structure/container/container";
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import Grid from "$/components/structure/grid/grid";
+import HStack from "$/components/structure/h-stack/h-stack";
+import Layout from "$/components/structure/layout/layout";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import Button from "$/components/ui/button/button";
+import BaseLayout from "$/layouts/BaseLayout.astro";
+
+import homeHeroImage from "$/assets/images/home-hero-image.jpg";
+import IconCheckCircle from "$/components/icons/IconCheckCircle.astro";
+import Img from "$/components/media/img/img";
+import List from "$/components/typography/list/list";
+import { getImage } from "astro:assets";
+
+const optImage = await getImage({
+  src: homeHeroImage,
+  width: 525,
+  height: 344,
+});
+---
+
+<BaseLayout
+  title="Treatments - Tees Doctor Online"
+  description="Discover Tees Doctor Online, a state-of-the-art flexible Webflow framework designed to build clean, scalable, and fully responsive websites with modular components and best practices."
+>
+  <!-- HERO -->
+  <!-- TODO: How it works, Delivery and returns 2nd section left -->
+  <!-- <Section>
+    <Container>
+      <Layout>
+        <Layout.Column1></Layout.Column1>
+        <Layout.Column2></Layout.Column2>
+      </Layout>
+
+      <ContentWrap alignment={{ base: "center" }}>
+        <Eyebrow>DELIVERY AND RETURNS</Eyebrow>
+        <Text tag="h2" textStyle="h2" maxWidth={18}>
+          Discreet delivery to your door
+        </Text>
+      </ContentWrap>
+
+      <Container type="card-group">
+        <Grid variant="columns" colCount={{ base: 2 }}>
+          <StatCardSecondary
+            title="Standard delivery (1-3 days)"
+            subtitle="£2.85"
+            description="Estimated within 24 to 72 hours of approval and dispatch."
+          />
+          <StatCardSecondary
+            title="Standard delivery (1-3 days)"
+            subtitle="£2.85"
+            description="Estimated within 24 to 72 hours of approval and dispatch."
+          />
+        </Grid>
+      </Container>
+
+      <ContentWrap alignment={{ base: "center" }}>
+        <Text
+          tag="p"
+          textStyle="md"
+          maxWidth={60}
+          className="text-color-accent"
+        >
+          Delivery or estimated delivery time will be confirmed once your
+          prescription is approved and dispatched, not at the point of order or
+          checkout.
+        </Text>
+        <Text
+          tag="p"
+          textStyle="md"
+          maxWidth={60}
+          className="text-color-accent"
+        >
+          <strong class="text-color-1">
+            Order before 4pm for next-day dispatch
+          </strong>
+          , subject to clinician review and approval.
+        </Text>
+
+        <HStack className="mbs-7">
+          <Button>
+            Lern More About Delivery
+            <Button.Icon />
+          </Button>
+        </HStack>
+      </ContentWrap>
+    </Container>
+  </Section> -->
+
+  <Section>
+    <Container>
+      <ContentWrap alignment={{ base: "center" }}>
+        <Eyebrow>DELIVERY AND RETURNS</Eyebrow>
+        <Text tag="h2" textStyle="h2" maxWidth={18}>
+          Discreet delivery to your door
+        </Text>
+      </ContentWrap>
+
+      <Container type="card-group">
+        <Grid variant="columns" colCount={{ base: 2 }}>
+          <StatCardSecondary
+            title="Standard delivery (1-3 days)"
+            subtitle="£2.85"
+            description="Estimated within 24 to 72 hours of approval and dispatch."
+          />
+          <StatCardSecondary
+            title="Standard delivery (1-3 days)"
+            subtitle="£2.85"
+            description="Estimated within 24 to 72 hours of approval and dispatch."
+          />
+        </Grid>
+      </Container>
+
+      <ContentWrap alignment={{ base: "center" }}>
+        <Text
+          tag="p"
+          textStyle="md"
+          maxWidth={60}
+          className="text-color-accent"
+        >
+          Delivery or estimated delivery time will be confirmed once your
+          prescription is approved and dispatched, not at the point of order or
+          checkout.
+        </Text>
+        <Text
+          tag="p"
+          textStyle="md"
+          maxWidth={60}
+          className="text-color-accent"
+        >
+          <strong class="text-color-1">
+            Order before 4pm for next-day dispatch
+          </strong>
+          , subject to clinician review and approval.
+        </Text>
+
+        <HStack className="mbs-7">
+          <Button>
+            Lern More About Delivery
+            <Button.Icon />
+          </Button>
+        </HStack>
+      </ContentWrap>
+    </Container>
+  </Section>
+
+  <Section spaceTop="siteMargin">
+    <Container>
+      <Layout variant="columns-center">
+        <Layout.Column1>
+          <Eyebrow>FREQUENTLY ASKED QUESTIONS</Eyebrow>
+
+          <Text tag="h1" textStyle="h1" maxWidth={16}>
+            Have Questions? We have answers
+          </Text>
+
+          <List>
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Check your identity and age
+            </List.Item>
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Have a UK-registered clinician review your answers
+            </List.Item>
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Tell you honestly when online care is not right for you
+            </List.Item>
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Use a registered UK pharmacy to dispense your approved treatment
+            </List.Item>
+            <List.Item>
+              <List.Icon>
+                <IconCheckCircle />
+              </List.Icon>
+              Keep your health information private
+            </List.Item>
+          </List>
+        </Layout.Column1>
+        <Layout.Column2>
+          <Img
+            src={optImage.src}
+            alt={"A woman reciving percel from a delivery man"}
+            {...optImage.attributes}
+          />
+        </Layout.Column2>
+      </Layout>
+    </Container>
+  </Section>
+
+  <SectionCtaPrimary variant="white" />
+</BaseLayout>

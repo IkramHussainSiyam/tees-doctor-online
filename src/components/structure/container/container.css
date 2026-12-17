@@ -20,9 +20,16 @@
       max-inline-size: none;
     }
 
-    &[data-type="card-group"] {
+    &[data-type="card-group"],
+    &[data-type="card-group-dark"] {
       inline-size: 100%;
       max-inline-size: var(--mw-sm);
+    }
+    &[data-type="card-group-dark"] {
+      padding: 1.5rem;
+      border-radius: var(--radius-md);
+      overflow: clip;
+      z-index: 1;
     }
   }
 }
