@@ -48,12 +48,12 @@
   /* -------------------------- */
 
   --header-height: 5rem;
-  --banner-height: 2.5rem;
+  --banner-height: 0rem;
   --header-total: calc(var(--header-height) + var(--banner-height));
 
   @media (width <= bkp(sm)) {
     --header-height: 4.5rem;
-    --banner-height: 2rem;
+    /* --banner-height: 2rem; */
   }
 
   /* -------------------------- */
@@ -543,7 +543,7 @@ html {
 }
 
 :target {
-  scroll-margin-block-start: 3rem;
+  scroll-margin-block-start: calc(var(--header-total) + var(--sp-7));
 }
 
 :focus-visible {

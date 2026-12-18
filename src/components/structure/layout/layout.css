@@ -96,7 +96,7 @@
 
       .column-1 {
         position: sticky;
-        inset-block-start: var(--sp-5);
+        inset-block-start: calc(var(--header-total) + var(--sp-7));
         align-self: start;
         min-inline-size: 0;
       }
