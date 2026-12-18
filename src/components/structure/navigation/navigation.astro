@@ -1,0 +1,213 @@
+---
+import Container from "$/components/structure/container/container";
+import HStack from "$/components/structure/h-stack/h-stack";
+import Button from "$/components/ui/button/button";
+import { Menu, X } from "@lucide/astro";
+---
+
+<header
+  class="navigation-component"
+  x-data="siteNavigation"
+  @keydown.escape.window="close()"
+  @click.outside="close()"
+>
+  <Container rowGap="none">
+    <HStack className="navigation-inner">
+      <div class="navigation-login-wrap">
+        <Button
+          href="/patient-login"
+          variant="secondary"
+          className="navigation-login"
+        >
+          Patient Login
+        </Button>
+      </div>
+
+      <a class="navigation-brand" href="/" aria-label="Tees Online Doctor home">
+        <img
+          src="/Logo.png"
+          alt="Tees Online Doctor"
+          width="690"
+          height="104"
+        />
+      </a>
+
+      <div class="navigation-actions">
+        <a class="navigation-treatments" href="/treatments" @click="close()">
+          Our Treatments
+        </a>
+        <button
+          class="navigation-toggle"
+          type="button"
+          @click="toggle()"
+          :aria-pressed="isOpen"
+          :aria-label="isOpen ? 'Close navigation menu' : 'Open navigation menu'"
+        >
+          <Menu x-show="!isOpen" aria-hidden="true" />
+          <X x-show="isOpen" x-cloak aria-hidden="true" />
+        </button>
+      </div>
+    </HStack>
+  </Container>
+</header>
+
+<script>
+  import Alpine from "alpinejs";
+
+  type NavigationState = {
+    isOpen: boolean;
+    open: () => void;
+    close: () => void;
+    toggle: () => void;
+  };
+
+  document.addEventListener("alpine:init", () => {
+    Alpine.data("siteNavigation", (): NavigationState => ({
+      isOpen: false,
+      open() {
+        this.isOpen = true;
+      },
+      close() {
+        this.isOpen = false;
+      },
+      toggle() {
+        this.isOpen = !this.isOpen;
+      },
+    }));
+  });
+</script>
+
+<style is:global>
+  @layer components {
+    [x-cloak] {
+      display: none !important;
+    }
+
+    .navigation-component {
+      position: sticky;
+      inset: 0;
+      z-index: 2;
+      border-block-end: var(--border-size-sm) solid var(--border-1);
+      background: var(--bg-1);
+      color: var(--text-1);
+    }
+
+    .navigation-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      inline-size: 100%;
+      min-block-size: var(--header-height);
+      min-inline-size: 0;
+      column-gap: var(--sp-4);
+      flex-wrap: nowrap;
+    }
+
+    .navigation-login-wrap {
+      justify-self: start;
+    }
+
+    .navigation-login.button-component {
+      --_nav-accent: color-mix(in srgb, var(--text-1) 80%, var(--text-brand));
+
+      padding-block: 1rem;
+      padding-inline: var(--sp-8);
+      border-color: var(--_nav-accent);
+      color: var(--_nav-accent);
+      white-space: nowrap;
+    }
+
+    .navigation-brand {
+      display: block;
+      grid-column: 2;
+      justify-self: center;
+      inline-size: clamp(14rem, 16vw, 29rem);
+      line-height: 0;
+    }
+
+    .navigation-brand img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+    }
+
+    .navigation-actions {
+      display: flex;
+      grid-column: 3;
+      align-items: center;
+      justify-self: end;
+      gap: var(--sp-4);
+    }
+
+    .navigation-treatments {
+      color: inherit;
+      font-size: var(--fs-lg);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .navigation-toggle {
+      display: grid;
+      inline-size: 3rem;
+      block-size: 3rem;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      background: transparent;
+      color: var(--text-1);
+      cursor: pointer;
+    }
+
+    .navigation-toggle svg {
+      inline-size: 2.25rem;
+      block-size: 2.25rem;
+      stroke-width: 2.5;
+    }
+
+    :is(
+      .navigation-brand,
+      .navigation-treatments,
+      .navigation-toggle
+    ):focus-visible {
+      outline: var(--focus-size) var(--focus-style) var(--text-1);
+      outline-offset: var(--focus-offset);
+    }
+
+    @media (width <= 48rem) {
+      .navigation-inner {
+        grid-template-columns: minmax(0, 1fr) auto;
+        min-block-size: var(--header-height);
+        column-gap: var(--sp-2);
+      }
+
+      .navigation-login-wrap {
+        display: none;
+      }
+
+      .navigation-brand {
+        grid-column: 1;
+        justify-self: start;
+        inline-size: clamp(9rem, 38vw, 12rem);
+      }
+
+      .navigation-actions {
+        grid-column: 2;
+        gap: var(--sp-2);
+      }
+
+      .navigation-treatments {
+        font-size: var(--fs-sm);
+      }
+
+      .navigation-toggle {
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
+      }
+
+      .navigation-toggle svg {
+        inline-size: 1.875rem;
+        block-size: 1.875rem;
+      }
+    }
+  }
+</style>

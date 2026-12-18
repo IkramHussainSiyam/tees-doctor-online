@@ -55,7 +55,7 @@ const treatments = await getCollection("treatments");
               {description}
               {category}
               buttonText="Learn More"
-              buttonLink={id}
+              buttonLink={`/treatments/${id}`}
               alt={title}
               {...image}
             />

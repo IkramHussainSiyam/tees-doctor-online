@@ -1,5 +1,6 @@
 ---
-import SiteFooter from "$/components/sections/SiteFooter.astro";
+import Footer from "$/components/sections/Footer.astro";
+import Navigation from "$/components/structure/navigation/navigation.astro";
 import SkipLink from "$/components/structure/skip-link/skip-link";
 import appStyles from "$/styles/_styles.css?url";
 import type { Theme } from "$/utils/types";
@@ -138,13 +139,13 @@ const structuredData =
     <SkipLink />
 
     <div class="page-layout">
-      <!-- <header>Header</header> -->
+      <Navigation />
 
       <main class="page-main" id="main">
         <slot />
       </main>
 
-      <SiteFooter />
+      <Footer />
     </div>
   </body>
 </html>
