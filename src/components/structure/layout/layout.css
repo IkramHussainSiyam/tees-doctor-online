@@ -82,6 +82,7 @@
     }
 
     &[data-variant="treatment-columns"] {
+      --_col-gap: var(--sp-10);
       .column-2 {
         aspect-ratio: var(--ratio-1x1);
       }

@@ -8,10 +8,10 @@ import TreatmentCard from "$/components/cards/TreatmentCard.astro";
 import TreatmentOptionCard from "$/components/cards/TreatmentOptionCard.astro";
 import IconCheckCircle from "$/components/icons/IconCheckCircle.astro";
 import BgImage1 from "$/components/images/BGImage1.astro";
+import Accordion from "$/components/interactive/accordion/accordion";
 import Img from "$/components/media/img/img";
 import SectionBlog from "$/components/sections/SectionBlog.astro";
 import SectionCtaPrimary from "$/components/sections/SectionCTAPrimary.astro";
-import SectionFaq from "$/components/sections/SectionFAQ.astro";
 import BGSlot from "$/components/structure/bg-slot/bg-slot";
 import Container from "$/components/structure/container/container";
 import ContentWrap from "$/components/structure/content-wrap/content-wrap";
@@ -26,6 +26,7 @@ import Button from "$/components/ui/button/button";
 import BaseLayout from "$/layouts/BaseLayout.astro";
 import type { GetStaticPaths } from "astro";
 import { getImage } from "astro:assets";
+import { getCollection } from "astro:content";
 
 const optImage = await getImage({
   src: homeHeroImage,
@@ -37,12 +38,18 @@ const optTreatmentImgExample = await getImage({
   src: treatmentImgExample,
 });
 
-export const getStaticPaths = (() => {
-  return [
-    { params: { slug: "treatment-1" } },
-    { params: { slug: "treatment-2" } },
-  ];
+export const getStaticPaths = (async () => {
+  const treatments = await getCollection("treatments");
+
+  return treatments.map((t) => ({
+    params: { slug: t.id },
+    props: { treatment: t },
+  }));
 }) satisfies GetStaticPaths;
+
+const { treatment } = Astro.props;
+const { hero, about, treatmentOptions, process, deliveryOptions, faq } =
+  treatment.data;
 ---
 
 <BaseLayout
@@ -53,63 +60,36 @@ export const getStaticPaths = (() => {
     <Container>
       <Layout variant="treatment-columns">
         <Layout.Column1>
-          <Eyebrow>FREQUENTLY ASKED QUESTIONS</Eyebrow>
+          <Eyebrow>{hero.eyebrow}</Eyebrow>
 
           <Text tag="h1" textStyle="h1" maxWidth={16}>
-            Have Questions? We have answers
+            {hero.title}
           </Text>
 
           <Text tag="p" textStyle="md" maxWidth={60}>
-            Our plans are created by our medical team to offer the most
-            effective combination of treatments
+            {hero.description}
           </Text>
 
           <List>
-            <List.Item>
-              <List.Icon>
-                <IconCheckCircle />
-              </List.Icon>
-              Check your identity and age
-            </List.Item>
-            <List.Item>
-              <List.Icon>
-                <IconCheckCircle />
-              </List.Icon>
-              Have a UK-registered clinician review your answers
-            </List.Item>
-            <List.Item>
-              <List.Icon>
-                <IconCheckCircle />
-              </List.Icon>
-              Tell you honestly when online care is not right for you
-            </List.Item>
-            <List.Item>
-              <List.Icon>
-                <IconCheckCircle />
-              </List.Icon>
-              Use a registered UK pharmacy to dispense your approved treatment
-            </List.Item>
-            <List.Item>
-              <List.Icon>
-                <IconCheckCircle />
-              </List.Icon>
-              Keep your health information private
-            </List.Item>
+            {hero.list.map((item) => (
+              <List.Item>
+                <List.Icon>
+                  <IconCheckCircle />
+                </List.Icon>
+                {item}
+              </List.Item>
+            ))}
           </List>
 
           <HStack className="mbs-8">
-            <Button>
-              Button Text
+            <Button href={hero.buttonLink}>
+              {hero.buttonText}
               <Button.Icon />
             </Button>
           </HStack>
         </Layout.Column1>
         <Layout.Column2>
-          <Img
-            src={optImage.src}
-            alt={"A woman reciving percel from a delivery man"}
-            {...optImage.attributes}
-          />
+          <Img src={hero.image.src} alt={hero.title} {...hero.image} />
         </Layout.Column2>
       </Layout>
     </Container>
@@ -118,141 +98,87 @@ export const getStaticPaths = (() => {
   <Section spaceTop="siteMargin">
     <Container>
       <ContentWrap>
-        <Eyebrow>About erectile dysfunction</Eyebrow>
+        <Eyebrow>{about.eyebrow}</Eyebrow>
         <Text tag="h2" textStyle="h2" maxWidth={18}>
-          About the erectile dysfunction
+          {about.title}
         </Text>
         <Text tag="p" textStyle="md" maxWidth={65}>
-          Erection problems are common and often treatable. Our assessment asks
-          about your symptoms, health and medicines so a clinician can decide
-          whether treatment is safe for you, and whether you need an in-person
-          check first.
+          {about.description}
         </Text>
       </ContentWrap>
 
       <Grid variant="columns" className="gap-row-9">
-        <CardMain
-          variant="tertiary"
-          color="green"
-          title="Reviewed by UK-registered clinicians (AA, KL)"
-        >
-          <List variant="secondary">
-            <List.Item>
-              <List.Icon>
-                <IconCheckCircle />
-              </List.Icon>
-              Every assessment reviewed by a UK-registered clinician
-            </List.Item>
-
-            <List.Item>
-              <List.Icon>
-                <IconCheckCircle />
-              </List.Icon>
-              Prescribed only where it is clinically appropriate
-            </List.Item>
-
-            <List.Item>
-              <List.Icon>
-                <IconCheckCircle />
-              </List.Icon>
-              Dispensed by a registered pharmacy, sent in plain packaging
-            </List.Item>
-          </List>
-        </CardMain>
-
-        <CardMain
-          variant="tertiary"
-          color="red"
-          title="Reviewed by UK-registered clinicians (AA, KL)"
-        >
-          <List variant="secondary">
-            <List.Item>
-              <List.Icon>
-                <IconCheckCircle />
-              </List.Icon>
-              Every assessment reviewed by a UK-registered clinician
-            </List.Item>
-
-            <List.Item>
-              <List.Icon>
-                <IconCheckCircle />
-              </List.Icon>
-              Prescribed only where it is clinically appropriate
-            </List.Item>
-
-            <List.Item>
-              <List.Icon>
-                <IconCheckCircle />
-              </List.Icon>
-              Dispensed by a registered pharmacy, sent in plain packaging
-            </List.Item>
-          </List>
-        </CardMain>
+        {about.cards.map((card, index) => (
+          <CardMain
+            variant="tertiary"
+            color={index === 0 ? "green" : "red"}
+            title={card.title}
+          >
+            <List variant="secondary">
+              {card.list.map((item) => (
+                <List.Item>
+                  <List.Icon>
+                    <IconCheckCircle />
+                  </List.Icon>
+                  {item}
+                </List.Item>
+              ))}
+            </List>
+          </CardMain>
+        ))}
       </Grid>
     </Container>
   </Section>
 
+  {treatmentOptions && (
+    <Section spaceTop="siteMargin">
+      <Container>
+        <ContentWrap>
+          <Eyebrow>{treatmentOptions.eyebrow}</Eyebrow>
+          <Text tag="h2" textStyle="h2" maxWidth={18}>
+            {treatmentOptions.title}
+          </Text>
+          <Text tag="p" textStyle="md" maxWidth={60}>
+            {treatmentOptions.description}
+          </Text>
+        </ContentWrap>
+
+        <Grid variant="columns" colCount={{ lg: 2, md: 1 }}>
+          {treatmentOptions.cards.map((card) => (
+            <TreatmentOptionCard
+              title={card.title}
+              strength={card.titleBracket}
+              description={card.description}
+              buttonText={card.buttonText}
+              buttonLink={card.buttonLink}
+              category={card.category}
+              alt={card.title}
+              {...card.image}
+            />
+          ))}
+        </Grid>
+      </Container>
+    </Section>
+  )}
+
   <Section spaceTop="siteMargin">
     <Container>
       <ContentWrap>
-        <Eyebrow>Treatment Options</Eyebrow>
-        <Text tag="h2" textStyle="h2" maxWidth={18}>
-          Our available treatment options
-        </Text>
-        <Text tag="p" textStyle="md" maxWidth={60}>
-          Our plans are created by our medical team to offer the most effective
-          combination of treatments
-        </Text>
-      </ContentWrap>
-
-      <Grid variant="columns" colCount={{ lg: 2, md: 1 }}>
-        <TreatmentOptionCard
-          title="Sildenafil"
-          strength="50mg tablet"
-          description="A clinician will review your health and medicines to decide whether this option is suitable for you."
-          link={`/treatments/${Astro.params.slug}/assessment`}
-        />
-        <TreatmentOptionCard
-          title="Tadalafil"
-          strength="10mg tablet"
-          description="Your answers help a UK-registered clinician determine whether this treatment is appropriate."
-          link={`/treatments/${Astro.params.slug}/assessment`}
-        />
-      </Grid>
-    </Container>
-  </Section>
-
-  <Section spaceTop="siteMargin">
-    <Container>
-      <ContentWrap>
-        <Eyebrow>How it works</Eyebrow>
-        <Text tag="h2" textStyle="h2" maxWidth={18}>
-          Simple, Safe & Discreet
-        </Text>
-        <Text tag="p" textStyle="md" maxWidth={45}>
-          Care without the waiting room. Most assessments take 5 to 8 minutes.
+        <Eyebrow>{process.eyebrow}</Eyebrow>
+        <Text tag="h2" textStyle="h2" maxWidth={22}>
+          {process.title}
         </Text>
       </ContentWrap>
 
       <Grid variant="columns" colCount={{ base: 3 }} className="gap-0">
-        <CardTertiary
-          variant="reverse"
-          title="Choose & answer"
-          description="Pick your condition and answer a short, private health assessment."
-          serial="01"
-        />
-        <CardTertiary
-          variant="reverse"
-          title="A clinician reviews it"
-          description="We verify your identity, and a UK-registered clinician reviews your answers."
-          serial="02"
-        />
-        <CardTertiary
-          variant="reverse"
-          title="Dispensed and delivered"
-          description="A registered pharmacy dispenses your treatment and sends it in plain, unbranded packaging."
-          serial="03"
-        />
+        {process.steps.map((step) => (
+          <CardTertiary
+            variant="reverse"
+            serial={step.stepCount}
+            title={step.title}
+            description={step.description}
+          />
+        ))}
       </Grid>
     </Container>
   </Section>
@@ -260,52 +186,27 @@ export const getStaticPaths = (() => {
   <Section spaceTop="siteMargin">
     <Container>
       <ContentWrap alignment={{ base: "center" }}>
-        <Eyebrow>DELIVERY AND RETURNS</Eyebrow>
+        <Eyebrow>{deliveryOptions.eyebrow}</Eyebrow>
         <Text tag="h1" textStyle="h1" maxWidth={18}>
-          Discreet delivery to your door
+          {deliveryOptions.title}
         </Text>
       </ContentWrap>
 
       <Container type="card-group">
         <Grid variant="columns" colCount={{ base: 2 }}>
-          <StatCardSecondary
-            title="Standard delivery (1-3 days)"
-            subtitle="£2.85"
-            description="Estimated within 24 to 72 hours of approval and dispatch."
-          />
-          <StatCardSecondary
-            title="Standard delivery (1-3 days)"
-            subtitle="£2.85"
-            description="Estimated within 24 to 72 hours of approval and dispatch."
-          />
+          {deliveryOptions.cards.map(({ title, description, price }) => (
+            <StatCardSecondary {title} {description} subtitle={price} />
+          ))}
         </Grid>
       </Container>
 
       <ContentWrap alignment={{ base: "center" }}>
-        <Text
-          tag="p"
-          textStyle="md"
-          maxWidth={60}
-          className="text-color-accent"
-        >
-          Delivery or estimated delivery time will be confirmed once your
-          prescription is approved and dispatched, not at the point of order or
-          checkout.
-        </Text>
-        <Text
-          tag="p"
-          textStyle="md"
-          maxWidth={60}
-          className="text-color-accent"
-        >
-          <strong class="text-color-1">
-            Order before 4pm for next-day dispatch
-          </strong>
-          , subject to clinician review and approval.
+        <Text tag="p" textStyle="md" maxWidth={60}>
+          <Fragment set:html={deliveryOptions.secondaryDescription} />
         </Text>
         <HStack>
-          <Button>
-            Lern More About Delivery
+          <Button href={deliveryOptions.buttonLink}>
+            {deliveryOptions.buttonText}
             <Button.Icon />
           </Button>
         </HStack>
@@ -313,6 +214,7 @@ export const getStaticPaths = (() => {
     </Container>
   </Section>
 
+  <!-- Related treatment section -->
   <Section variant="gradient-green">
     <BGSlot>
       <BgImage1 />
@@ -353,8 +255,43 @@ export const getStaticPaths = (() => {
       </Grid>
     </Container>
   </Section>
-
   <SectionBlog />
-  <SectionFaq />
+
+  <Section variant="gray" spaceTop="sm">
+    <Container>
+      <Layout variant="columns">
+        <Layout.Column1>
+          <Eyebrow>{faq.eyebrow}</Eyebrow>
+
+          <Text tag="h1" textStyle="h1" maxWidth={16}>
+            {faq.title}
+          </Text>
+
+          <Text tag="p" textStyle="md" maxWidth={45}>
+            {faq.description}
+          </Text>
+
+          <HStack variant="button-wrap">
+            <Button href={faq.buttonLink}>
+              {faq.buttonText}
+              <Button.Icon />
+            </Button>
+          </HStack>
+        </Layout.Column1>
+        <Layout.Column2>
+          <Grid variant="columns" colCount={{ base: 1 }}>
+            <Accordion>
+              {faq.items.map(({ title, description }) => (
+                <Accordion.Item {title} name="faqs">
+                  <Fragment set:html={description} />
+                </Accordion.Item>
+              ))}
+            </Accordion>
+          </Grid>
+        </Layout.Column2>
+      </Layout>
+    </Container>
+  </Section>
+
   <SectionCtaPrimary />
 </BaseLayout>

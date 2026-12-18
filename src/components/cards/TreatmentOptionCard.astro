@@ -6,23 +6,34 @@ import Img, { type ImgProps } from "../media/img/img";
 
 type Props = ImgProps & {
   title: string;
-  strength: string;
+  strength?: string;
+  category: string;
   description: string;
-  link: string;
+  buttonText: string;
+  buttonLink: string;
 };
 
-const { title, strength, description, link, ...imageProps } = Astro.props;
+const {
+  title,
+  strength,
+  category,
+  description,
+  buttonText,
+  buttonLink,
+  ...imageProps
+} = Astro.props;
 ---
 
 <article class="treatment-option-card | card">
   <div class="treatment-option-pack">
-    <Img imageFit="contain" variant="auto" {...imageProps} />
+    <Img imageFit="contain" variant="auto" radius="none" {...imageProps} />
   </div>
 
-  <Badge>Tablet Treatment</Badge>
+  <Badge>{category}</Badge>
 
   <Text tag="h3" textStyle="h4" maxWidth={0} margin="none">
-    {title} <span class="treatment-option-strength">({strength})</span>
+    {title}{" "}
+    {strength && <span class="treatment-option-strength">({strength})</span>}
   </Text>
 
   <Text
@@ -35,8 +46,8 @@ const { title, strength, description, link, ...imageProps } = Astro.props;
     {description}
   </Text>
 
-  <Button href={link} className="mbs-4">
-    Start Assessment
+  <Button href={buttonLink} className="mbs-4">
+    {buttonText}
     <Button.Icon />
   </Button>
 </article>
@@ -53,17 +64,9 @@ const { title, strength, description, link, ...imageProps } = Astro.props;
     }
 
     .treatment-option-pack {
-      position: relative;
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      inline-size: 7rem;
-      max-inline-size: 100%;
-      min-block-size: 4.25rem;
-      overflow: hidden;
-      padding: var(--sp-2);
-      border: var(--border-size-sm) solid color-mix(in srgb, #112b23 15%, white);
-      background: linear-gradient(110deg, #f8fff8 0 48%, #d7f0e2 48% 100%);
+      display: grid;
+      place-items: center;
+      max-inline-size: 7rem;
     }
 
     .treatment-option-strength {
