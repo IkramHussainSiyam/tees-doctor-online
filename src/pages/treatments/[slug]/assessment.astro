@@ -1,4 +1,12 @@
 ---
+import BgImage4 from "$/components/images/BGImage4.astro";
+import BGSlot from "$/components/structure/bg-slot/bg-slot";
+import Container from "$/components/structure/container/container";
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import BaseLayout from "$/layouts/BaseLayout.astro";
 import type { GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
 
@@ -10,6 +18,35 @@ export const getStaticPaths = (async () => {
     props: { treatment: t },
   }));
 }) satisfies GetStaticPaths;
+
+const { treatment } = Astro.props;
+const { title, description } = treatment.data;
 ---
 
-<h1>Treatment Assessment</h1>
+<BaseLayout
+  title={`Assessment for ${title} | Tees Doctor Online`}
+  description={description}
+>
+  <Section>
+    <BGSlot>
+      <BgImage4 />
+    </BGSlot>
+
+    <Container>
+      <ContentWrap>
+        <Eyebrow>ONLINE HEALTH ASSESSMENT</Eyebrow>
+        <Text tag="h1" textStyle="h1" maxWidth={20}>
+          {title}
+        </Text>
+        <Text
+          tag="p"
+          textStyle="md"
+          maxWidth={65}
+          className="text-color-accent"
+        >
+          {description}
+        </Text>
+      </ContentWrap>
+    </Container>
+  </Section>
+</BaseLayout>
