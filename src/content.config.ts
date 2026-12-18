@@ -15,16 +15,14 @@ const treatments = defineCollection({
   loader: glob({ base: "./src/content/treatments", pattern: "**/*.mdx" }),
   schema: ({ image }) =>
     z.object({
-      // 1. Hero Section
-      hero: z.object({
-        eyebrow: z.string(),
-        title: z.string(),
-        description: z.string(),
-        list: z.array(z.string()),
-        buttonText: z.string(),
-        buttonLink: z.string(),
-        image: image(),
-      }),
+      // 1. Main Contents / Hero
+      category: z.string(),
+      title: z.string(),
+      description: z.string(),
+      list: z.array(z.string()),
+      buttonText: z.string(),
+      buttonLink: z.string(),
+      image: image(),
 
       // 2. About Section
       about: z.object({

@@ -43,13 +43,33 @@ export const getStaticPaths = (async () => {
 
   return treatments.map((t) => ({
     params: { slug: t.id },
-    props: { treatment: t },
+    props: { treatmentSingle: t, treatmentList: treatments },
   }));
 }) satisfies GetStaticPaths;
 
-const { treatment } = Astro.props;
-const { hero, about, treatmentOptions, process, deliveryOptions, faq } =
-  treatment.data;
+const { treatmentSingle, treatmentList } = Astro.props;
+const {
+  // Main / Hero
+  title,
+  description,
+  category,
+  list,
+  buttonText,
+  buttonLink,
+  image,
+
+  // other sections
+  about,
+  treatmentOptions,
+  process,
+  deliveryOptions,
+  faq,
+} = treatmentSingle.data;
+
+const filteredTreatmentList = treatmentList.filter(
+  (v) => v.data.category === category && v.data.title !== title,
+);
+const hasfilteredTreatmentItems = filteredTreatmentList.length > 0;
 ---
 
 <BaseLayout
@@ -60,18 +80,18 @@ const { hero, about, treatmentOptions, process, deliveryOptions, faq } =
     <Container>
       <Layout variant="treatment-columns">
         <Layout.Column1>
-          <Eyebrow>{hero.eyebrow}</Eyebrow>
+          <Eyebrow>{category}</Eyebrow>
 
           <Text tag="h1" textStyle="h1" maxWidth={16}>
-            {hero.title}
+            {title}
           </Text>
 
           <Text tag="p" textStyle="md" maxWidth={60}>
-            {hero.description}
+            {description}
           </Text>
 
           <List>
-            {hero.list.map((item) => (
+            {list.map((item) => (
               <List.Item>
                 <List.Icon>
                   <IconCheckCircle />
@@ -82,14 +102,14 @@ const { hero, about, treatmentOptions, process, deliveryOptions, faq } =
           </List>
 
           <HStack className="mbs-8">
-            <Button href={hero.buttonLink}>
-              {hero.buttonText}
+            <Button href={buttonLink}>
+              {buttonText}
               <Button.Icon />
             </Button>
           </HStack>
         </Layout.Column1>
         <Layout.Column2>
-          <Img src={hero.image.src} alt={hero.title} {...hero.image} />
+          <Img src={image.src} alt={title} {...image} />
         </Layout.Column2>
       </Layout>
     </Container>
@@ -183,7 +203,10 @@ const { hero, about, treatmentOptions, process, deliveryOptions, faq } =
     </Container>
   </Section>
 
-  <Section spaceTop="siteMargin">
+  <Section
+    spaceTop="siteMargin"
+    spaceBottom={hasfilteredTreatmentItems ? "md" : "siteMargin"}
+  >
     <Container>
       <ContentWrap alignment={{ base: "center" }}>
         <Eyebrow>{deliveryOptions.eyebrow}</Eyebrow>
@@ -215,46 +238,52 @@ const { hero, about, treatmentOptions, process, deliveryOptions, faq } =
   </Section>
 
   <!-- Related treatment section -->
-  <Section variant="gradient-green">
-    <BGSlot>
-      <BgImage1 />
-    </BGSlot>
-    <Container>
-      <Layout variant="content-apart">
-        <Layout.Column1>
-          <Eyebrow>ADVICE HUB</Eyebrow>
-          <Text tag="h2" textStyle="h2" maxWidth={18}>
-            Guides to support your health
-          </Text>
-          <Text tag="p" textStyle="md" maxWidth={45}>
-            Care without the waiting room. Most assessments take 5 to 8 minutes.
-          </Text>
-        </Layout.Column1>
-        <Layout.Column2>
-          <HStack variant="button-wrap">
-            <Button href="/blogs">
-              View All Advices
-              <Button.Icon />
-            </Button>
-          </HStack>
-        </Layout.Column2>
-      </Layout>
+  {hasfilteredTreatmentItems && (
+    <Section variant="gradient-green">
+      <BGSlot>
+        <BgImage1 />
+      </BGSlot>
+      <Container>
+        <Layout variant="content-apart">
+          <Layout.Column1>
+            <Eyebrow>ADVICE HUB</Eyebrow>
+            <Text tag="h2" textStyle="h2" maxWidth={18}>
+              Guides to support your health
+            </Text>
+            <Text tag="p" textStyle="md" maxWidth={45}>
+              Care without the waiting room. Most assessments take 5 to 8
+              minutes.
+            </Text>
+          </Layout.Column1>
+          <Layout.Column2>
+            <HStack variant="button-wrap">
+              <Button href="/blogs">
+                View All Advices
+                <Button.Icon />
+              </Button>
+            </HStack>
+          </Layout.Column2>
+        </Layout>
 
-      <Grid variant="columns" colCount={{ base: 3, lg: 2, sm: 1 }}>
-        {Array.from({ length: 3 }).map(() => (
-          <TreatmentCard
-            title="Weight Loss Management"
-            description="Clinician-led support for long-term weight management."
-            category={"Weight Management"}
-            buttonLink="/treatment"
-            src={optTreatmentImgExample.src}
-            alt="Weight Loss Management"
-            {...optTreatmentImgExample.attributes}
-          />
-        ))}
-      </Grid>
-    </Container>
-  </Section>
+        <Grid variant="columns" colCount={{ base: 3, lg: 2, sm: 1 }}>
+          {filteredTreatmentList.map(
+            ({ id, data: { title, description, category, image } }) => (
+              <TreatmentCard
+                {title}
+                {description}
+                {category}
+                buttonText="Learn More"
+                buttonLink={id}
+                alt={title}
+                {...image}
+              />
+            ),
+          )}
+        </Grid>
+      </Container>
+    </Section>
+  )}
+
   <SectionBlog />
 
   <Section variant="gray" spaceTop="sm">

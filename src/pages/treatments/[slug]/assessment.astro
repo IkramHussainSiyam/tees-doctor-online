@@ -1,11 +1,14 @@
 ---
 import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
 
-export const getStaticPaths = (() => {
-  return [
-    { params: { slug: "treatment-1" } },
-    { params: { slug: "treatment-2" } },
-  ];
+export const getStaticPaths = (async () => {
+  const treatments = await getCollection("treatments");
+
+  return treatments.map((t) => ({
+    params: { slug: t.id },
+    props: { treatment: t },
+  }));
 }) satisfies GetStaticPaths;
 ---
 

@@ -15,10 +15,13 @@ import Eyebrow from "$/components/typography/eyebrow/eyebrow";
 import Text from "$/components/typography/text/text";
 import BaseLayout from "$/layouts/BaseLayout.astro";
 import { getImage } from "astro:assets";
+import { getCollection } from "astro:content";
 
 const optTreatmentImgExample = await getImage({
   src: treatmentImgExample,
 });
+
+const treatments = await getCollection("treatments");
 ---
 
 <BaseLayout
@@ -45,17 +48,19 @@ const optTreatmentImgExample = await getImage({
       <TreatmentFilter />
 
       <Grid variant="columns" colCount={{ base: 3, lg: 2, sm: 1 }}>
-        {Array.from({ length: 12 }).map(() => (
-          <TreatmentCard
-            title="Weight Loss Management"
-            description="Clinician-led support for long-term weight management."
-            category={"Weight Management"}
-            buttonLink="/treatment"
-            src={optTreatmentImgExample.src}
-            alt="Weight Loss Management"
-            {...optTreatmentImgExample.attributes}
-          />
-        ))}
+        {treatments.map(
+          ({ id, data: { title, description, category, image } }) => (
+            <TreatmentCard
+              {title}
+              {description}
+              {category}
+              buttonText="Learn More"
+              buttonLink={id}
+              alt={title}
+              {...image}
+            />
+          ),
+        )}
       </Grid>
     </Container>
   </Section>
