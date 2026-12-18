@@ -21,16 +21,20 @@
       margin-inline: var(--_space-around);
     }
 
+    &[data-variant="sm"] {
+      --_space-around: var(--sp-3);
+    }
+
     &:not([data-variant]) {
       --_space-around: var(--sp-5);
     }
 
-    &[data-variant="lg"] {
-      --_space-around: var(--sp-8);
+    &[data-variant="md"] {
+      --_space-around: var(--sp-6);
     }
 
-    &[data-variant="sm"] {
-      --_space-around: var(--sp-3);
+    &[data-variant="lg"] {
+      --_space-around: var(--sp-8);
     }
   }
 }

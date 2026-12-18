@@ -1,0 +1,317 @@
+---
+import Container from "$/components/structure/container/container";
+import HStack from "$/components/structure/h-stack/h-stack";
+import Separator from "$/components/ui/separator/separator";
+import { Clock, Mail, MapPin, Phone } from "@lucide/astro";
+import CQCLogo from "../icons/CQCLogo.astro";
+import GpcLogo from "../icons/GPCLogo.astro";
+import Img from "../media/img/img";
+import Text from "../typography/text/text";
+import Alert from "../ui/alert/alert";
+---
+
+<footer class="footer-component">
+  <Container rowGap="none">
+    <HStack variant="footer-columns">
+      <div class="footer-brand" aria-label="Footer Brand">
+        <a href="/" aria-label="Tees Online Doctor home">
+          <Img
+            src="/Logo.png"
+            alt="Tees Online Doctor Logo"
+            variant="auto"
+            imageFit="contain"
+          />
+        </a>
+        <Text tag="p" textStyle="md" maxWidth={0} className="text-color-accent">
+          Redefining the modern clinical care with a focus on ease, empathy, and
+          evidence-based care.
+        </Text>
+      </div>
+
+      <nav aria-label="Treatments">
+        <Text
+          tag="h2"
+          textStyle="h6"
+          maxWidth={0}
+          className="fw-primary-medium"
+          margin="3"
+        >
+          Treatment
+        </Text>
+
+        <ul class="footer-links">
+          <li>
+            <a href="/treatments/weight-management">Weight Loss Management</a>
+          </li>
+          <li>
+            <a href="/treatments">Erectile Dysfunction</a>
+          </li>
+          <li>
+            <a href="/treatments">Premature Ejaculation</a>
+          </li>
+          <li>
+            <a href="/treatments">Hair Loss</a>
+          </li>
+          <li>
+            <a href="/treatments/emergency-contraception">
+              Emergency Contraception
+            </a>
+          </li>
+          <li>
+            <a href="/treatments/period-delay">Period Delay</a>
+          </li>
+          <li>
+            <a href="/treatments">See All Treatments</a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Company">
+        <Text
+          tag="h2"
+          textStyle="h6"
+          maxWidth={0}
+          className="fw-primary-medium"
+          margin="3"
+        >
+          Company
+        </Text>
+
+        <ul class="footer-links">
+          <li>
+            <a href="/">About Tees</a>
+          </li>
+          <li>
+            <a href="/how-it-works">How It Works</a>
+          </li>
+          <li>
+            <a href="/our-clinicians">Our Clinicians</a>
+          </li>
+          <li>
+            <a href="/">FAQs</a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Support">
+        <Text
+          tag="h2"
+          textStyle="h6"
+          maxWidth={0}
+          className="fw-primary-medium"
+          margin="3"
+        >
+          Support
+        </Text>
+
+        <ul class="footer-links">
+          <li>
+            <a href="/delivery-and-returns">Delivery and Returns</a>
+          </li>
+          <li>
+            <a href="/delivery-and-returns">Prescription Safety</a>
+          </li>
+          <li>
+            <a href="/insights">Advice Hub</a>
+          </li>
+          <li>
+            <a href="/contact">Accessibility statement</a>
+          </li>
+          <li>
+            <a href="/contact">Contact Us</a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Legal">
+        <Text
+          tag="h2"
+          textStyle="h6"
+          maxWidth={0}
+          className="fw-primary-medium"
+          margin="3"
+        >
+          Legal
+        </Text>
+
+        <ul class="footer-links">
+          <li>
+            <a href="/contact">Terms of Service</a>
+          </li>
+          <li>
+            <a href="/contact">Complaint Policy</a>
+          </li>
+          <li>
+            <a href="/legal/privacy">Privacy Policy</a>
+          </li>
+          <li>
+            <a href="/legal/cookies">Cookies Policy</a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="footer-group footer-contact">
+        <Text
+          tag="h2"
+          textStyle="h6"
+          maxWidth={0}
+          className="fw-primary-medium"
+          margin="3"
+        >
+          Get in touch
+        </Text>
+
+        <ul class="footer-contact-list">
+          <li>
+            <Clock aria-hidden="true" />
+            <span>
+              Mon-Fri: 9:00 - 19:00
+              <br />
+              Sat: 10:00 - 16:00
+            </span>
+          </li>
+          <li>
+            <Phone aria-hidden="true" />
+            <a href="tel:07741060XXX">07741060XXX</a>
+          </li>
+          <li>
+            <Mail aria-hidden="true" />
+            <a href="mailto:support@teesonlinedoc.co.uk">
+              support@teesonlinedoc.co.uk
+            </a>
+          </li>
+          <li>
+            <MapPin aria-hidden="true" />
+            <span>
+              Live chat available during office hours via the widget in the
+              bottom right corner
+            </span>
+          </li>
+        </ul>
+      </div>
+    </HStack>
+
+    <HStack variant="footer-spread" className="footer-middle">
+      <Alert variant="error" className="footer-emergency">
+        <Alert.Description>
+          <strong>Important:</strong> Not an emergency service. If you have a
+          medical emergency, such as chest pain, severe bleeding or difficulty
+          breathing, call 999 or go to your nearest A&amp;E. For urgent advice
+          call NHS 111.
+        </Alert.Description>
+      </Alert>
+
+      <HStack aria-label="Regulatory bodies">
+        <GpcLogo class={"footer-partner"} />
+        <CQCLogo class={"footer-partner"} />
+      </HStack>
+    </HStack>
+
+    <Separator variant="md" />
+
+    <HStack variant="footer-spread" className="footer-bottom">
+      <Text tag="p" textStyle="sm" maxWidth={0} margin="none">
+        © 2026 Tees Online Doctor. All rights reserved. CQC registered - 0890000
+      </Text>
+      <Text tag="p" textStyle="sm" maxWidth={0} margin="none">
+        Website by Devflow
+      </Text>
+    </HStack>
+  </Container>
+</footer>
+
+<style is:global>
+  @layer components {
+    .footer-component {
+      padding-block: var(--sp-sec-sm) var(--sp-6);
+    }
+
+    .footer-brand {
+      max-inline-size: 30ch;
+
+      .image-wrap {
+        margin-block-end: var(--sp-6);
+        max-inline-size: 14rem;
+      }
+    }
+
+    .footer-description {
+      max-inline-size: 17rem;
+      margin-block: var(--sp-3) 0;
+      line-height: var(--lh-lg);
+    }
+
+    .footer-heading {
+      margin: 0 0 var(--sp-3);
+      color: var(--text-1);
+      font-size: var(--fs-lg);
+      font-weight: var(--fw-primary-medium);
+      line-height: var(--lh-md);
+    }
+
+    .footer-links,
+    .footer-contact-list {
+      display: grid;
+      gap: var(--sp-1);
+      color: var(--text-accent);
+    }
+
+    :is(.footer-links, .footer-contact-list) a {
+      transition: color 160ms ease;
+    }
+
+    :is(.footer-links, .footer-contact-list) a:hover {
+      color: var(--text-1);
+    }
+
+    .footer-contact-list {
+      gap: var(--sp-2);
+    }
+
+    .footer-contact-list li {
+      display: grid;
+      grid-template-columns: 1.25rem minmax(0, 1fr);
+      align-items: start;
+      gap: var(--sp-2);
+      max-inline-size: 24ch;
+    }
+
+    .footer-contact-list svg {
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+      margin-block-start: 0.15rem;
+      padding: 0.2rem;
+      border-radius: 0.3rem;
+      background: color-mix(in srgb, var(--text-brand) 16%, var(--bg-1));
+    }
+
+    .footer-middle {
+      align-items: center;
+      margin-block-start: fluid(5rem, 4.5rem);
+      row-gap: var(--sp-9);
+    }
+
+    .footer-emergency .text {
+      font-size: var(--ts-md-fs);
+    }
+
+    .footer-partner {
+      inline-size: 8rem;
+
+      &:not(:last-child) {
+        margin-inline-end: var(--sp-7);
+      }
+    }
+
+    .footer-bottom {
+      align-items: center;
+      font-size: var(--fs-sm);
+      color: var(--text-accent);
+
+      @media (width <= bkp(sm)) {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+  }
+</style>

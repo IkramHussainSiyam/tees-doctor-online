@@ -3,7 +3,7 @@
   /* --- Site  */
   /* -------------------------- */
 
-  --view-max: 85rem;
+  --view-max: 90rem;
   --view-min: 26.5rem;
   --site-margin: fluid(2.5rem, 1.375rem);
   --site-gutter: fluid(1.25rem, 1rem);

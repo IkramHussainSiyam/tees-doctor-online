@@ -26,5 +26,35 @@
     &[data-variant="list-card"] {
       justify-content: center;
     }
+
+    &[data-variant="footer-columns"] {
+      --_row-gap: var(--sp-9);
+      --_col-gap: var(--sp-7);
+
+      align-items: start;
+      justify-content: space-between;
+
+      & > * {
+        inline-size: fit-content;
+        max-inline-size: 100%;
+      }
+
+      @media (width <= bkp(lg)) {
+        --_col-gap: var(--sp-10);
+        justify-content: revert;
+      }
+    }
+
+    &[data-variant="footer-spread"] {
+      --_row-gap: var(--sp-4);
+      --_col-gap: var(--sp-6);
+
+      justify-content: space-between;
+
+      & > * {
+        inline-size: fit-content;
+        max-inline-size: 100%;
+      }
+    }
   }
 }

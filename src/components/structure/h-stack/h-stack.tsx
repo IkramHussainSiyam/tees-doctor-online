@@ -6,7 +6,13 @@ import "./h-stack.css";
 type Props<T extends ElementType = "div"> = PolymorphicProps<
   T,
   {
-    variant?: "default" | "button-wrap" | "button-wrap-full-sm" | "list-card";
+    variant?:
+      | "default"
+      | "button-wrap"
+      | "button-wrap-full-sm"
+      | "list-card"
+      | "footer-columns"
+      | "footer-spread";
     hidden?: boolean;
   }
 >;

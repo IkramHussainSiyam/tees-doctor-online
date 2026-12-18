@@ -6,7 +6,7 @@ import "./separator.css";
 type Props<T extends ElementType = "hr"> = PolymorphicProps<
   T,
   {
-    variant?: "default" | "lg" | "sm";
+    variant?: "default" | "lg" | "sm" | "md";
     direction?: "x" | "y";
     hidden?: boolean;
   }
