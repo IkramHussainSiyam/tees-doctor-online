@@ -6,12 +6,30 @@ import Eyebrow from "$/components/typography/eyebrow/eyebrow";
 import Text from "$/components/typography/text/text";
 import Button from "$/components/ui/button/button";
 import Form from "$/components/ui/form/form";
+import { actions } from "astro:actions";
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+export const prerender = false;
+
+// Only allow redirects back into this site.
+const nextParam = Astro.url.searchParams.get("next") ?? "";
+const next =
+  nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/account";
+
+if (Astro.locals.user) {
+  return Astro.redirect(next);
+}
+
+const result = Astro.getActionResult(actions.auth.login);
+if (result && !result.error) {
+  return Astro.redirect(next);
+}
 ---
 
 <BaseLayout
-  title="Page not found | Tees Doctor Online"
-  description="The page you are looking for could not be found."
+  title="Log in | Tees Doctor Online"
+  description="Log in to your Tees Doctor Online account."
+  noindex
 >
   <Section variant="gray" fullHeight>
     <Container>
@@ -23,18 +41,36 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </Text>
       </ContentWrap>
 
-      <Form className="patient-login-form">
+      <Form
+        className="patient-login-form"
+        method="POST"
+        action={`${actions.auth.login}&next=${encodeURIComponent(next)}`}
+      >
         <Form.FieldSet>
+          {
+            result?.error && (
+              <p class="patient-login-error" role="alert">
+                {result.error.message}
+              </p>
+            )
+          }
+
           <Form.FieldGroup>
             <Form.Field>
               <Form.FieldLabel htmlFor="email">Email Address*</Form.FieldLabel>
-              <input id="email" name="email" type="email" required />
+              <input id="email" name="email" type="email" autocomplete="email" required />
             </Form.Field>
 
             <Form.Field>
               <Form.FieldLabel htmlFor="password">Password*</Form.FieldLabel>
 
-              <input id="password" name="password" type="password" required />
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+              />
             </Form.Field>
           </Form.FieldGroup>
 
@@ -57,9 +93,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             maxWidth={0}
             className="flex-x-wrap gap-col-1 align-self-center"
           >
-            First time here?
-            <Button variant="link" href="/forgot-password">
-              Forgot your password?
+            First time here? Your account is created when you take an
+            assessment.
+            <Button variant="link" href="/treatments">
+              Browse treatments
             </Button>
           </Text>
         </Form.FieldSet>
@@ -72,5 +109,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   .patient-login-form {
     max-inline-size: 30rem;
     margin-inline: auto;
+  }
+
+  .patient-login-error {
+    align-self: stretch;
+    padding: var(--sp-2) var(--sp-3);
+    color: #a3001b;
+    background-color: var(--clr-red-light);
+    border-radius: var(--radius-xs);
   }
 </style>

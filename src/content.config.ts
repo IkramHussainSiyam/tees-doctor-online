@@ -1,6 +1,7 @@
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { defineCollection } from "astro:content";
+import { defineCollection, reference } from "astro:content";
+import { assessmentSchema } from "./lib/assessment/schema";
 import { marked } from "marked";
 
 const legal = defineCollection({
@@ -105,4 +106,13 @@ const treatments = defineCollection({
     }),
 });
 
-export const collections = { legal, treatments };
+// One file per assessment. A treatment can have several (e.g. one per
+// medicine). The file name is the assessment's URL slug.
+const assessments = defineCollection({
+  loader: glob({ base: "./src/content/assessments", pattern: "**/*.yaml" }),
+  schema: assessmentSchema.extend({
+    treatment: reference("treatments"),
+  }),
+});
+
+export const collections = { legal, treatments, assessments };

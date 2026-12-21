@@ -1,0 +1,92 @@
+---
+/**
+ * /treatments/[slug]/assessment
+ *
+ * One assessment: go straight to it. Several (e.g. one per medicine): let the
+ * patient choose. None yet: say so.
+ */
+import BgImage4 from "$/components/images/BGImage4.astro";
+import BGSlot from "$/components/structure/bg-slot/bg-slot";
+import Container from "$/components/structure/container/container";
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import Button from "$/components/ui/button/button";
+import BaseLayout from "$/layouts/BaseLayout.astro";
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+
+export const getStaticPaths = (async () => {
+  const treatments = await getCollection("treatments");
+  const assessments = await getCollection("assessments");
+
+  return treatments.map((treatment) => ({
+    params: { slug: treatment.id },
+    props: {
+      treatment,
+      assessments: assessments.filter((a) => a.data.treatment.id === treatment.id),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { treatment, assessments } = Astro.props;
+const { title, description } = treatment.data;
+
+const only = assessments.length === 1 ? assessments[0] : undefined;
+if (only) {
+  return Astro.redirect(`/treatments/${treatment.id}/assessment/${only.id}`);
+}
+---
+
+<BaseLayout
+  title={`Assessment for ${title} | Tees Doctor Online`}
+  description={description}
+  noindex
+>
+  <Section>
+    <BGSlot>
+      <BgImage4 />
+    </BGSlot>
+
+    <Container>
+      <ContentWrap>
+        <Eyebrow>ONLINE HEALTH ASSESSMENT</Eyebrow>
+        <Text tag="h1" textStyle="h1" maxWidth={20}>
+          {title}
+        </Text>
+        <Text tag="p" textStyle="md" maxWidth={65} className="text-color-accent">
+          {
+            assessments.length === 0
+              ? "The online assessment for this treatment is coming soon."
+              : "Choose the assessment for the treatment you want."
+          }
+        </Text>
+      </ContentWrap>
+
+      {
+        assessments.length > 1 && (
+          <ul class="assessment-choices" role="list">
+            {assessments.map((a) => (
+              <li>
+                <Button href={`/treatments/${treatment.id}/assessment/${a.id}`}>
+                  {a.data.title}
+                  <Button.Icon />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </Container>
+  </Section>
+</BaseLayout>
+
+<style>
+  .assessment-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+    margin-block-start: var(--sp-8);
+  }
+</style>

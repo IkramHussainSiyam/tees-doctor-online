@@ -1,0 +1,204 @@
+---
+/**
+ * The patient's account: their details and every assessment they have made.
+ * The middleware sends signed-out visitors to /patient-login first.
+ */
+import Container from "$/components/structure/container/container";
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import Button from "$/components/ui/button/button";
+import BaseLayout from "$/layouts/BaseLayout.astro";
+import { actions } from "astro:actions";
+
+export const prerender = false;
+
+const logout = Astro.getActionResult(actions.auth.logout);
+if (logout && !logout.error) {
+  return Astro.redirect("/patient-login");
+}
+
+const { user, supabase } = Astro.locals;
+if (!user) return Astro.redirect("/patient-login?next=/account");
+
+// Row level security: these queries only return the patient's own rows.
+const [{ data: profile }, { data: consultations }] = await Promise.all([
+  supabase.from("profiles").select("first_name, last_name").eq("id", user.id).maybeSingle(),
+  supabase
+    .from("consultations")
+    .select("id, reference, assessment_id, assessment_title, treatment_slug, status, created_at, orders(total_pence)")
+    .order("created_at", { ascending: false }),
+]);
+
+const STATUS: Record<string, { label: string; action?: string }> = {
+  awaiting_payment: { label: "Waiting for payment", action: "Continue to payment" },
+  awaiting_identity: { label: "Waiting for photo ID", action: "Upload photo ID" },
+  submitted: { label: "With a clinician" },
+  approved: { label: "Approved" },
+  declined: { label: "Not suitable online" },
+  dispatched: { label: "Dispatched" },
+};
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/London",
+});
+
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<BaseLayout title="Your account | Tees Doctor Online" description="Your assessments and orders." noindex>
+  <Section variant="gray">
+    <Container>
+      <div class="account-head">
+        <ContentWrap>
+          <Eyebrow>YOUR ACCOUNT</Eyebrow>
+          <Text tag="h1" textStyle="xl" maxWidth={30}>
+            {profile ? `Hello, ${profile.first_name}` : "Your account"}
+          </Text>
+          <Text tag="p" textStyle="md" maxWidth={65} className="text-color-accent">
+            Signed in as {user.email}
+          </Text>
+        </ContentWrap>
+
+        <form method="POST" action={actions.auth.logout}>
+          <Button tag="button" type="submit" variant="no-icon">Log out</Button>
+        </form>
+      </div>
+
+      <h2 class="account-heading">Your assessments</h2>
+
+      {
+        !consultations || consultations.length === 0 ? (
+          <div class="account-empty">
+            <p>You haven't completed an assessment yet.</p>
+            <Button href="/treatments">
+              Browse treatments
+              <Button.Icon />
+            </Button>
+          </div>
+        ) : (
+          <ul class="account-list" role="list">
+            {consultations.map((c) => {
+              const status = STATUS[c.status] ?? { label: c.status };
+              const order = Array.isArray(c.orders) ? c.orders[0] : c.orders;
+              return (
+                <li class="account-item">
+                  <div>
+                    <p class="account-reference">{c.reference}</p>
+                    <h3>{c.assessment_title}</h3>
+                    <p class="account-meta">
+                      {dateFormat.format(new Date(c.created_at))}
+                      {order && ` · £${(order.total_pence / 100).toFixed(2)}`}
+                    </p>
+                  </div>
+                  <div class="account-status">
+                    <span data-status={c.status}>{status.label}</span>
+                    {status.action && (
+                      <Button
+                        variant="link"
+                        href={`/treatments/${c.treatment_slug}/assessment/${c.assessment_id}?consultation=${c.id}`}
+                      >
+                        {status.action}
+                      </Button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )
+      }
+    </Container>
+  </Section>
+</BaseLayout>
+
+<style>
+  .account-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--sp-5);
+  }
+
+  .account-heading {
+    margin-block: var(--sp-9) var(--sp-4);
+    font-family: var(--ff-heading);
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-secondary-regular);
+  }
+
+  .account-empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--sp-3);
+    padding: var(--sp-5);
+    background-color: var(--bg-1);
+    border-radius: var(--radius-md);
+  }
+
+  .account-list {
+    display: grid;
+    gap: var(--sp-2);
+    padding: 0;
+  }
+
+  .account-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-4) var(--sp-5);
+    background-color: var(--bg-1);
+    border-radius: var(--radius-md);
+
+    h3 {
+      margin: 0;
+      font-family: var(--ff-heading);
+      font-size: var(--fs-h6);
+      font-weight: var(--fw-secondary-regular);
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .account-reference {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-primary-semibold);
+    color: var(--clr-green-eyebrow);
+  }
+
+  .account-meta {
+    font-size: var(--fs-sm);
+    color: var(--text-accent);
+  }
+
+  .account-status {
+    display: grid;
+    justify-items: end;
+    gap: var(--sp-1);
+
+    span {
+      padding: 0.375rem 0.75rem;
+      font-size: var(--fs-sm);
+      border-radius: var(--radius-round);
+      background-color: var(--bg-2);
+    }
+
+    [data-status="awaiting_payment"],
+    [data-status="awaiting_identity"] {
+      background-color: #fff4dc;
+    }
+
+    [data-status="submitted"] {
+      background-color: var(--clr-green-lighter);
+    }
+  }
+</style>

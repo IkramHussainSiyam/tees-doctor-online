@@ -1,0 +1,19 @@
+/* Shared by the forgot-password and reset-password pages. */
+.auth-form {
+  max-inline-size: 30rem;
+  margin-inline: auto;
+}
+
+.auth-form-actions {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--sp-6);
+}
+
+.auth-form-message {
+  align-self: stretch;
+  padding: var(--sp-2) var(--sp-3);
+  color: #a3001b;
+  background-color: var(--clr-red-light);
+  border-radius: var(--radius-xs);
+}

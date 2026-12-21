@@ -1,0 +1,113 @@
+---
+/**
+ * /treatments/[slug]/assessment/[assessment]
+ *
+ * Rendered on each request (not prerendered), because it depends on who is
+ * signed in and can resume a saved consultation:
+ *   ?consultation=<id>  carry on from payment or photo ID
+ */
+import AssessmentFlow, {
+  type AssessmentFlowProps,
+  type Step,
+} from "$/components/assessment/AssessmentFlow";
+import BgImage4 from "$/components/images/BGImage4.astro";
+import BGSlot from "$/components/structure/bg-slot/bg-slot";
+import Container from "$/components/structure/container/container";
+import Section from "$/components/structure/section/section";
+import BaseLayout from "$/layouts/BaseLayout.astro";
+import { getEntry } from "astro:content";
+import { marked } from "marked";
+
+export const prerender = false;
+
+const { slug, assessment: assessmentId } = Astro.params;
+
+const entry = assessmentId ? await getEntry("assessments", assessmentId) : undefined;
+if (!entry || entry.data.treatment.id !== slug) {
+  return new Response(null, { status: 404 });
+}
+
+const { user, supabase } = Astro.locals;
+
+// Signed in: load the profile so the details step is pre-filled.
+let flowUser: AssessmentFlowProps["user"] = null;
+if (user) {
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("first_name, last_name, dob, phone")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  flowUser = {
+    email: user.email ?? "",
+    profile: profile
+      ? {
+          firstName: profile.first_name,
+          lastName: profile.last_name,
+          dob: profile.dob,
+          phone: profile.phone,
+        }
+      : null,
+  };
+}
+
+// Resuming: row level security means this only finds the patient's own.
+let resume: AssessmentFlowProps["resume"] = null;
+const consultationId = Astro.url.searchParams.get("consultation");
+if (consultationId && user) {
+  const { data } = await supabase
+    .from("consultations")
+    .select("id, reference, status, assessment_id")
+    .eq("id", consultationId)
+    .maybeSingle();
+
+  const stepFor: Record<string, Step> = {
+    awaiting_payment: "order",
+    awaiting_identity: "identity",
+  };
+
+  if (data && data.assessment_id === entry.id) {
+    resume = {
+      consultationId: data.id,
+      reference: data.reference,
+      step: stepFor[data.status] ?? "submitted",
+    };
+  }
+}
+
+// Question bodies are Markdown in the content file: convert them here so the
+// browser doesn't need a Markdown parser.
+const bodies: Record<string, string> = {};
+for (const question of entry.data.questions) {
+  if (question.body) bodies[question.id] = await marked.parse(question.body);
+}
+
+const { treatment: _treatment, ...assessment } = entry.data;
+
+// Personal pages: never cache.
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<BaseLayout
+  title={`${entry.data.title} assessment | Tees Doctor Online`}
+  description={entry.data.summary}
+  noindex
+>
+  <Section variant="gray">
+    <BGSlot>
+      <BgImage4 />
+    </BGSlot>
+
+    <Container>
+      <AssessmentFlow
+        client:load
+        assessmentId={entry.id}
+        treatmentSlug={slug!}
+        assessment={assessment}
+        bodies={bodies}
+        user={flowUser}
+        resume={resume}
+      />
+    </Container>
+  </Section>
+</BaseLayout>
