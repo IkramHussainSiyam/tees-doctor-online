@@ -21,13 +21,33 @@
   }
 
   .assessment-draft-banner,
-  .assessment-mock-banner {
+  .assessment-notice {
     padding: var(--sp-1) var(--sp-2);
     font-size: var(--fs-sm);
     color: #7a4b00;
     background-color: #fff4dc;
     border: 1px solid #f0d49a;
     border-radius: var(--radius-xs);
+  }
+
+  /* Payment didn't go through: shown on the order step. */
+  .assessment-notice,
+  .assessment-secure {
+    display: flex;
+    gap: var(--sp-1);
+    align-items: flex-start;
+    margin: 0;
+
+    svg {
+      flex: none;
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
+      margin-block-start: 0.15em;
+    }
+  }
+
+  .assessment-secure svg {
+    color: var(--clr-green-main);
   }
 
   .assessment-tracker {

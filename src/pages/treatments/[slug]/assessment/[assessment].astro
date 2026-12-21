@@ -5,6 +5,8 @@
  * Rendered on each request (not prerendered), because it depends on who is
  * signed in and can resume a saved consultation:
  *   ?consultation=<id>  carry on from payment or photo ID
+ *   &payment=<state>    back from Cashflows without paying (failed,
+ *                       cancelled, pending): shown on the order step
  */
 import AssessmentFlow, {
   type AssessmentFlowProps,
@@ -14,6 +16,7 @@ import BgImage4 from "$/components/images/BGImage4.astro";
 import BGSlot from "$/components/structure/bg-slot/bg-slot";
 import Container from "$/components/structure/container/container";
 import Section from "$/components/structure/section/section";
+import { getSupabaseAdmin } from "$/db/supabase";
 import BaseLayout from "$/layouts/BaseLayout.astro";
 import { getEntry } from "astro:content";
 import { marked } from "marked";
@@ -67,11 +70,42 @@ if (consultationId && user) {
   };
 
   if (data && data.assessment_id === entry.id) {
-    resume = {
-      consultationId: data.id,
-      reference: data.reference,
-      step: stepFor[data.status] ?? "submitted",
-    };
+    const step = stepFor[data.status] ?? "submitted";
+    resume = { consultationId: data.id, reference: data.reference, step };
+
+    if (step === "order") {
+      const payment = Astro.url.searchParams.get("payment");
+      if (payment === "failed" || payment === "cancelled" || payment === "pending") {
+        resume.payment = payment;
+      }
+
+      // Fill the order form with what they chose last time. The consultation
+      // was found above, so it's theirs; attempts are server-only.
+      const { data: last } = await getSupabaseAdmin()
+        .from("payment_attempts")
+        .select("order_details")
+        .eq("consultation_id", data.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const details = last?.order_details as
+        | { delivery_method: string; delivery_address: Record<string, string> }
+        | undefined;
+      if (details) {
+        resume.orderDefaults = {
+          deliveryMethod:
+            entry.data.order.deliveryOptions.find(
+              (d) => d.label === details.delivery_method,
+            )?.id ?? "",
+          address: {
+            line1: details.delivery_address.line1 ?? "",
+            line2: details.delivery_address.line2 ?? "",
+            city: details.delivery_address.city ?? "",
+            postcode: details.delivery_address.postcode ?? "",
+          },
+        };
+      }
+    }
   }
 }
 

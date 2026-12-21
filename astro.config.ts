@@ -64,6 +64,23 @@ export default defineConfig({
         access: "secret",
         optional: true,
       }),
+      // Cashflows payments. Test: https://gateway-inta.cashflows.com
+      // Live: https://gateway.cashflows.com (with the live account's ID/key).
+      CASHFLOWS_API_URL: envField.string({
+        context: "server",
+        access: "secret",
+        default: "https://gateway-inta.cashflows.com",
+      }),
+      CASHFLOWS_CONFIGURATION_ID: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
+      CASHFLOWS_API_KEY: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
       // Protects the internal /api/semble/resync endpoint.
       ADMIN_API_TOKEN: envField.string({
         context: "server",

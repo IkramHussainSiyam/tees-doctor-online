@@ -12,6 +12,8 @@ import {
   snapshotAnswers,
   type Answers,
 } from "$/lib/assessment/engine";
+import { createPaymentJob } from "$/lib/payments/cashflows";
+import { settleOpenAttempts } from "$/lib/payments/settle";
 import { syncConsultation } from "$/lib/semble/sync";
 import { ActionError, defineAction } from "astro:actions";
 import { getEntry } from "astro:content";
@@ -318,10 +320,13 @@ export const server = {
   },
 
   // -------------------------------------------------------------------------
-  // Step 3: order and (mock) payment
+  // Step 3: order and payment (Cashflows hosted payment page)
   // -------------------------------------------------------------------------
   order: {
-    pay: defineAction({
+    // Starts a payment: returns the Cashflows page to send the patient to.
+    // The order itself is saved once Cashflows confirms the payment (see
+    // src/lib/payments/settle.ts).
+    checkout: defineAction({
       input: z.object({
         consultationId: z.uuid(),
         deliveryMethod: z.string(),
@@ -331,9 +336,6 @@ export const server = {
           city: z.string().trim().min(1).max(100),
           postcode: z.string().trim().regex(ukPostcode, "Enter a UK postcode"),
         }),
-        // Mock payment only: lets you test a declined card. Card details are
-        // never sent to the server.
-        mockOutcome: z.enum(["success", "decline"]),
       }),
       handler: async (input, context) => {
         const user = context.locals.user;
@@ -342,8 +344,16 @@ export const server = {
         }
 
         const consultation = await loadOwnConsultation(input.consultationId, user.id);
+        // An earlier attempt may have been paid without the patient coming
+        // back (closed tab): check before taking money again.
+        if (
+          consultation.status === "awaiting_payment" &&
+          (await settleOpenAttempts(consultation.id))
+        ) {
+          return { paid: true as const };
+        }
         if (consultation.status !== "awaiting_payment") {
-          throw new ActionError({ code: "CONFLICT", message: "This order has already been paid." });
+          return { paid: true as const };
         }
 
         // Prices always come from the assessment file, never the browser.
@@ -353,45 +363,67 @@ export const server = {
           throw new ActionError({ code: "BAD_REQUEST", message: "Please choose a delivery method." });
         }
 
-        if (input.mockOutcome === "decline") {
-          throw new ActionError({
-            code: "PAYMENT_REQUIRED",
-            message: "Your card was declined (test payment). You have not been charged.",
-          });
-        }
-
         const db = getSupabaseAdmin();
-        const { error } = await db.from("orders").insert({
-          consultation_id: consultation.id,
-          user_id: user.id,
-          product_name: order.productName,
-          product_price_pence: order.pricePence,
-          delivery_method: delivery.label,
-          delivery_price_pence: delivery.pricePence,
-          total_pence: order.pricePence + delivery.pricePence,
-          delivery_address: {
-            ...input.address,
-            postcode: input.address.postcode.toUpperCase(),
-          },
-          payment_provider: "mock",
-          payment_reference: `MOCK-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
-          payment_status: "paid",
-          paid_at: new Date().toISOString(),
-        });
-        if (error) {
-          console.error("[order.pay]", error);
+        const { data: profile } = await db
+          .from("profiles")
+          .select("first_name, last_name, phone")
+          .eq("id", user.id)
+          .single();
+
+        const total = order.pricePence + delivery.pricePence;
+        // Cashflows refuses a repeated order number, so each attempt gets
+        // its own: TOD-1003-LZ4K2A.
+        const orderNumber = `${consultation.reference}-${Date.now().toString(36).toUpperCase()}`;
+        const address = { ...input.address, postcode: input.address.postcode.toUpperCase() };
+
+        let job;
+        try {
+          job = await createPaymentJob({
+            amountPence: total,
+            orderNumber,
+            email: user.email ?? "",
+            name: `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim(),
+            returnUrl: new URL("/api/payments/cashflows/return", context.url.origin).href,
+            shipping: {
+              firstName: profile?.first_name ?? "",
+              lastName: profile?.last_name ?? "",
+              ...address,
+              phone: profile?.phone,
+            },
+          });
+        } catch (error) {
+          console.error("[order.checkout] cashflows", error);
           throw new ActionError({
             code: "INTERNAL_SERVER_ERROR",
-            message: "We couldn't save your order. You have not been charged.",
+            message: "We couldn't start the payment. You have not been charged. Please try again.",
           });
         }
 
-        await db
-          .from("consultations")
-          .update({ status: "awaiting_identity", updated_at: new Date().toISOString() })
-          .eq("id", consultation.id);
+        const { error } = await db.from("payment_attempts").insert({
+          job_reference: job.jobReference,
+          payment_reference: job.paymentReference,
+          consultation_id: consultation.id,
+          user_id: user.id,
+          order_number: orderNumber,
+          amount_pence: total,
+          order_details: {
+            product_name: order.productName,
+            product_price_pence: order.pricePence,
+            delivery_method: delivery.label,
+            delivery_price_pence: delivery.pricePence,
+            total_pence: total,
+            delivery_address: address,
+          },
+        });
+        if (error) {
+          console.error("[order.checkout] attempt", error);
+          throw new ActionError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "We couldn't start the payment. You have not been charged. Please try again.",
+          });
+        }
 
-        return { ok: true };
+        return { paid: false as const, checkoutUrl: job.checkoutUrl };
       },
     }),
   },

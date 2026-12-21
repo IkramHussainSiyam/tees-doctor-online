@@ -107,7 +107,9 @@ export async function buildPayload(consultationId: string): Promise<SemblePayloa
         `${order.product_name}: ${formatPence(order.product_price_pence)}`,
         `Delivery (${order.delivery_method}): ${formatPence(order.delivery_price_pence)}`,
         `Total paid: ${formatPence(order.total_pence)}`,
-        `Payment: ${order.payment_provider}, ref ${order.payment_reference ?? "-"}`,
+        order.payment_job_reference
+          ? `Payment: Cashflows, payment job ${order.payment_job_reference} (payment ${order.payment_reference ?? "-"})`
+          : `Payment: ${order.payment_provider}, ref ${order.payment_reference ?? "-"}`,
         `Deliver to: ${[address.line1, address.line2, address.city, address.postcode].filter(Boolean).join(", ")}`,
       ].join("\n"),
     },

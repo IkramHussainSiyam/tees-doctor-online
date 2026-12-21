@@ -50,7 +50,28 @@ export type AssessmentFlowProps = {
   bodies: Record<string, string>;
   user: { email: string; profile: Profile | null } | null;
   // Set when the page is opened to carry on a saved consultation.
-  resume: { consultationId: string; reference: string; step: Step } | null;
+  resume: {
+    consultationId: string;
+    reference: string;
+    step: Step;
+    // Back from the payment page without paying.
+    payment?: PaymentNotice;
+    // What they chose on their last payment attempt.
+    orderDefaults?: OrderDefaults;
+  } | null;
+};
+
+type PaymentNotice = "failed" | "cancelled" | "pending";
+
+type OrderDefaults = {
+  deliveryMethod: string;
+  address: { line1: string; line2: string; city: string; postcode: string };
+};
+
+const PAYMENT_NOTICES: Record<PaymentNotice, string> = {
+  failed: "Your payment didn't go through and you have not been charged. Please check your card details and try again, or use another card.",
+  cancelled: "You cancelled the payment and have not been charged. You can try again when you're ready.",
+  pending: "We're still waiting for the payment provider to confirm your payment. Please wait a minute and refresh this page before trying again, so you aren't charged twice.",
 };
 
 type Saved = { answers: Answers; step: Step; index: number };
@@ -235,8 +256,7 @@ export default function AssessmentFlow({
 
     setPending(true);
     setError(null);
-    // The card fields are part of the mock only and are never sent.
-    const { error } = await actions.order.pay({
+    const { data, error } = await actions.order.checkout({
       consultationId,
       deliveryMethod: get("delivery"),
       address: {
@@ -245,15 +265,21 @@ export default function AssessmentFlow({
         city: get("city"),
         postcode: get("postcode"),
       },
-      mockOutcome: get("mockOutcome") === "decline" ? "decline" : "success",
     });
-    setPending(false);
 
     if (error) {
+      setPending(false);
       fail(error);
       return;
     }
-    go("identity");
+    if (data.paid) {
+      // An earlier attempt had already gone through.
+      setPending(false);
+      go("identity");
+      return;
+    }
+    // Off to Cashflows' secure page. The button stays disabled meanwhile.
+    window.location.assign(data.checkoutUrl);
   };
 
   const submitIdentity = async (event: SubmitEvent<HTMLFormElement>) => {
@@ -361,6 +387,8 @@ export default function AssessmentFlow({
 
           {step === "order" && (
             <OrderScreen
+              notice={resume?.payment}
+              defaults={resume?.orderDefaults}
               headingRef={headingRef}
               assessment={assessment}
               error={error}
@@ -889,18 +917,25 @@ function DetailsScreen({
 function OrderScreen({
   headingRef,
   assessment,
+  notice,
+  defaults,
   error,
   pending,
   onSubmit,
 }: {
   headingRef: HeadingRef;
+  notice?: PaymentNotice;
+  defaults?: OrderDefaults;
   assessment: AssessmentData;
   error: string | null;
   pending: boolean;
   onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
 }) {
   const { order } = assessment;
-  const [delivery, setDelivery] = useState(order.deliveryOptions[0]!.id);
+  const [delivery, setDelivery] = useState(
+    order.deliveryOptions.find((d) => d.id === defaults?.deliveryMethod)?.id ??
+      order.deliveryOptions[0]!.id,
+  );
   const deliveryPrice =
     order.deliveryOptions.find((d) => d.id === delivery)?.pricePence ?? 0;
   const total = order.pricePence + deliveryPrice;
@@ -915,13 +950,20 @@ function OrderScreen({
         Choose how you want your treatment delivered, then pay securely.
       </p>
 
+      {notice && (
+        <p className="assessment-notice" role="status">
+          <TriangleAlert aria-hidden="true" />
+          <span>{PAYMENT_NOTICES[notice]}</span>
+        </p>
+      )}
+
       <div className="assessment-fields">
         <h3 className="assessment-subheading">Delivery address</h3>
-        <Field label="Address line 1" name="line1" autoComplete="address-line1" />
-        <Field label="Address line 2 (optional)" name="line2" autoComplete="address-line2" required={false} />
+        <Field label="Address line 1" name="line1" autoComplete="address-line1" defaultValue={defaults?.address.line1} />
+        <Field label="Address line 2 (optional)" name="line2" autoComplete="address-line2" required={false} defaultValue={defaults?.address.line2} />
         <div className="assessment-row">
-          <Field label="Town or city" name="city" autoComplete="address-level2" />
-          <Field label="Postcode" name="postcode" placeholder="TS1 1AA" autoComplete="postal-code" />
+          <Field label="Town or city" name="city" autoComplete="address-level2" defaultValue={defaults?.address.city} />
+          <Field label="Postcode" name="postcode" placeholder="TS1 1AA" autoComplete="postal-code" defaultValue={defaults?.address.postcode} />
         </div>
 
         <fieldset className="assessment-fieldset">
@@ -947,25 +989,13 @@ function OrderScreen({
         </fieldset>
 
         <h3 className="assessment-subheading">Payment</h3>
-        <p className="assessment-mock-banner">
-          Test payment. No card is charged and card details are not sent
-          anywhere. The real payment provider is still to be confirmed.
+        <p className="assessment-text assessment-secure">
+          <Lock aria-hidden="true" />
+          <span>
+            You'll pay by card on the secure page of our payment provider,
+            Cashflows. Your card details are never shared with us.
+          </span>
         </p>
-        {/* No `name` on the card fields: they are never submitted. */}
-        <MockField label="Card number" placeholder="4242 4242 4242 4242" autoComplete="off" />
-        <div className="assessment-row">
-          <MockField label="Expiry date" placeholder="MM / YY" autoComplete="off" />
-          <MockField label="Security code" placeholder="CVC" autoComplete="off" />
-        </div>
-        <div className="form-field">
-          <label className="form-field-label" htmlFor="mockOutcome">
-            Test result
-          </label>
-          <select id="mockOutcome" name="mockOutcome" defaultValue="success">
-            <option value="success">Payment succeeds</option>
-            <option value="decline">Card is declined</option>
-          </select>
-        </div>
 
         <dl className="assessment-summary">
           <div>
@@ -987,7 +1017,7 @@ function OrderScreen({
 
       <div className="assessment-actions">
         <Button tag="button" type="submit" variant="no-icon" disabled={pending}>
-          {pending ? "Processing..." : `Pay ${formatPence(total)}`}
+          {pending ? "Opening secure payment..." : `Pay ${formatPence(total)} securely`}
         </Button>
       </div>
     </form>
@@ -1149,21 +1179,6 @@ function Field({
           {hint}
         </p>
       )}
-    </div>
-  );
-}
-
-function MockField({
-  label,
-  ...rest
-}: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) {
-  const id = `mock-${label.toLowerCase().replace(/\W+/g, "-")}`;
-  return (
-    <div className="form-field">
-      <label className="form-field-label" htmlFor={id}>
-        {label}
-      </label>
-      <input id={id} {...rest} />
     </div>
   );
 }
