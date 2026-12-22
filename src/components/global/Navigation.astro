@@ -1,13 +1,93 @@
 ---
+/**
+ * Site header with a slide-in menu drawer (temporary, until the designer's
+ * version arrives). Pattern: login left, logo centre, treatments + menu right.
+ *
+ * The drawer is built from the content collections, so new treatments,
+ * assessments and policies appear here automatically.
+ */
 import Container from "$/components/structure/container/container";
 import HStack from "$/components/structure/h-stack/h-stack";
 import Button from "$/components/ui/button/button";
-import { Menu, X } from "@lucide/astro";
+import { TREATMENT_CATEGORIES, treatmentsUrl } from "$/lib/treatments";
+import { ChevronDown, Menu, Search, X } from "@lucide/astro";
+import { getCollection } from "astro:content";
+
+type NavLink = { label: string; href: string };
+type NavGroup = { label: string; links: NavLink[] };
+
+const byLabel = (a: NavLink, b: NavLink) => a.label.localeCompare(b.label);
+
+const treatments = await getCollection("treatments");
+const assessments = await getCollection("assessments");
+const legal = await getCollection("legal");
+
+const treatmentGroups: NavGroup[] = TREATMENT_CATEGORIES.map((category) => ({
+  label: category,
+  links: [
+    ...treatments
+      .filter((t) => t.data.category === category)
+      .map((t) => ({ label: t.data.title, href: `/treatments/${t.id}` }))
+      .sort(byLabel),
+    { label: `All ${category.toLowerCase()}`, href: treatmentsUrl({ category }) },
+  ],
+})).filter((group) => group.links.length > 1);
+
+const otherGroups: NavGroup[] = [
+  {
+    label: "Online assessments",
+    links: assessments
+      .map((a) => ({
+        label: a.data.title,
+        href: `/treatments/${a.data.treatment.id}/assessment/${a.id}`,
+      }))
+      .sort(byLabel),
+  },
+  {
+    label: "About us",
+    links: [
+      { label: "Home", href: "/" },
+      { label: "How it works", href: "/how-it-works" },
+      { label: "Our clinicians", href: "/our-clinicians" },
+      { label: "Advice hub", href: "/insights" },
+    ],
+  },
+  {
+    label: "Help and support",
+    links: [
+      { label: "Contact us", href: "/contact" },
+      { label: "Delivery and returns", href: "/delivery-and-returns" },
+    ],
+  },
+  {
+    label: "Your account",
+    links: [
+      { label: "Patient login", href: "/patient-login" },
+      { label: "My account", href: "/account" },
+      { label: "Forgot password", href: "/forgot-password" },
+    ],
+  },
+  {
+    label: "Policies",
+    links: [
+      ...legal
+        .map((doc) => ({ label: doc.data.title, href: `/legal/${doc.id}` }))
+        .sort(byLabel),
+      { label: "All policies", href: "/legal" },
+    ],
+  },
+];
+
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) => href === path;
+const groupIsCurrent = (group: NavGroup) =>
+  group.links.some((link) => isCurrent(link.href));
 ---
 
 <header
   class="navigation-component"
   x-data="siteNavigation"
+  x-effect="document.documentElement.classList.toggle('navigation-locked', isOpen)"
   @keydown.escape.window="close()"
   @click.outside="close()"
 >
@@ -40,8 +120,11 @@ import { Menu, X } from "@lucide/astro";
           class="navigation-toggle"
           type="button"
           @click="toggle()"
-          :aria-pressed="isOpen"
-          :aria-label="isOpen ? 'Close navigation menu' : 'Open navigation menu'"
+          aria-controls="navigation-drawer"
+          :aria-expanded="isOpen"
+          :aria-label="isOpen ? 'Close menu' : 'Open menu'"
+          aria-label="Open menu"
+          aria-expanded="false"
         >
           <Menu x-show="!isOpen" aria-hidden="true" />
           <X x-show="isOpen" x-cloak aria-hidden="true" />
@@ -49,6 +132,119 @@ import { Menu, X } from "@lucide/astro";
       </div>
     </HStack>
   </Container>
+
+  <div
+    class="navigation-backdrop"
+    x-show="isOpen"
+    x-cloak
+    x-transition.opacity
+    @click="close()"
+    aria-hidden="true"
+  >
+  </div>
+
+  <nav
+    id="navigation-drawer"
+    class="navigation-drawer"
+    aria-label="Main menu"
+    x-show="isOpen"
+    x-cloak
+    x-transition:enter="navigation-drawer-enter"
+    x-transition:enter-start="navigation-drawer-out"
+    x-transition:leave="navigation-drawer-enter"
+    x-transition:leave-end="navigation-drawer-out"
+  >
+    <form
+      class="navigation-search"
+      method="get"
+      action="/treatments"
+      role="search"
+    >
+      <label for="navigation-search-input" class="sr-only">
+        Search treatments
+      </label>
+      <input
+        id="navigation-search-input"
+        type="search"
+        name="q"
+        placeholder="Search treatments..."
+        maxlength="100"
+        autocomplete="off"
+      />
+      <button type="submit" aria-label="Search">
+        <Search aria-hidden="true" />
+      </button>
+    </form>
+
+    <div class="navigation-drawer-buttons">
+      <Button href="/treatments" variant="secondary" className="navigation-wide">
+        View all treatments
+      </Button>
+      <Button
+        href="/patient-login"
+        variant="secondary"
+        className="navigation-wide navigation-drawer-login"
+      >
+        Patient Login
+      </Button>
+    </div>
+
+    <p class="navigation-eyebrow">We can help with</p>
+    <div class="navigation-groups">
+      {
+        treatmentGroups.map((group) => (
+          <details name="navigation-group" open={groupIsCurrent(group)}>
+            <summary>
+              {group.label}
+              <ChevronDown aria-hidden="true" />
+            </summary>
+            <ul>
+              {group.links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    aria-current={isCurrent(link.href) ? "page" : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))
+      }
+    </div>
+
+    <p class="navigation-eyebrow">More</p>
+    <div class="navigation-groups">
+      {
+        otherGroups.map((group) => (
+          <details name="navigation-group" open={groupIsCurrent(group)}>
+            <summary>
+              {group.label}
+              <ChevronDown aria-hidden="true" />
+            </summary>
+            <ul>
+              {group.links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    aria-current={isCurrent(link.href) ? "page" : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))
+      }
+    </div>
+
+    <Button href="/treatments" variant="no-icon" className="navigation-wide">
+      Start your assessment
+    </Button>
+  </nav>
 </header>
 
 <script>
@@ -81,6 +277,11 @@ import { Menu, X } from "@lucide/astro";
   @layer components {
     [x-cloak] {
       display: none !important;
+    }
+
+    /* Stop the page scrolling behind the open drawer. */
+    html.navigation-locked {
+      overflow: hidden;
     }
 
     .navigation-component {
@@ -164,13 +365,191 @@ import { Menu, X } from "@lucide/astro";
       stroke-width: 2.5;
     }
 
+    /* ---------------------------------------------------------------------
+       Drawer
+       --------------------------------------------------------------------- */
+    .navigation-backdrop {
+      position: fixed;
+      inset: var(--header-height) 0 0;
+      background: color-mix(in srgb, var(--clr-black) 35%, transparent);
+    }
+
+    .navigation-drawer {
+      position: fixed;
+      inset-block: var(--header-height) 0;
+      inset-inline-end: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-4);
+      inline-size: min(30rem, 100%);
+      padding: var(--sp-5);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-inline-start: var(--border-size-sm) solid var(--border-1);
+      background: var(--bg-1);
+      box-shadow: var(--shadow-secondary);
+    }
+
+    .navigation-drawer-enter {
+      transition: translate 0.25s ease;
+    }
+
+    .navigation-drawer-out {
+      translate: 100% 0;
+    }
+
+    .navigation-search {
+      position: relative;
+
+      input {
+        display: block;
+        inline-size: 100%;
+        block-size: 3.25rem;
+        padding-inline: 1.25rem 3.25rem;
+        border: var(--border-size-sm) solid var(--border-1);
+        border-radius: var(--radius-xs);
+        background: var(--bg-1);
+        color: var(--text-1);
+        font-size: var(--fs-md);
+      }
+
+      button {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        display: grid;
+        inline-size: 3.25rem;
+        place-items: center;
+        border: 0;
+        background: transparent;
+        color: var(--text-brand);
+        cursor: pointer;
+      }
+
+      svg {
+        inline-size: 1.25rem;
+        block-size: 1.25rem;
+      }
+    }
+
+    .navigation-drawer-buttons {
+      display: grid;
+      gap: var(--sp-2);
+    }
+
+    .navigation-wide.button-component {
+      flex-shrink: 0;
+      inline-size: 100%;
+      justify-content: center;
+
+      &[data-variant="secondary"] {
+        justify-content: center;
+        padding-block: 1rem;
+        padding-inline: var(--sp-5);
+      }
+    }
+
+    /* The header login button is hidden on mobile, so show it here instead. */
+    .navigation-drawer-login.button-component {
+      display: none;
+    }
+
+    .navigation-eyebrow {
+      margin-block-start: var(--sp-2);
+      color: var(--text-accent);
+      font-size: var(--fs-sm);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .navigation-groups {
+      border-block-start: var(--border-size-sm) solid var(--border-2);
+
+      details {
+        border-block-end: var(--border-size-sm) solid var(--border-2);
+      }
+
+      summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-2);
+        padding-block: var(--sp-3);
+        font-size: var(--fs-md);
+        font-weight: 500;
+        list-style: none;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+          display: none;
+        }
+
+        svg {
+          flex-shrink: 0;
+          inline-size: 1.25rem;
+          block-size: 1.25rem;
+          transition: rotate 0.2s ease;
+        }
+      }
+
+      details[open] summary {
+        color: var(--text-brand);
+
+        svg {
+          rotate: 180deg;
+        }
+      }
+
+      ul {
+        display: grid;
+        gap: 0.125rem;
+        margin: 0 0 var(--sp-3);
+        padding: 0;
+        list-style: none;
+      }
+
+      li a {
+        display: block;
+        padding: 0.625rem var(--sp-3);
+        border-radius: var(--radius-xs);
+        color: var(--text-1);
+        font-size: var(--fs-sm);
+        text-decoration: none;
+
+        &:hover {
+          background: var(--bg-2);
+        }
+
+        &[aria-current="page"] {
+          background: var(--bg-2);
+          color: var(--text-brand);
+          font-weight: 500;
+        }
+      }
+
+      /* "All men's health", "All policies" */
+      li:last-child:not(:first-child) a {
+        color: var(--text-brand);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+    }
+
     :is(
       .navigation-brand,
       .navigation-treatments,
-      .navigation-toggle
+      .navigation-toggle,
+      .navigation-search :is(input, button),
+      .navigation-groups :is(summary, a)
     ):focus-visible {
       outline: var(--focus-size) var(--focus-style) var(--text-1);
       outline-offset: var(--focus-offset);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .navigation-drawer-enter {
+        transition: none;
+      }
     }
 
     @media (width <= 48rem) {
@@ -182,6 +561,10 @@ import { Menu, X } from "@lucide/astro";
 
       .navigation-login-wrap {
         display: none;
+      }
+
+      .navigation-drawer-login.button-component {
+        display: flex;
       }
 
       .navigation-brand {
