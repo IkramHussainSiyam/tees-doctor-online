@@ -163,7 +163,14 @@ const hasfilteredTreatmentItems = filteredTreatmentList.length > 0;
           </Text>
         </ContentWrap>
 
-        <Grid variant="columns" colCount={{ lg: 2, md: 1 }}>
+        <Grid
+          variant="columns"
+          colCount={{
+            base: treatmentOptions.cards.length === 3 ? 3 : 2,
+            lg: 2,
+            md: 1,
+          }}
+        >
           {treatmentOptions.cards.map((card) => (
             <TreatmentOptionCard
               title={card.title}
