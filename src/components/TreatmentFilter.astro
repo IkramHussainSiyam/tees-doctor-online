@@ -1,27 +1,75 @@
 ---
+/**
+ * Search + category filter for /treatments. Works without JavaScript:
+ * the search is a GET form (applies on Enter / submit), the categories are
+ * links. Both keep the other filter in the URL.
+ */
+import {
+  TREATMENT_CATEGORIES,
+  categorySlug,
+  treatmentsUrl,
+} from "$/lib/treatments";
 import HStack from "./structure/h-stack/h-stack";
 import Badge from "./ui/badge/badge";
 import Separator from "./ui/separator/separator";
+
+type Props = {
+  category?: string;
+  q?: string;
+};
+
+const { category, q = "" } = Astro.props;
+
+const badges = [
+  { label: "All", href: treatmentsUrl({ q }), active: !category },
+  ...TREATMENT_CATEGORIES.map((c) => ({
+    label: c,
+    href: treatmentsUrl({ category: c, q }),
+    active: c === category,
+  })),
+];
 ---
 
 <div class="filter-box-wrap">
-  <div class="filter-box-input">
-    <input type="search" placeholder="Search..." />
-  </div>
+  <form
+    class="filter-box-input"
+    method="get"
+    action="/treatments"
+    role="search"
+  >
+    <label for="treatment-search" class="sr-only">Search treatments</label>
+    <input
+      id="treatment-search"
+      type="search"
+      name="q"
+      value={q}
+      placeholder="Search..."
+      maxlength="100"
+      autocomplete="off"
+    />
+    {
+      category && (
+        <input type="hidden" name="category" value={categorySlug(category)} />
+      )
+    }
+  </form>
 
   <Separator />
 
   <HStack variant="button-wrap">
-    <Badge variant="secondary" data-state="active">
-      All
-    </Badge>
-    <Badge variant="secondary">Weight Management</Badge>
-    <Badge variant="secondary">Men's Health</Badge>
-    <Badge variant="secondary">Women's Health</Badge>
-    <Badge variant="secondary">Sexual Health</Badge>
-    <Badge variant="secondary">Skin, Hair & Nails</Badge>
-    <Badge variant="secondary">Travel Health</Badge>
-    <Badge variant="secondary">Everyday Health</Badge>
+    {
+      badges.map(({ label, href, active }) => (
+        <Badge
+          tag="a"
+          variant="secondary"
+          href={href}
+          data-state={active ? "active" : undefined}
+          aria-current={active ? "page" : undefined}
+        >
+          {label}
+        </Badge>
+      ))
+    }
   </HStack>
 </div>
 

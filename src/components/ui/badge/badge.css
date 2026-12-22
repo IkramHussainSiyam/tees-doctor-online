@@ -12,6 +12,18 @@
     color: var(--clr-gray-deep);
     border-radius: var(--radius-round);
 
+    &:is(a) {
+      text-decoration: none;
+      transition:
+        background-color 0.2s,
+        border-color 0.2s,
+        color 0.2s;
+
+      &:hover {
+        background-color: color-mix(in oklab, var(--clr-green-light), black 8%);
+      }
+    }
+
     &[data-variant="secondary"] {
       padding-block: 0.88rem;
       padding-inline: 1.5rem;
@@ -20,8 +32,16 @@
       border-radius: var(--radius-xs);
       border: var(--border-size-sm) solid var(--border-1);
 
-      &[data-state="active"] {
+      &:is(a):hover {
+        background-color: var(--bg-1);
+        border-color: var(--text-brand);
+        color: var(--text-1);
+      }
+
+      &[data-state="active"],
+      &[data-state="active"]:hover {
         background-color: var(--text-brand);
+        border-color: var(--text-brand);
         color: var(--bg-1);
       }
     }

@@ -6,6 +6,7 @@ import Img, { type ImgProps } from "../media/img/img";
 import ContentWrap from "../structure/content-wrap/content-wrap";
 import Badge from "../ui/badge/badge";
 import Button from "../ui/button/button";
+import { treatmentsUrl } from "$/lib/treatments";
 
 type Props = ImgProps & {
   title: string;
@@ -52,7 +53,7 @@ const {
         {description}
       </Text>
     </ContentWrap>
-    <Badge>{category}</Badge>
+    <Badge tag="a" href={treatmentsUrl({ category })}>{category}</Badge>
     <Button variant="link" href={buttonLink} className="mbs-2">
       {buttonText}
       <Button.Icon>
