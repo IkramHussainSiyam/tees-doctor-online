@@ -1,0 +1,382 @@
+# Cystitis: nitrofurantoin capsules
+# Source: Figma "ASSESSMENT" section, frame "Cystitis (Capsule treatment)".
+#
+# DRAFT FOR TESTING. Figma lists the questions but not which answers stop
+# the assessment, so the stop and review rules below are our reading. A
+# clinician must sign them off before launch, then set clinicallyApproved to
+# true. Prices are placeholders.
+#
+# Note for the clinician: Figma asks which of the three main symptoms the
+# patient has. Our engine can't count answers ("2 or more"), so only "none"
+# stops here; a single symptom is flagged for review instead.
+#
+# Rule actions:
+#   stop      ends the assessment and shows "We can't treat this online"
+#   redirect  sends the patient to another treatment
+#   review    lets the patient carry on and flags the answer for the clinician
+
+treatment: cystitis
+title: Cystitis (Capsule treatment)
+summary: About 6 minutes. Women aged 18 to 64. Private and confidential.
+clinicallyApproved: false
+
+intro:
+  steps:
+    - Answering for yourself, a woman aged 18 to 64
+    - Have your medicines and allergies to hand
+    - A clinician reviews your answers. It does not guarantee a prescription
+  medicines: >-
+    Nitrofurantoin capsules. The clinician decides whether any medicine is
+    suitable.
+
+order:
+  productName: Nitrofurantoin 100mg MR (6 capsules)
+  pricePence: 1999 # placeholder
+  deliveryOptions:
+    - id: standard
+      label: Standard
+      description: Typically 1 to 3 days after dispatch
+      pricePence: 285
+    - id: express
+      label: Express
+      description: Typically next day after dispatch
+      pricePence: 475
+
+questions:
+  # -------------------------------------------------------------------------
+  # Section 1: About yourself
+  # -------------------------------------------------------------------------
+  - id: for-yourself
+    section: About yourself
+    type: yes-no
+    label: Is this consultation for yourself?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          The person who will take the treatment must complete the assessment
+          themselves, so the clinician can check it is safe for them. You are
+          welcome to start again if this is for you.
+
+  - id: age-18-to-64
+    section: About yourself
+    type: yes-no
+    label: Are you aged 18 to 64?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          We can only treat cystitis online for women aged 18 to 64. Please
+          speak to your GP or a pharmacist.
+
+  - id: sex-at-birth
+    section: About yourself
+    type: single
+    label: What was your sex at birth?
+    options:
+      - { value: female, label: Female }
+      - { value: male, label: Male }
+    rules:
+      - action: stop
+        when: male
+        message: >-
+          Urine infections in men need to be checked in person. Please speak
+          to your GP.
+
+  - id: pregnant
+    section: About yourself
+    type: yes-no
+    label: Are you pregnant, or could you be pregnant?
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Urine infections in pregnancy need to be checked in person. Please
+          speak to your GP or midwife today.
+
+  - id: breastfeeding
+    section: About yourself
+    type: yes-no
+    label: Are you currently breastfeeding?
+    rules:
+      - action: review
+        when: "yes"
+        note: Breastfeeding.
+
+  - id: vaginal-discharge
+    section: About yourself
+    type: yes-no
+    label: Have you had any abnormal vaginal discharge in the last week?
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Abnormal discharge can mean another infection that needs to be
+          checked. Please speak to your GP or a sexual health clinic.
+
+  - id: immunosuppressed
+    section: About yourself
+    type: yes-no
+    label: >-
+      In the past month, have you been severely immunosuppressed, or had
+      treatment that suppresses your immune system?
+    help: >-
+      For example, treatment for a long-term inflammatory condition, or a
+      short course of high-dose steroids (more than 40mg prednisolone a day
+      for more than a week).
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          With a weakened immune system, a urine infection needs to be checked
+          in person. Please speak to your GP today.
+
+  # -------------------------------------------------------------------------
+  # Section 2: Symptoms
+  # -------------------------------------------------------------------------
+  - id: upper-uti-symptoms
+    section: Symptoms
+    type: multi
+    label: Do you have any of these symptoms?
+    help: Select all that apply.
+    options:
+      - { value: kidney-pain, label: Pain or tenderness in your back, under the ribs (kidney area) }
+      - { value: flu-like, label: New muscle aches or a flu-like illness }
+      - { value: rigors-fever, label: "Shaking chills (rigors), or a temperature above 37.9°C" }
+      - { value: nausea-vomiting, label: Feeling sick or being sick }
+      - { value: none, label: None of the above, exclusive: true }
+    rules:
+      - action: stop
+        when: [kidney-pain, flu-like, rigors-fever, nausea-vomiting]
+        message: >-
+          These can be signs of a kidney infection, which needs treatment
+          today. Please contact your GP or call NHS 111 now.
+
+  - id: main-symptoms
+    section: Symptoms
+    type: multi
+    label: Which of these symptoms do you have?
+    help: Select all that apply.
+    options:
+      - { value: dysuria, label: Pain or burning when passing urine }
+      - { value: nocturia, label: Needing to pass urine at night more often than usual (new) }
+      - { value: cloudy-urine, label: Cloudy urine }
+      - { value: none, label: None of the above, exclusive: true }
+    rules:
+      - action: stop
+        when: none
+        message: >-
+          Your symptoms don't sound like a urine infection that we can treat
+          online. Please speak to your GP or a pharmacist.
+      - action: review
+        when: [dysuria, nocturia, cloudy-urine]
+        note: Check at least 2 of the 3 key symptoms are present.
+
+  - id: catheter
+    section: Symptoms
+    type: yes-no
+    label: Do you use a urinary catheter?
+    help: >-
+      This includes indwelling urethral catheters, suprapubic catheters or
+      intermittent self-catheterisation.
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Urine infections with a catheter need to be checked in person.
+          Please speak to your GP or community nurse.
+
+  - id: other-causes
+    section: Symptoms
+    type: yes-no
+    label: Do you have any of the following?
+    body: |
+      - Abnormal vaginal discharge
+      - Urethritis (inflammation after sex, or from irritants)
+      - Genitourinary symptoms of menopause (for example vaginal dryness or atrophy)
+      - A suspected sexually transmitted infection
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Your symptoms may have another cause that needs to be checked.
+          Please speak to your GP or a sexual health clinic.
+
+  - id: medical-conditions
+    section: Symptoms
+    type: yes-no
+    label: Do you have any of the following?
+    body: |
+      - Porphyria
+      - G6PD deficiency
+      - Anaemia
+      - Diabetes (type 1 or 2)
+      - Folate deficiency
+      - Vitamin B deficiency
+      - Peripheral neuropathy
+      - An electrolyte imbalance
+      - Chronic kidney disease (CKD) stage 3b, 4 or 5
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          With one of these conditions, nitrofurantoin may not be safe.
+          Please speak to your GP.
+
+  # -------------------------------------------------------------------------
+  # Section 3: Antibiotics
+  # -------------------------------------------------------------------------
+  - id: nitrofurantoin-allergy
+    section: History of antibiotic use
+    type: yes-no
+    label: Are you allergic to nitrofurantoin or any of its ingredients?
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Nitrofurantoin isn't safe with this allergy. Please speak to your GP
+          or a pharmacist about other options.
+
+  - id: prophylactic-antibiotics
+    section: History of antibiotic use
+    type: yes-no
+    label: Are you already taking antibiotics to prevent urine infections?
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          As you already take preventive antibiotics, please speak to your GP
+          about this infection.
+
+  - id: recurrent-uti
+    section: History of antibiotic use
+    type: yes-no
+    label: >-
+      Have you had repeated urine infections (2 in the last 6 months, or 3 in
+      the last 12 months)?
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Repeated urine infections need to be looked into by your GP, who
+          may arrange a urine test.
+
+  - id: resistance-risk
+    section: History of antibiotic use
+    type: yes-no
+    label: Do any of the following apply to you?
+    body: |
+      - I have been in hospital in another country in the last 3 months
+      - I live in a care home
+      - I have been in hospital in the UK for more than 7 days in the last 6 months
+      - I am within 3 days before or after having the oral typhoid vaccine
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          This can affect which antibiotic is right for you. Please speak to
+          your GP.
+
+  - id: interacting-medicines
+    section: History of antibiotic use
+    type: yes-no
+    label: Are you taking any of the following medicines?
+    body: |
+      - Dapsone
+      - Prilocaine
+      - Typhoid vaccine
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          These can interact with nitrofurantoin. Please speak to your GP or a
+          pharmacist.
+
+  - id: current-medicines
+    section: History of antibiotic use
+    type: yes-no
+    label: >-
+      Are you taking any other medicines, including over the counter,
+      prescription or recreational drugs?
+    followUp:
+      when: "yes"
+      label: Please list them, with the dose if you know it.
+
+  # -------------------------------------------------------------------------
+  # Further advice
+  # -------------------------------------------------------------------------
+  - id: further-advice
+    section: Declaration and agreement
+    type: consents
+    label: Further advice
+    body: |
+      - Drink plenty of water to avoid dehydration and help your symptoms.
+      - Urine infection symptoms can settle without antibiotics, so you can wait 48 hours after your symptoms start before taking them.
+      - Paracetamol or ibuprofen can help with discomfort if you need it.
+      - Get advice from your GP or NHS 111 if your symptoms come back after finishing the antibiotics.
+
+      Get advice from your GP or NHS 111 if:
+
+      - your symptoms do not improve within 48 hours of starting antibiotics
+      - your symptoms get worse despite taking antibiotics
+      - you feel unwell, for example with a high temperature, vomiting or back pain
+    consents:
+      - id: read-further-advice
+        label: I have read and agree to the above.
+
+  # -------------------------------------------------------------------------
+  # Declaration (same on every assessment)
+  # -------------------------------------------------------------------------
+  - id: declaration
+    section: Declaration and agreement
+    type: yes-no
+    label: Do you agree with the patient declaration?
+    body: |
+      Before submitting this consultation, please confirm the following:
+
+      - I confirm that I am aged 18 or over and that this consultation is for myself.
+      - I confirm that the information I have provided is accurate, complete and truthful to the best of my knowledge.
+      - I understand that giving incorrect or incomplete information may affect the safety and suitability of any advice or treatment.
+      - I understand that Tees Online Doctor is not an emergency service and that urgent or severe symptoms need immediate in-person care.
+      - I understand that submitting this form does not guarantee treatment or a prescription, and that a clinician may decide online care is not appropriate.
+      - I will tell my GP and Tees Online Doctor if I have any side effects, start any new medicine, or my medical conditions change during treatment.
+      - I consent to a qualified, UK-registered clinician reviewing my information and contacting me if they need more details.
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          We need you to agree to the declaration before a clinician can
+          review your assessment.
+
+  - id: gp-consent
+    section: Declaration and agreement
+    type: single
+    label: Can we tell your GP about this consultation?
+    help: >-
+      To support safe and coordinated care, we can inform your GP about this
+      consultation and any treatment prescribed.
+    options:
+      - value: consent
+        label: >-
+          I consent to Tees Online Doctor informing my GP about this
+          consultation and any medicine prescribed, where necessary
+      - value: no-consent
+        label: I do not consent to my GP being informed at this time
+
+  - id: final-consents
+    section: Declaration and agreement
+    type: consents
+    label: Your consent
+    consents:
+      - id: summary-care-record
+        label: >-
+          I consent to Tees Online Doctor accessing my NHS Summary Care Record
+          (SCR) to assess whether nitrofurantoin is suitable and to support safe
+          prescribing. I understand that access is limited to authorised
+          healthcare professionals involved in my care, and is recorded and
+          audited.
+      - id: privacy-and-terms
+        label: >-
+          I have read and agree to the Privacy Policy and Terms and Conditions,
+          and by submitting this consultation I confirm my agreement to the
+          statements above.

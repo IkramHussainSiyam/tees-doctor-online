@@ -75,10 +75,10 @@ questions:
       - action: redirect
         when: female
         message: >-
-          Finasteride is not suitable for women. A topical treatment may be
-          suitable instead.
-        href: /treatments
-        linkText: See other hair loss treatments
+          Finasteride is not suitable for women. Minoxidil foam or solution
+          may be suitable instead.
+        href: /treatments/hair-loss/assessment/minoxidil
+        linkText: Start the minoxidil assessment
 
   # -------------------------------------------------------------------------
   # Section 2: Hair loss

@@ -1,0 +1,301 @@
+# Premature Ejaculation: dapoxetine (Priligy) tablets
+# Source: Figma "ASSESSMENT" section, frame "Premature Ejaculation (Tablet treatment)".
+#
+# DRAFT FOR TESTING. Figma lists the questions but not which answers stop
+# the assessment, so the stop and review rules below are our reading. A
+# clinician must sign them off before launch, then set clinicallyApproved to
+# true. Prices are placeholders.
+#
+# Rule actions:
+#   stop      ends the assessment and shows "We can't treat this online"
+#   redirect  sends the patient to another treatment
+#   review    lets the patient carry on and flags the answer for the clinician
+
+treatment: premature-ejaculation
+title: Premature Ejaculation (Tablet treatment)
+summary: About 6 minutes. Men aged 18 to 64. Private and confidential.
+clinicallyApproved: false
+
+intro:
+  steps:
+    - Answering for yourself, a man aged 18 to 64
+    - Have your medicines and allergies to hand
+    - A clinician reviews your answers. It does not guarantee a prescription
+  medicines: >-
+    Dapoxetine (Priligy) 30mg or 60mg tablets. The clinician decides whether
+    any medicine is suitable.
+
+order:
+  productName: Dapoxetine (Priligy) 30mg (3 tablets)
+  pricePence: 2999 # placeholder
+  deliveryOptions:
+    - id: standard
+      label: Standard
+      description: Typically 1 to 3 days after dispatch
+      pricePence: 285
+    - id: express
+      label: Express
+      description: Typically next day after dispatch
+      pricePence: 475
+
+questions:
+  # -------------------------------------------------------------------------
+  # Section 1: About yourself
+  # -------------------------------------------------------------------------
+  - id: for-yourself
+    section: About yourself
+    type: yes-no
+    label: Is this consultation for yourself?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          The person who will take the treatment must complete the assessment
+          themselves, so the clinician can check it is safe for them. You are
+          welcome to start again if this is for you.
+
+  - id: male-18-to-64
+    section: About yourself
+    type: yes-no
+    label: Are you a man aged 18 to 64?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          Dapoxetine is only licensed for men aged 18 to 64. Please speak to
+          your GP.
+
+  # -------------------------------------------------------------------------
+  # Section 2: Mental health
+  # -------------------------------------------------------------------------
+  - id: distress
+    section: Mental health screening
+    type: yes-no
+    label: >-
+      Has premature ejaculation affected your relationship with your partner
+      or caused you personal distress?
+    rules:
+      - action: review
+        when: "no"
+        note: No distress or relationship impact reported.
+
+  # -------------------------------------------------------------------------
+  # Section 3: Medical history
+  # -------------------------------------------------------------------------
+  - id: ejaculates-early
+    section: Medical history
+    type: yes-no
+    label: >-
+      Do you usually ejaculate before you want to, or within 2 minutes of
+      penetration?
+    help: >-
+      Premature ejaculation is when ejaculation happens sooner than wanted,
+      often within 1 to 2 minutes of penetration.
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          Your answers don't suggest premature ejaculation that this treatment
+          is for. Please speak to your GP if you are worried.
+
+  - id: pain
+    section: Medical history
+    type: yes-no
+    label: Do you have pain when you ejaculate, or any difficulty or pain passing urine?
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Pain when ejaculating or passing urine needs to be checked in
+          person. Please speak to your GP or a sexual health clinic.
+
+  - id: tried-priligy
+    section: Medical history
+    type: yes-no
+    label: Have you tried Priligy (dapoxetine) before?
+
+  - id: strength-insufficient
+    section: Medical history
+    type: single
+    label: Did you find the strength wasn't enough to help?
+    showIf: { question: tried-priligy, equals: "yes" }
+    options:
+      - { value: "yes-30mg", label: "Yes, I took 30mg" }
+      - { value: "yes-60mg", label: "Yes, I took 60mg" }
+      - { value: "no", label: "No" }
+    rules:
+      - action: review
+        when: [yes-30mg, yes-60mg]
+        note: Previous dapoxetine strength did not work well enough.
+
+  - id: allergy
+    section: Medical history
+    type: yes-no
+    label: Have you had an allergic reaction or side effects with Priligy (dapoxetine)?
+    followUp:
+      when: "yes"
+      label: What happened?
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Dapoxetine may not be safe for you after a previous reaction. Please
+          speak to your GP.
+
+  - id: over-6-months
+    section: Medical history
+    type: yes-no
+    label: Have you had premature ejaculation for more than 6 months?
+    rules:
+      - action: review
+        when: "no"
+        note: Premature ejaculation for less than 6 months.
+
+  - id: low-blood-pressure
+    section: Medical history
+    type: single
+    label: Is your blood pressure low (below 90/50)?
+    help: >-
+      If you don't know your blood pressure, your local pharmacy or GP
+      surgery can measure it.
+    options:
+      - { value: "yes", label: "Yes" }
+      - { value: "no", label: "No" }
+      - { value: dont-know, label: "I don't know" }
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Dapoxetine can lower blood pressure further, so it isn't safe with
+          low blood pressure. Please speak to your GP.
+      - action: review
+        when: dont-know
+        note: Blood pressure unknown.
+
+  - id: fainting
+    section: Medical history
+    type: yes-no
+    label: Do you feel light-headed or faint when you stand up?
+    help: >-
+      This can happen when blood pressure drops quickly, or with some
+      medicines.
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Dapoxetine can make light-headedness and fainting worse. Please
+          speak to your GP.
+
+  - id: medical-conditions
+    section: Medical history
+    type: yes-no
+    label: Have you ever had any of the following?
+    body: |
+      - Mental health conditions such as depression, mania, bipolar disorder or schizophrenia
+      - Heart conditions (for example angina, chest pain, heart failure, an irregular heartbeat, a heart attack or a narrowed heart valve)
+      - Bleeding or blood clotting problems
+      - Glaucoma, or being told you are at higher risk of glaucoma
+      - Kidney problems
+      - Prostate problems
+      - Epilepsy
+      - Repeated fainting
+      - Moderate or severe liver problems
+      - Galactose intolerance, Lapp lactase deficiency or glucose-galactose malabsorption
+      - Any serious medical condition that may need immediate hospital care
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          With one of these conditions, dapoxetine needs an in-person
+          assessment. Please speak to your GP.
+
+  # -------------------------------------------------------------------------
+  # Section 4: Medication
+  # -------------------------------------------------------------------------
+  - id: current-medicines
+    section: Medication
+    type: yes-no
+    label: >-
+      Are you currently taking any medicines, including over the counter,
+      prescription or recreational drugs?
+    followUp:
+      when: "yes"
+      label: Please list them, with the dose if you know it.
+    rules:
+      - action: review
+        when: "yes"
+        note: >-
+          Check for interactions (antidepressants, erectile dysfunction
+          medicines, strong CYP3A4 inhibitors, recreational drugs).
+
+  # -------------------------------------------------------------------------
+  # Important information
+  # -------------------------------------------------------------------------
+  - id: important-information
+    section: Declaration and agreement
+    type: consents
+    label: "Important information: please confirm"
+    body: |
+      - Priligy (dapoxetine) does not treat erectile dysfunction, and it isn't recommended with erectile dysfunction medicines because of a higher risk of low blood pressure.
+      - If you have side effects such as changes in mood or a seizure, stop taking it straight away and get urgent medical help.
+      - If you feel light-headed soon after standing, lie down with your head lower than the rest of your body, or sit with your head between your knees, until it passes. Don't drive or use machinery if this happens.
+    consents:
+      - id: read-important-information
+        label: I have read and agree to the above.
+
+  # -------------------------------------------------------------------------
+  # Declaration (same on every assessment)
+  # -------------------------------------------------------------------------
+  - id: declaration
+    section: Declaration and agreement
+    type: yes-no
+    label: Do you agree with the patient declaration?
+    body: |
+      Before submitting this consultation, please confirm the following:
+
+      - I confirm that I am aged 18 or over and that this consultation is for myself.
+      - I confirm that the information I have provided is accurate, complete and truthful to the best of my knowledge.
+      - I understand that giving incorrect or incomplete information may affect the safety and suitability of any advice or treatment.
+      - I understand that Tees Online Doctor is not an emergency service and that urgent or severe symptoms need immediate in-person care.
+      - I understand that submitting this form does not guarantee treatment or a prescription, and that a clinician may decide online care is not appropriate.
+      - I will tell my GP and Tees Online Doctor if I have any side effects, start any new medicine, or my medical conditions change during treatment.
+      - I consent to a qualified, UK-registered clinician reviewing my information and contacting me if they need more details.
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          We need you to agree to the declaration before a clinician can
+          review your assessment.
+
+  - id: gp-consent
+    section: Declaration and agreement
+    type: single
+    label: Can we tell your GP about this consultation?
+    help: >-
+      To support safe and coordinated care, we can inform your GP about this
+      consultation and any treatment prescribed.
+    options:
+      - value: consent
+        label: >-
+          I consent to Tees Online Doctor informing my GP about this
+          consultation and any medicine prescribed, where necessary
+      - value: no-consent
+        label: I do not consent to my GP being informed at this time
+
+  - id: final-consents
+    section: Declaration and agreement
+    type: consents
+    label: Your consent
+    consents:
+      - id: summary-care-record
+        label: >-
+          I consent to Tees Online Doctor accessing my NHS Summary Care Record
+          (SCR) to assess whether dapoxetine is suitable and to support safe
+          prescribing. I understand that access is limited to authorised
+          healthcare professionals involved in my care, and is recorded and
+          audited.
+      - id: privacy-and-terms
+        label: >-
+          I have read and agree to the Privacy Policy and Terms and Conditions,
+          and by submitting this consultation I confirm my agreement to the
+          statements above.

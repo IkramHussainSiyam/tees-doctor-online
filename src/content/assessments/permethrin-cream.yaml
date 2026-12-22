@@ -1,0 +1,239 @@
+# Scabies: permethrin 5% cream (Lyclear)
+# Source: Figma "ASSESSMENT" section, frame "Scabies (Permethrin/Lyclear Cream)".
+#
+# DRAFT FOR TESTING. Figma lists the questions but not which answers stop
+# the assessment, so the stop and review rules below are our reading. A
+# clinician must sign them off before launch, then set clinicallyApproved to
+# true. Prices are placeholders.
+#
+# Rule actions:
+#   stop      ends the assessment and shows "We can't treat this online"
+#   redirect  sends the patient to another treatment
+#   review    lets the patient carry on and flags the answer for the clinician
+
+treatment: scabies
+title: Scabies (Permethrin cream)
+summary: About 5 minutes. Ages 18 to 65. Private and confidential.
+clinicallyApproved: false
+
+intro:
+  steps:
+    - Answering for yourself, aged 18 to 65
+    - Have your medicines and allergies to hand
+    - A clinician reviews your answers. It does not guarantee a prescription
+  medicines: >-
+    Permethrin 5% cream (Lyclear). The clinician decides whether any medicine
+    is suitable.
+
+order:
+  productName: Permethrin 5% cream (Lyclear, 30g)
+  pricePence: 1499 # placeholder
+  deliveryOptions:
+    - id: standard
+      label: Standard
+      description: Typically 1 to 3 days after dispatch
+      pricePence: 285
+    - id: express
+      label: Express
+      description: Typically next day after dispatch
+      pricePence: 475
+
+questions:
+  # -------------------------------------------------------------------------
+  # Section 1: About yourself
+  # -------------------------------------------------------------------------
+  - id: for-yourself
+    section: About yourself
+    type: yes-no
+    label: Is this consultation for yourself?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          The person who will use the treatment must complete the assessment
+          themselves, so the clinician can check it is safe for them. You are
+          welcome to start again if this is for you.
+
+  - id: age-18-to-65
+    section: About yourself
+    type: yes-no
+    label: Are you aged 18 to 65?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          We can only offer scabies treatment online to people aged 18 to 65.
+          Please speak to your GP or pharmacist.
+
+  - id: pregnant-or-breastfeeding
+    section: About yourself
+    type: yes-no
+    label: Is there any chance you could be pregnant, or are you breastfeeding?
+    rules:
+      - action: review
+        when: "yes"
+        note: Pregnant or breastfeeding.
+
+  - id: advised-treatment
+    section: About yourself
+    type: yes-no
+    label: >-
+      Do you currently have scabies, and has a healthcare professional advised
+      you to use scabies treatment?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          Other skin conditions can look like scabies, so it needs to be
+          checked first. Please speak to your GP or pharmacist.
+
+  # -------------------------------------------------------------------------
+  # Section 2: Symptoms
+  # -------------------------------------------------------------------------
+  - id: symptoms
+    section: Symptoms
+    type: multi
+    label: Which of these do you have?
+    help: Select all that apply.
+    options:
+      - { value: itching-night, label: "Intense itching, especially at night" }
+      - { value: raised-rash, label: A raised rash or spots on my skin }
+      - { value: burrows, label: "Tiny lines on my skin with a dot at one end (where mites have laid eggs)" }
+      - { value: between-fingers, label: "A rash that can be anywhere, but is common between the fingers" }
+      - { value: spread-red-spots, label: The rash has spread into tiny spots that look red on white skin }
+      - { value: dark-spots, label: The rash has left spots that look darker than my usual skin colour on brown or black skin }
+      - { value: whole-body, label: "The rash has spread across my whole body, apart from the head and neck" }
+
+  - id: complicated-signs
+    section: Symptoms
+    type: yes-no
+    label: Do you have any of the following?
+    body: |
+      - Thick, yellow-to-brown patches on the skin covered by scales and crusts
+      - Broken skin or signs of a skin infection, or another skin condition such as eczema
+      - Widespread skin lesions, including on your back
+      - A crusted, flaky rash on your elbows, knees, hands or feet
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          These can be signs of crusted scabies or a skin infection, which
+          need to be seen in person. Please speak to your GP.
+
+  - id: allergies
+    section: Symptoms
+    type: yes-no
+    label: Have you had an allergic reaction to any of the following in the past?
+    body: |
+      - Permethrin cream (Lyclear) or any of its ingredients
+      - Any other pyrethroids or pyrethrins
+      - Chrysanthemums or other compositae (daisy family flowers)
+      - Butylated hydroxytoluene (E321), formaldehyde, or lanolin alcohols and liquid paraffin
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Permethrin cream may not be safe with this allergy. Please speak to
+          your GP or pharmacist.
+
+  - id: still-itching
+    section: Symptoms
+    type: yes-no
+    label: >-
+      Have you recently used scabies treatment (including permethrin cream)
+      and your skin is still itching 2 to 4 weeks after finishing it?
+    rules:
+      - action: review
+        when: "yes"
+        note: >-
+          Still itching 2 to 4 weeks after scabies treatment. Possible
+          treatment failure or reinfection.
+
+  - id: medical-conditions
+    section: Symptoms
+    type: yes-no
+    label: Are you currently being treated for any of the following?
+    body: |
+      - Asthma
+      - Eczema
+      - A weakened immune system (immunocompromised)
+    followUp:
+      when: "yes"
+      label: Which condition, and what treatment do you have?
+    rules:
+      - action: review
+        when: "yes"
+        note: Asthma, eczema or weakened immune system.
+
+  # -------------------------------------------------------------------------
+  # Important information
+  # -------------------------------------------------------------------------
+  - id: important-information
+    section: Declaration and agreement
+    type: consents
+    label: "Important information: please confirm"
+    body: |
+      - Everyone in your home and your close contacts should be treated at the same time, even if they have no symptoms.
+      - Permethrin cream (Lyclear) is only suitable for adults and children over 2. Children under 2 must not use it and should be seen by a doctor.
+      - On the first day of treatment, wash all bedding and clothing at 60°C or higher, and tumble dry on a hot setting if you can.
+      - Put clothing that can't be washed in a sealed bag for at least 3 days until the mites die.
+    consents:
+      - id: read-important-information
+        label: I have read and agree to the above.
+
+  # -------------------------------------------------------------------------
+  # Declaration (same on every assessment)
+  # -------------------------------------------------------------------------
+  - id: declaration
+    section: Declaration and agreement
+    type: yes-no
+    label: Do you agree with the patient declaration?
+    body: |
+      Before submitting this consultation, please confirm the following:
+
+      - I confirm that I am aged 18 or over and that this consultation is for myself.
+      - I confirm that the information I have provided is accurate, complete and truthful to the best of my knowledge.
+      - I understand that giving incorrect or incomplete information may affect the safety and suitability of any advice or treatment.
+      - I understand that Tees Online Doctor is not an emergency service and that urgent or severe symptoms need immediate in-person care.
+      - I understand that submitting this form does not guarantee treatment or a prescription, and that a clinician may decide online care is not appropriate.
+      - I will tell my GP and Tees Online Doctor if I have any side effects, start any new medicine, or my medical conditions change during treatment.
+      - I consent to a qualified, UK-registered clinician reviewing my information and contacting me if they need more details.
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          We need you to agree to the declaration before a clinician can
+          review your assessment.
+
+  - id: gp-consent
+    section: Declaration and agreement
+    type: single
+    label: Can we tell your GP about this consultation?
+    help: >-
+      To support safe and coordinated care, we can inform your GP about this
+      consultation and any treatment prescribed.
+    options:
+      - value: consent
+        label: >-
+          I consent to Tees Online Doctor informing my GP about this
+          consultation and any medicine prescribed, where necessary
+      - value: no-consent
+        label: I do not consent to my GP being informed at this time
+
+  - id: final-consents
+    section: Declaration and agreement
+    type: consents
+    label: Your consent
+    consents:
+      - id: summary-care-record
+        label: >-
+          I consent to Tees Online Doctor accessing my NHS Summary Care Record
+          (SCR) to assess whether permethrin cream is suitable and to support safe
+          prescribing. I understand that access is limited to authorised
+          healthcare professionals involved in my care, and is recorded and
+          audited.
+      - id: privacy-and-terms
+        label: >-
+          I have read and agree to the Privacy Policy and Terms and Conditions,
+          and by submitting this consultation I confirm my agreement to the
+          statements above.

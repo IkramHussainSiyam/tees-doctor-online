@@ -1,0 +1,270 @@
+# Malaria Prevention: atovaquone/proguanil (Malarone) tablets
+# Source: Figma "ASSESSMENT" section, frame "Malaria Prevention (Tablet treatment)".
+#
+# DRAFT FOR TESTING. Figma lists the questions but not which answers stop
+# the assessment, so the stop and review rules below are our reading. A
+# clinician must sign them off before launch, then set clinicallyApproved to
+# true. Prices are placeholders.
+#
+# Changes from Figma, for the clinician to check:
+#   - Added "Under 30kg" to the body weight question, and "None of these"
+#     to the allergy question.
+#   - Added "Which countries are you visiting, and when?" so the clinician
+#     can check the tablets suit the destination.
+#
+# Rule actions:
+#   stop      ends the assessment and shows "We can't treat this online"
+#   redirect  sends the patient to another treatment
+#   review    lets the patient carry on and flags the answer for the clinician
+
+treatment: malaria-prevention
+title: Malaria Prevention (Tablet treatment)
+summary: About 5 minutes. Ages 18 and over. Private and confidential.
+clinicallyApproved: false
+
+intro:
+  steps:
+    - Answering for yourself, aged 18 and over
+    - Have your travel dates, destinations, medicines and allergies to hand
+    - A clinician reviews your answers. It does not guarantee a prescription
+  medicines: >-
+    Atovaquone/proguanil (Malarone) tablets. The clinician decides whether
+    any medicine is suitable.
+
+order:
+  productName: Atovaquone/proguanil 250mg/100mg (12 tablets)
+  pricePence: 2999 # placeholder
+  deliveryOptions:
+    - id: standard
+      label: Standard
+      description: Typically 1 to 3 days after dispatch
+      pricePence: 285
+    - id: express
+      label: Express
+      description: Typically next day after dispatch
+      pricePence: 475
+
+questions:
+  # -------------------------------------------------------------------------
+  # Section 1: About yourself
+  # -------------------------------------------------------------------------
+  - id: for-yourself
+    section: About yourself
+    type: yes-no
+    label: Is this consultation for yourself?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          The person who will take the tablets must complete the assessment
+          themselves, so the clinician can check they are safe for them. You
+          are welcome to start again if this is for you.
+
+  - id: age-18-plus
+    section: About yourself
+    type: yes-no
+    label: Are you aged 18 or over?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          We can only offer malaria tablets online to adults. Please speak to
+          your GP or a travel clinic.
+
+  - id: body-weight
+    section: About yourself
+    type: single
+    label: What is your body weight?
+    body: |
+      The usual adult dose is one tablet a day, started 1 to 2 days before you arrive in the malaria area and continued for 7 days after you leave. Adults who weigh 30 to 39kg need a different dose, which the clinician will confirm.
+    options:
+      - { value: over-40kg, label: 40kg or more }
+      - { value: 30-39kg, label: 30 to 39kg }
+      - { value: under-30kg, label: Under 30kg }
+    rules:
+      - action: stop
+        when: under-30kg
+        message: >-
+          The dose for your weight needs to be worked out in person. Please
+          speak to your GP or a travel clinic.
+      - action: review
+        when: 30-39kg
+        note: Body weight 30 to 39kg. Check the dose.
+
+  - id: trip-length
+    section: About yourself
+    type: single
+    label: How many days will you spend in the malaria area in total?
+    options:
+      - { value: 1-7-days, label: 1 to 7 days }
+      - { value: 7-14-days, label: 7 to 14 days }
+      - { value: 14-21-days, label: 14 to 21 days }
+      - { value: 21-28-days, label: 21 to 28 days }
+      - { value: over-4-weeks, label: Over 4 weeks }
+    followUp:
+      when: over-4-weeks
+      label: How long will you be there?
+    rules:
+      - action: review
+        when: over-4-weeks
+        note: Trip longer than 4 weeks. Check the length of the course.
+
+  - id: destinations
+    section: About yourself
+    type: text
+    label: Which countries are you visiting, and when do you leave?
+
+  - id: pregnant-or-breastfeeding
+    section: About yourself
+    type: yes-no
+    label: Are you pregnant or breastfeeding?
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Malaria prevention in pregnancy or while breastfeeding needs
+          specialist advice. Please speak to your GP or a travel clinic.
+
+  # -------------------------------------------------------------------------
+  # Section 2: Health
+  # -------------------------------------------------------------------------
+  - id: allergies
+    section: Health
+    type: multi
+    label: Are you allergic to any of the following?
+    help: Select all that apply.
+    options:
+      - { value: atovaquone-proguanil, label: Atovaquone or proguanil (Malarone) }
+      - { value: doxycycline, label: Doxycycline }
+      - { value: mefloquine, label: Mefloquine (Lariam) }
+      - { value: quinine, label: Quinine or quinidine }
+      - { value: chloroquine, label: Chloroquine }
+      - { value: none, label: None of these, exclusive: true }
+    rules:
+      - action: stop
+        when: atovaquone-proguanil
+        message: >-
+          Malarone isn't safe with this allergy. Please speak to your GP or a
+          travel clinic about other options.
+      - action: review
+        when: [doxycycline, mefloquine, quinine, chloroquine]
+        note: Allergy to another antimalarial.
+
+  - id: medical-conditions
+    section: Health
+    type: yes-no
+    label: Have you been diagnosed with any of the following?
+    body: |
+      - Kidney disease
+      - Liver disease
+      - Mental health conditions, including depression or anxiety
+      - Epilepsy or seizures
+      - Myasthenia gravis (muscle weakness, difficulty chewing and swallowing, and slurred speech)
+      - Systemic lupus erythematosus (SLE)
+      - Porphyria (an inherited blood disorder)
+      - Blackwater fever
+      - Any serious medical condition that may need immediate hospital care
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          With one of these conditions, malaria tablets need an in-person
+          assessment. Please speak to your GP or a travel clinic.
+
+  # -------------------------------------------------------------------------
+  # Section 3: Medication
+  # -------------------------------------------------------------------------
+  - id: current-medicines
+    section: Medication
+    type: yes-no
+    label: >-
+      Are you currently taking any medicines, including over the counter,
+      prescription or recreational drugs?
+    followUp:
+      when: "yes"
+      label: Please list them, with the dose if you know it.
+
+  - id: checked-fitfortravel
+    section: Medication
+    type: yes-no
+    label: >-
+      Have you checked on the NHS fitfortravel website that these tablets are
+      right for the countries you are visiting?
+    rules:
+      - action: redirect
+        when: "no"
+        message: >-
+          Please check the fitfortravel advice for each country you are
+          visiting, then come back and start again.
+        href: https://www.fitfortravel.nhs.uk/destinations
+        linkText: Check fitfortravel
+
+  # -------------------------------------------------------------------------
+  # Important information
+  # -------------------------------------------------------------------------
+  - id: important-information
+    section: Declaration and agreement
+    type: consents
+    label: "Important information: please confirm"
+    body: |
+      If you get any flu-like symptoms in the year after your trip, get medical help straight away and tell the doctor where you have travelled.
+    consents:
+      - id: read-important-information
+        label: I have read and agree to the above.
+
+  # -------------------------------------------------------------------------
+  # Declaration (same on every assessment)
+  # -------------------------------------------------------------------------
+  - id: declaration
+    section: Declaration and agreement
+    type: yes-no
+    label: Do you agree with the patient declaration?
+    body: |
+      Before submitting this consultation, please confirm the following:
+
+      - I confirm that I am aged 18 or over and that this consultation is for myself.
+      - I confirm that the information I have provided is accurate, complete and truthful to the best of my knowledge.
+      - I understand that giving incorrect or incomplete information may affect the safety and suitability of any advice or treatment.
+      - I understand that Tees Online Doctor is not an emergency service and that urgent or severe symptoms need immediate in-person care.
+      - I understand that submitting this form does not guarantee treatment or a prescription, and that a clinician may decide online care is not appropriate.
+      - I will tell my GP and Tees Online Doctor if I have any side effects, start any new medicine, or my medical conditions change during treatment.
+      - I consent to a qualified, UK-registered clinician reviewing my information and contacting me if they need more details.
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          We need you to agree to the declaration before a clinician can
+          review your assessment.
+
+  - id: gp-consent
+    section: Declaration and agreement
+    type: single
+    label: Can we tell your GP about this consultation?
+    help: >-
+      To support safe and coordinated care, we can inform your GP about this
+      consultation and any treatment prescribed.
+    options:
+      - value: consent
+        label: >-
+          I consent to Tees Online Doctor informing my GP about this
+          consultation and any medicine prescribed, where necessary
+      - value: no-consent
+        label: I do not consent to my GP being informed at this time
+
+  - id: final-consents
+    section: Declaration and agreement
+    type: consents
+    label: Your consent
+    consents:
+      - id: summary-care-record
+        label: >-
+          I consent to Tees Online Doctor accessing my NHS Summary Care Record
+          (SCR) to assess whether malaria tablets is suitable and to support safe
+          prescribing. I understand that access is limited to authorised
+          healthcare professionals involved in my care, and is recorded and
+          audited.
+      - id: privacy-and-terms
+        label: >-
+          I have read and agree to the Privacy Policy and Terms and Conditions,
+          and by submitting this consultation I confirm my agreement to the
+          statements above.

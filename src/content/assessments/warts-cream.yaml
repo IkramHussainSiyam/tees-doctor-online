@@ -1,0 +1,273 @@
+# Genital Warts: podophyllotoxin or imiquimod cream/solution
+# Source: Figma "ASSESSMENT" section, frame "Genital Wart (cream/solution)".
+#
+# DRAFT FOR TESTING. Figma lists the questions but not which answers stop
+# the assessment, so the stop and review rules below are our reading. A
+# clinician must sign them off before launch, then set clinicallyApproved to
+# true. Prices are placeholders.
+#
+# Rule actions:
+#   stop      ends the assessment and shows "We can't treat this online"
+#   redirect  sends the patient to another treatment
+#   review    lets the patient carry on and flags the answer for the clinician
+
+treatment: genital-warts
+title: Genital Warts (Cream or solution)
+summary: About 6 minutes. Ages 18 to 65. Private and confidential.
+clinicallyApproved: false
+
+intro:
+  steps:
+    - Answering for yourself, aged 18 to 65, with warts already diagnosed by a GP or sexual health clinic
+    - Have your medicines and allergies to hand
+    - A clinician reviews your answers. It does not guarantee a prescription
+  medicines: >-
+    Podophyllotoxin (Warticon) cream or solution, or imiquimod (Aldara)
+    cream. The clinician decides whether any medicine is suitable.
+
+order:
+  productName: Genital warts treatment (cream or solution)
+  pricePence: 3999 # placeholder
+  deliveryOptions:
+    - id: standard
+      label: Standard
+      description: Typically 1 to 3 days after dispatch
+      pricePence: 285
+    - id: express
+      label: Express
+      description: Typically next day after dispatch
+      pricePence: 475
+
+questions:
+  # -------------------------------------------------------------------------
+  # Section 1: About yourself
+  # -------------------------------------------------------------------------
+  - id: for-yourself
+    section: About yourself
+    type: yes-no
+    label: Is this consultation for yourself?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          The person who will use the treatment must complete the assessment
+          themselves, so the clinician can check it is safe for them. You are
+          welcome to start again if this is for you.
+
+  - id: age-18-to-65
+    section: About yourself
+    type: yes-no
+    label: Are you aged 18 to 65?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          We can only offer genital warts treatment online to people aged 18
+          to 65. Please speak to your GP or a sexual health clinic.
+
+  - id: pregnant-or-breastfeeding
+    section: About yourself
+    type: yes-no
+    label: Is there any chance you could be pregnant, or are you breastfeeding?
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Genital warts creams are not suitable during pregnancy or while
+          breastfeeding. Please speak to your GP, midwife or a sexual health
+          clinic.
+
+  - id: contraception
+    section: About yourself
+    type: single
+    label: If you are female, are you using any contraception?
+    options:
+      - { value: "yes", label: "Yes" }
+      - { value: "no", label: "No" }
+      - { value: not-applicable, label: Not applicable (male) }
+    rules:
+      - action: review
+        when: "no"
+        note: >-
+          Female, not using contraception. These treatments must not be used
+          in pregnancy; imiquimod can also weaken condoms and diaphragms.
+
+  - id: diagnosed
+    section: About yourself
+    type: yes-no
+    label: Have you been diagnosed with genital warts by your GP or a sexual health (GUM) clinic?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          Genital warts need to be diagnosed in person before we can treat
+          them online. Please visit your GP or a sexual health clinic.
+
+  # -------------------------------------------------------------------------
+  # Section 2: Symptoms
+  # -------------------------------------------------------------------------
+  - id: appearance
+    section: Symptoms
+    type: multi
+    label: I have small, rough lumps on the skin...
+    help: Select all that apply.
+    options:
+      - { value: genitals, label: Around the vagina or on the penis }
+      - { value: anus, label: Around the anus }
+      - { value: perineum, label: On the skin between the genitals and anus (perineum) }
+      - { value: single-or-group, label: "On their own or in a group (groups of warts can look like a cauliflower)" }
+      - { value: soft-or-firm, label: They feel soft or firm }
+      - { value: colour, label: "They are white, red, skin-coloured, or darker than the surrounding skin" }
+
+  - id: red-flag-symptoms
+    section: Symptoms
+    type: yes-no
+    label: Do you have any of the following?
+    body: |
+      - Unintentional weight loss
+      - Pain or discomfort during sex
+      - Blood in your urine or stools
+      - Problems peeing (blood in your pee, finding it hard to pee, or stopping and starting a lot)
+      - Urinary tract infections (UTI)
+      - Night sweats
+      - Fever
+      - Bleeding from the anus or urethra
+      - Discharge or fluid from the wart
+      - Discharge from the penis or vagina
+      - Swollen lymph nodes
+      - Abnormal urine flow
+      - A change in how your warts look since a doctor diagnosed them
+      - Warts inside the body (inside the urethra, vagina, cervix, rectum or anus)
+      - Anal warts
+      - Open sores, wounds, broken skin or ulcers near your warts, including broken skin after surgery
+      - Bleeding between periods or after sex (women only)
+      - Warts on the foreskin
+      - Your current outbreak has lasted more than 18 months
+      - Your warts cover an area larger than 4 cm²
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          These symptoms need an in-person examination. Please visit your GP
+          or a sexual health clinic.
+
+  - id: treated-before
+    section: Symptoms
+    type: yes-no
+    label: Have you been treated with imiquimod or podophyllotoxin in the past?
+    followUp:
+      when: "yes"
+      label: Which treatment, when, and did it work?
+
+  - id: allergy
+    section: Symptoms
+    type: yes-no
+    label: Are you allergic (hypersensitive) to medicines containing imiquimod or podophyllotoxin?
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          These treatments may not be safe with this allergy. Please speak to
+          your GP or a sexual health clinic.
+
+  - id: medical-conditions
+    section: Symptoms
+    type: yes-no
+    label: Have you been diagnosed with any of the following?
+    body: |
+      - Liver problems
+      - Kidney problems
+      - Immunodeficiency or an immunocompromising condition (for example HIV, or an autoimmune condition)
+      - Abnormal blood count
+      - An organ transplant
+      - Reduced haematologic reserve
+      - Any serious medical condition that may need immediate hospital care
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          With one of these conditions, genital warts need an in-person
+          assessment. Please speak to your GP or a sexual health clinic.
+
+  - id: current-medicines
+    section: Symptoms
+    type: yes-no
+    label: >-
+      Are you currently taking any medicines, including over the counter,
+      prescription or recreational drugs?
+    followUp:
+      when: "yes"
+      label: Please list them, with the dose if you know it.
+
+  # -------------------------------------------------------------------------
+  # Important information
+  # -------------------------------------------------------------------------
+  - id: important-information
+    section: Declaration and agreement
+    type: consents
+    label: "Important information: please confirm"
+    body: |
+      - Keep the genital area clean, and don't have vaginal, anal or oral sex until the warts have gone. If you do have sex, always use a condom.
+      - Don't smoke. Genital warts treatments work better if you don't smoke.
+      - Don't get the treatment on normal skin or in open wounds.
+      - See your GP or a sexual health clinic if your warts have not improved after 4 weeks of podophyllotoxin (Warticon) or 16 weeks of imiquimod (Aldara). These treatments can cause pain, irritation or a burning feeling.
+    consents:
+      - id: read-important-information
+        label: I have read and agree to the above.
+
+  # -------------------------------------------------------------------------
+  # Declaration (same on every assessment)
+  # -------------------------------------------------------------------------
+  - id: declaration
+    section: Declaration and agreement
+    type: yes-no
+    label: Do you agree with the patient declaration?
+    body: |
+      Before submitting this consultation, please confirm the following:
+
+      - I confirm that I am aged 18 or over and that this consultation is for myself.
+      - I confirm that the information I have provided is accurate, complete and truthful to the best of my knowledge.
+      - I understand that giving incorrect or incomplete information may affect the safety and suitability of any advice or treatment.
+      - I understand that Tees Online Doctor is not an emergency service and that urgent or severe symptoms need immediate in-person care.
+      - I understand that submitting this form does not guarantee treatment or a prescription, and that a clinician may decide online care is not appropriate.
+      - I will tell my GP and Tees Online Doctor if I have any side effects, start any new medicine, or my medical conditions change during treatment.
+      - I consent to a qualified, UK-registered clinician reviewing my information and contacting me if they need more details.
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          We need you to agree to the declaration before a clinician can
+          review your assessment.
+
+  - id: gp-consent
+    section: Declaration and agreement
+    type: single
+    label: Can we tell your GP about this consultation?
+    help: >-
+      To support safe and coordinated care, we can inform your GP about this
+      consultation and any treatment prescribed.
+    options:
+      - value: consent
+        label: >-
+          I consent to Tees Online Doctor informing my GP about this
+          consultation and any medicine prescribed, where necessary
+      - value: no-consent
+        label: I do not consent to my GP being informed at this time
+
+  - id: final-consents
+    section: Declaration and agreement
+    type: consents
+    label: Your consent
+    consents:
+      - id: summary-care-record
+        label: >-
+          I consent to Tees Online Doctor accessing my NHS Summary Care Record
+          (SCR) to assess whether genital warts treatment is suitable and to support safe
+          prescribing. I understand that access is limited to authorised
+          healthcare professionals involved in my care, and is recorded and
+          audited.
+      - id: privacy-and-terms
+        label: >-
+          I have read and agree to the Privacy Policy and Terms and Conditions,
+          and by submitting this consultation I confirm my agreement to the
+          statements above.

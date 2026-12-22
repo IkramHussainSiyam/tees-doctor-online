@@ -1,0 +1,344 @@
+# Eczema: steroid cream and emollient
+# Source: Figma "ASSESSMENT" section, frame "Eczema Cream/gel".
+#
+# DRAFT FOR TESTING. Figma lists the questions but not which answers stop
+# the assessment, so the stop and review rules below are our reading. A
+# clinician must sign them off before launch, then set clinicallyApproved to
+# true. Prices are placeholders.
+#
+# Note: Figma has a "Photo upload (to be advised)" screen. There is no photo
+# upload yet, so the patient agrees that a clinician may ask for a photo.
+#
+# Rule actions:
+#   stop      ends the assessment and shows "We can't treat this online"
+#   redirect  sends the patient to another treatment
+#   review    lets the patient carry on and flags the answer for the clinician
+
+treatment: eczema
+title: Eczema (Cream or gel)
+summary: About 6 minutes. Ages 18 and over. Private and confidential.
+clinicallyApproved: false
+
+intro:
+  steps:
+    - Answering for yourself, aged 18 and over
+    - Have your medicines and allergies to hand
+    - A clinician reviews your answers. It does not guarantee a prescription
+  medicines: >-
+    Steroid creams such as hydrocortisone or clobetasone (Eumovate), and
+    emollients such as Dermol 500. The clinician decides whether any medicine
+    is suitable.
+
+order:
+  productName: Eczema treatment (cream)
+  pricePence: 1999 # placeholder
+  deliveryOptions:
+    - id: standard
+      label: Standard
+      description: Typically 1 to 3 days after dispatch
+      pricePence: 285
+    - id: express
+      label: Express
+      description: Typically next day after dispatch
+      pricePence: 475
+
+questions:
+  # -------------------------------------------------------------------------
+  # Section 1: About yourself
+  # -------------------------------------------------------------------------
+  - id: for-yourself
+    section: About yourself
+    type: yes-no
+    label: Is this consultation for yourself?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          The person who will use the treatment must complete the assessment
+          themselves, so the clinician can check it is safe for them. You are
+          welcome to start again if this is for you.
+
+  - id: age-18-plus
+    section: About yourself
+    type: yes-no
+    label: Are you aged 18 or over?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          We can only offer eczema treatment online to adults. Please speak to
+          your GP or a pharmacist.
+
+  # -------------------------------------------------------------------------
+  # Section 2: Symptoms
+  # -------------------------------------------------------------------------
+  - id: location
+    section: Symptoms
+    type: multi
+    label: Where is your eczema?
+    help: Select all that apply.
+    options:
+      - { value: hands, label: Hands }
+      - { value: arms, label: Arms }
+      - { value: legs, label: Legs }
+      - { value: face, label: Face }
+      - { value: neck, label: Neck }
+      - { value: large-area, label: "A large area of the body (trunk, legs, arms and hands)" }
+      - { value: genital, label: Genital area }
+      - { value: other, label: Other }
+    followUp:
+      when: other
+      label: Where else is your eczema?
+    rules:
+      - action: stop
+        when: genital
+        message: >-
+          Eczema in the genital area needs to be checked in person. Please
+          speak to your GP.
+      - action: review
+        when: [face, large-area]
+        note: Eczema on the face or over a large area.
+
+  - id: skin-description
+    section: Symptoms
+    type: multi
+    label: How would you describe your skin?
+    help: Select all that apply.
+    options:
+      - { value: dry-itchy, label: "Dry, with intense itching, especially at night" }
+      - { value: red-inflamed, label: "Red and inflamed, with raised bumps or a rash soon after contact with an irritant or allergen" }
+      - { value: thick-scaly, label: Thickened or scaly skin }
+
+  - id: severity
+    section: Symptoms
+    type: single
+    label: How severe is your eczema at the moment?
+    options:
+      - { value: mild, label: "Mild (small patches, itching you can manage)" }
+      - { value: moderate, label: "Moderate (larger areas, frequent itching)" }
+      - { value: severe, label: "Severe (widespread, affecting your sleep, daily life or mood)" }
+    rules:
+      - action: stop
+        when: severe
+        message: >-
+          Severe eczema needs an in-person assessment. Please speak to your
+          GP, who can refer you to a skin specialist if needed.
+
+  - id: infection-signs
+    section: Symptoms
+    type: yes-no
+    label: Have you noticed any of the following?
+    body: |
+      - Yellow crusting, oozing or weeping
+      - Pus or discharge
+      - A high temperature or feeling unwell
+      - Redness that is spreading quickly, or skin that is cracked or sore
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          These can be signs of infected eczema, which needs treatment soon.
+          Please contact your GP today, or call NHS 111.
+
+  - id: flare-duration
+    section: Symptoms
+    type: single
+    label: How long have you had this flare-up?
+    options:
+      - { value: under-1-week, label: Less than 1 week }
+      - { value: 1-4-weeks, label: 1 to 4 weeks }
+      - { value: over-4-weeks, label: More than 4 weeks, or a long-standing condition }
+
+  # -------------------------------------------------------------------------
+  # Section 3: Health
+  # -------------------------------------------------------------------------
+  - id: hydrocortisone-allergy
+    section: Health
+    type: yes-no
+    label: Have you ever had an allergic reaction to hydrocortisone, chlorocresol or cetostearyl alcohol?
+    help: If yes, the treatments we can recommend may be limited.
+    rules:
+      - action: review
+        when: "yes"
+        note: Allergy to hydrocortisone, chlorocresol or cetostearyl alcohol.
+
+  - id: emollient-allergy
+    section: Health
+    type: yes-no
+    label: Are you allergic (hypersensitive) to any of the following?
+    help: If yes, the treatments we can recommend may be limited.
+    body: |
+      - Dermol 500
+      - Benzalkonium chloride
+      - Chlorhexidine dihydrochloride
+      - Liquid paraffin
+      - Isopropyl myristate
+      - Cetostearyl alcohol
+    rules:
+      - action: review
+        when: "yes"
+        note: Allergy to an emollient ingredient.
+
+  # -------------------------------------------------------------------------
+  # Section 4: Medication
+  # -------------------------------------------------------------------------
+  - id: anticoagulants
+    section: Medication
+    type: yes-no
+    label: Are you taking warfarin or any other blood thinner (oral anticoagulant)?
+    help: If yes, the treatments we can recommend may be limited.
+    rules:
+      - action: review
+        when: "yes"
+        note: Taking warfarin or another oral anticoagulant.
+
+  # -------------------------------------------------------------------------
+  # Section 5: Mental health
+  # -------------------------------------------------------------------------
+  - id: mood-impact
+    section: Mental health screening
+    type: single
+    label: How much is your eczema affecting your mood?
+    help: &mood-note >-
+      Severe eczema is linked with higher rates of depression and anxiety,
+      poor sleep and a lower quality of life. If it is affecting you, we
+      recommend speaking to your GP.
+    options:
+      - { value: not-at-all, label: Not at all }
+      - { value: slightly, label: Slightly }
+      - { value: moderately, label: Moderately }
+      - { value: severely, label: Severely }
+    rules:
+      - action: review
+        when: [moderately, severely]
+        note: Eczema is affecting mood moderately or severely.
+
+  - id: low-mood-2-weeks
+    section: Mental health screening
+    type: single
+    label: In the past 2 weeks, have you felt low, down or hopeless?
+    help: *mood-note
+    options:
+      - { value: most-days, label: "Yes, on more than half the days or nearly every day" }
+      - { value: "no", label: "No" }
+    rules:
+      - action: review
+        when: most-days
+        note: Low mood on most days in the past 2 weeks.
+
+  - id: anxious-self-conscious
+    section: Mental health screening
+    type: single
+    label: Does your skin condition make you feel anxious or self-conscious?
+    help: *mood-note
+    options:
+      - { value: "no", label: "No" }
+      - { value: sometimes, label: Sometimes }
+      - { value: often, label: Often or most of the time }
+    rules:
+      - action: review
+        when: often
+        note: Often anxious or self-conscious because of their skin.
+
+  - id: avoid-social
+    section: Mental health screening
+    type: yes-no
+    label: Have you avoided social activities because of your skin?
+    help: *mood-note
+    rules:
+      - action: review
+        when: "yes"
+        note: Avoiding social activities because of their skin.
+
+  - id: overwhelmed
+    section: Mental health screening
+    type: yes-no
+    label: Have you ever felt overwhelmed or unable to cope because of your skin condition?
+    help: *mood-note
+    rules:
+      - action: review
+        when: "yes"
+        note: Has felt overwhelmed or unable to cope because of their skin.
+
+  # -------------------------------------------------------------------------
+  # Important information
+  # -------------------------------------------------------------------------
+  - id: important-information
+    section: Declaration and agreement
+    type: consents
+    label: Important information
+    body: |
+      - Steroid creams (such as hydrocortisone or Eumovate) must not be put on cracked or broken skin. Apply a thin layer to the affected area once a day, for a short time only.
+      - Emollients soaked into fabric (clothing, bedding, dressings) can catch fire easily. Washing may reduce the build-up but won't remove it completely. Don't smoke or go near naked flames, because of the risk of severe burns.
+      - Don't use steroid creams on your face or sensitive areas unless you have been told to.
+      - Get medical help if your symptoms get worse or you notice signs of infection.
+    consents:
+      - id: read-important-information
+        label: I have read and agree to the above.
+
+  - id: photo-upload
+    section: Declaration and agreement
+    type: consents
+    label: Photo of your skin
+    body: |
+      Our clinicians may ask you to upload a photo while they review your treatment. This helps them assess your condition safely.
+    consents:
+      - id: agree-photo-request
+        label: I have read and agree to the above.
+
+  # -------------------------------------------------------------------------
+  # Declaration (same on every assessment)
+  # -------------------------------------------------------------------------
+  - id: declaration
+    section: Declaration and agreement
+    type: yes-no
+    label: Do you agree with the patient declaration?
+    body: |
+      Before submitting this consultation, please confirm the following:
+
+      - I confirm that I am aged 18 or over and that this consultation is for myself.
+      - I confirm that the information I have provided is accurate, complete and truthful to the best of my knowledge.
+      - I understand that giving incorrect or incomplete information may affect the safety and suitability of any advice or treatment.
+      - I understand that Tees Online Doctor is not an emergency service and that urgent or severe symptoms need immediate in-person care.
+      - I understand that submitting this form does not guarantee treatment or a prescription, and that a clinician may decide online care is not appropriate.
+      - I will tell my GP and Tees Online Doctor if I have any side effects, start any new medicine, or my medical conditions change during treatment.
+      - I consent to a qualified, UK-registered clinician reviewing my information and contacting me if they need more details.
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          We need you to agree to the declaration before a clinician can
+          review your assessment.
+
+  - id: gp-consent
+    section: Declaration and agreement
+    type: single
+    label: Can we tell your GP about this consultation?
+    help: >-
+      To support safe and coordinated care, we can inform your GP about this
+      consultation and any treatment prescribed.
+    options:
+      - value: consent
+        label: >-
+          I consent to Tees Online Doctor informing my GP about this
+          consultation and any medicine prescribed, where necessary
+      - value: no-consent
+        label: I do not consent to my GP being informed at this time
+
+  - id: final-consents
+    section: Declaration and agreement
+    type: consents
+    label: Your consent
+    consents:
+      - id: summary-care-record
+        label: >-
+          I consent to Tees Online Doctor accessing my NHS Summary Care Record
+          (SCR) to assess whether eczema treatment is suitable and to support safe
+          prescribing. I understand that access is limited to authorised
+          healthcare professionals involved in my care, and is recorded and
+          audited.
+      - id: privacy-and-terms
+        label: >-
+          I have read and agree to the Privacy Policy and Terms and Conditions,
+          and by submitting this consultation I confirm my agreement to the
+          statements above.

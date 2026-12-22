@@ -1,0 +1,303 @@
+# Hay Fever: steroid nasal spray
+# Source: Figma "ASSESSMENT" section, frame "Hayfever Spray".
+#
+# DRAFT FOR TESTING. Figma lists the questions but not which answers stop
+# the assessment, so the stop and review rules below are our reading. A
+# clinician must sign them off before launch, then set clinicallyApproved to
+# true. Prices are placeholders.
+#
+# Changes from Figma, for the clinician to check:
+#   - Figma's question 10 says "Have you been diagnosed with..." but lists
+#     medicines, so it asks "Are you taking..." here.
+#
+# Rule actions:
+#   stop      ends the assessment and shows "We can't treat this online"
+#   redirect  sends the patient to another treatment
+#   review    lets the patient carry on and flags the answer for the clinician
+
+treatment: hay-fever
+title: Hay Fever (Nasal spray)
+summary: About 6 minutes. Ages 18 and over. Private and confidential.
+clinicallyApproved: false
+
+intro:
+  steps:
+    - Answering for yourself, aged 18 and over
+    - Have your medicines and allergies to hand
+    - A clinician reviews your answers. It does not guarantee a prescription
+  medicines: >-
+    Steroid nasal sprays such as beclometasone (Beconase), mometasone
+    (Nasonex), fluticasone (Avamys) or Dymista. The clinician decides whether
+    any medicine is suitable.
+
+order:
+  productName: Hay fever nasal spray
+  pricePence: 1499 # placeholder
+  deliveryOptions:
+    - id: standard
+      label: Standard
+      description: Typically 1 to 3 days after dispatch
+      pricePence: 285
+    - id: express
+      label: Express
+      description: Typically next day after dispatch
+      pricePence: 475
+
+questions:
+  # -------------------------------------------------------------------------
+  # Section 1: About yourself
+  # -------------------------------------------------------------------------
+  - id: for-yourself
+    section: About yourself
+    type: yes-no
+    label: Is this consultation for yourself?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          The person who will use the treatment must complete the assessment
+          themselves, so the clinician can check it is safe for them. You are
+          welcome to start again if this is for you.
+
+  - id: age-18-plus
+    section: About yourself
+    type: yes-no
+    label: Are you aged 18 or over?
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          We can only offer hay fever treatment online to adults. Please speak
+          to your GP or a pharmacist.
+
+  - id: pregnant-or-breastfeeding
+    section: About yourself
+    type: yes-no
+    label: Are you currently pregnant or breastfeeding?
+    rules:
+      - action: review
+        when: "yes"
+        note: Pregnant or breastfeeding.
+
+  - id: using-allergy-spray
+    section: About yourself
+    type: yes-no
+    label: Are you using any spray for allergies or hay fever?
+    followUp:
+      when: "yes"
+      label: Which spray?
+
+  - id: used-before
+    section: About yourself
+    type: yes-no
+    label: >-
+      Have you used beclometasone (Beconase), mometasone (Nasonex,
+      Clarinaze), fluticasone (Avamys) or Dymista for hay fever before?
+
+  - id: using-now
+    section: About yourself
+    type: yes-no
+    label: Are you using any of these sprays now?
+    help: Beclometasone (Beconase), mometasone (Nasonex, Clarinaze), fluticasone (Avamys) or Dymista.
+    rules:
+      - action: review
+        when: "yes"
+        note: Already using a steroid nasal spray.
+
+  - id: allergy
+    section: About yourself
+    type: yes-no
+    label: >-
+      Have you ever had an allergic reaction to mometasone furoate,
+      beclometasone (Beconase) or benzalkonium chloride?
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Steroid nasal sprays may not be safe with this allergy. Please speak
+          to your GP or a pharmacist.
+
+  # -------------------------------------------------------------------------
+  # Section 2: Symptoms
+  # -------------------------------------------------------------------------
+  - id: symptoms
+    section: Symptoms
+    type: multi
+    label: Which of these symptoms do you usually get?
+    help: Select all that apply.
+    options:
+      - { value: nose, label: Blocked or runny nose }
+      - { value: eyes, label: "Red, sore or itchy eyes" }
+      - { value: sneezing, label: Frequent sneezing }
+      - { value: coughing, label: Coughing }
+      - { value: itchy, label: "Itchy throat, mouth, nose or ears" }
+      - { value: smell, label: Loss of smell }
+      - { value: other, label: Other }
+      - { value: none, label: None of the above, exclusive: true }
+    followUp:
+      when: other
+      label: Please describe your other symptoms.
+    rules:
+      - action: stop
+        when: none
+        message: >-
+          Your symptoms don't sound like hay fever we can treat online.
+          Please speak to your GP or a pharmacist.
+
+  - id: usual-symptoms
+    section: Symptoms
+    type: yes-no
+    label: Are these symptoms usual for you?
+    rules:
+      - action: review
+        when: "no"
+        note: New or unusual symptoms for this patient.
+
+  # -------------------------------------------------------------------------
+  # Section 3: Medication
+  # -------------------------------------------------------------------------
+  - id: interacting-medicines
+    section: Medication
+    type: yes-no
+    label: Are you taking or having any of the following?
+    body: |
+      - Warfarin, rivaroxaban, dabigatran, apixaban or any other anticoagulant
+      - Daily NSAIDs (for example naproxen, diclofenac or ibuprofen)
+      - Daily aspirin
+      - Digoxin
+      - CYP3A inhibitors (clarithromycin, itraconazole, ketoconazole, posaconazole, ritonavir, cobicistat, voriconazole)
+      - Atezolizumab
+      - Ceritinib
+      - Medicines for epilepsy
+      - HIV antiretroviral treatment (for example darunavir or fosamprenavir)
+      - Live vaccines: cholera, influenza (nasal), measles, mumps and rubella (MMR), rotavirus, varicella-zoster (chickenpox or shingles) or yellow fever
+      - Steroid tablets or injections
+      - Treatment that suppresses the immune system
+      - A previous allergic reaction to a steroid treatment (for example steroid creams for eczema)
+    followUp:
+      when: "yes"
+      label: Which ones?
+    rules:
+      - action: review
+        when: "yes"
+        note: Taking a medicine or vaccine that may interact with nasal steroids.
+
+  - id: current-medicines
+    section: Medication
+    type: yes-no
+    label: Are you taking any other prescription or over-the-counter medicines?
+    followUp:
+      when: "yes"
+      label: Please list them, with the dose if you know it.
+
+  # -------------------------------------------------------------------------
+  # Section 4: Health
+  # -------------------------------------------------------------------------
+  - id: medical-conditions
+    section: Health
+    type: yes-no
+    label: Do you have any of the following conditions?
+    body: |
+      - Heavy or frequent nosebleeds
+      - Repeated or untreated nose infections
+      - Unresolved problems after nose surgery
+      - Diabetes
+      - Cystic fibrosis
+      - Severe kidney disease
+      - Severe liver disease
+      - Epilepsy
+      - Heart problems (for example an irregular heartbeat)
+      - Nasal polyps
+      - A sudden change in your vision
+      - Glaucoma or high pressure in the eye
+      - Adrenal gland problems
+      - Tuberculosis (TB) in the lungs
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          With one of these conditions, a steroid nasal spray needs an
+          in-person assessment. Please speak to your GP.
+
+  - id: nasal-surgery
+    section: Health
+    type: yes-no
+    label: Have you had nose surgery in the last 2 months?
+    rules:
+      - action: stop
+        when: "yes"
+        message: >-
+          Steroid nasal sprays shouldn't be used soon after nose surgery.
+          Please speak to your surgeon or GP.
+
+  # -------------------------------------------------------------------------
+  # Important information
+  # -------------------------------------------------------------------------
+  - id: important-information
+    section: Declaration and agreement
+    type: consents
+    label: Important information
+    body: |
+      - If you get side effects in your nose, such as pain or nosebleeds, stop using the spray and contact your GP.
+      - Steroid nasal sprays should not be used for more than 3 months each year.
+      - It can take a few days to notice an improvement. Use the spray regularly for the full benefit, and speak to your GP if your symptoms have not improved after 4 weeks.
+    consents:
+      - id: read-important-information
+        label: I have read and agree to the above.
+
+  # -------------------------------------------------------------------------
+  # Declaration (same on every assessment)
+  # -------------------------------------------------------------------------
+  - id: declaration
+    section: Declaration and agreement
+    type: yes-no
+    label: Do you agree with the patient declaration?
+    body: |
+      Before submitting this consultation, please confirm the following:
+
+      - I confirm that I am aged 18 or over and that this consultation is for myself.
+      - I confirm that the information I have provided is accurate, complete and truthful to the best of my knowledge.
+      - I understand that giving incorrect or incomplete information may affect the safety and suitability of any advice or treatment.
+      - I understand that Tees Online Doctor is not an emergency service and that urgent or severe symptoms need immediate in-person care.
+      - I understand that submitting this form does not guarantee treatment or a prescription, and that a clinician may decide online care is not appropriate.
+      - I will tell my GP and Tees Online Doctor if I have any side effects, start any new medicine, or my medical conditions change during treatment.
+      - I consent to a qualified, UK-registered clinician reviewing my information and contacting me if they need more details.
+    rules:
+      - action: stop
+        when: "no"
+        message: >-
+          We need you to agree to the declaration before a clinician can
+          review your assessment.
+
+  - id: gp-consent
+    section: Declaration and agreement
+    type: single
+    label: Can we tell your GP about this consultation?
+    help: >-
+      To support safe and coordinated care, we can inform your GP about this
+      consultation and any treatment prescribed.
+    options:
+      - value: consent
+        label: >-
+          I consent to Tees Online Doctor informing my GP about this
+          consultation and any medicine prescribed, where necessary
+      - value: no-consent
+        label: I do not consent to my GP being informed at this time
+
+  - id: final-consents
+    section: Declaration and agreement
+    type: consents
+    label: Your consent
+    consents:
+      - id: summary-care-record
+        label: >-
+          I consent to Tees Online Doctor accessing my NHS Summary Care Record
+          (SCR) to assess whether a steroid nasal spray is suitable and to support safe
+          prescribing. I understand that access is limited to authorised
+          healthcare professionals involved in my care, and is recorded and
+          audited.
+      - id: privacy-and-terms
+        label: >-
+          I have read and agree to the Privacy Policy and Terms and Conditions,
+          and by submitting this consultation I confirm my agreement to the
+          statements above.
