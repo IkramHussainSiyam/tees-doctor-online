@@ -26,13 +26,37 @@ import List from "$/components/typography/list/list";
 import Text from "$/components/typography/text/text";
 import Button from "$/components/ui/button/button";
 import BaseLayout from "$/layouts/BaseLayout.astro";
+import {
+  TREATMENT_CATEGORIES,
+  TREATMENT_CATEGORY_DESCRIPTIONS,
+  treatmentsUrl,
+} from "$/lib/treatments";
 import { getImage } from "astro:assets";
+import { getCollection } from "astro:content";
 
 const optProfileImage = await getImage({
   src: profileImageExample,
   width: 500,
   height: 500,
 });
+
+// Treatment categories, each listing its treatments and linking to
+// /treatments filtered to that category. Updates as treatments are added.
+const allTreatments = await getCollection("treatments");
+const categoryCards = TREATMENT_CATEGORIES.map((category) => ({
+  category,
+  treatments: allTreatments
+    .filter((t) => t.data.category === category)
+    .map((t) => t.data.title)
+    .sort((a, b) => a.localeCompare(b)),
+})).filter((c) => c.treatments.length > 0);
+// Three cards on the first row, the rest on the second, as in the design.
+const categoryRows = [categoryCards.slice(0, 3), categoryCards.slice(3)].filter(
+  (row) => row.length > 0,
+);
+const treatmentCount = allTreatments.length;
+const numberWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const categoryCount = numberWords[categoryCards.length] ?? String(categoryCards.length);
 ---
 
 <BaseLayout
@@ -146,7 +170,7 @@ const optProfileImage = await getImage({
             Care for the conditions that matter to you
           </Text>
           <Text tag="p" textStyle="md" maxWidth={45}>
-            19 conditions across seven areas. Choose one to begin, and a
+            {treatmentCount} conditions across {categoryCount} areas. Choose one to begin, and a
             clinician will confirm whether treatment is suitable.
           </Text>
         </Layout.Column1>
@@ -161,67 +185,24 @@ const optProfileImage = await getImage({
       </Layout>
 
       <Grid variant="columns" colCount={{ base: 1 }}>
-        <Grid variant="columns" colCount={{ base: 3 }}>
-          <CardSecondary
-            title="Weight Loss Management"
-            description="Clinician-led support for long-term weight management."
-            list={["Weight loss management"]}
-            buttonLink="/treatment"
-          />
-          <CardSecondary
-            title="Weight Loss Management"
-            description="Clinician-led support for long-term weight management."
-            list={["Weight loss management", "Weight loss management"]}
-            buttonLink="/treatment"
-          />
-          <CardSecondary
-            title="Weight Loss Management"
-            description="Clinician-led support for long-term weight management."
-            list={[
-              "Weight loss management",
-              "Weight loss management",
-              "Weight loss management",
-              "Weight loss management",
-            ]}
-            buttonLink="/treatment"
-          />
-        </Grid>
-        <Grid variant="columns" colCount={{ base: 4 }}>
-          <CardSecondary
-            title="Weight Loss Management"
-            description="Clinician-led support for long-term weight management."
-            list={["Weight loss management"]}
-            buttonLink="/treatment"
-          />
-          <CardSecondary
-            title="Weight Loss Management"
-            description="Clinician-led support for long-term weight management."
-            list={["Weight loss management", "Weight loss management"]}
-            buttonLink="/treatment"
-          />
-          <CardSecondary
-            title="Weight Loss Management"
-            description="Clinician-led support for long-term weight management."
-            list={[
-              "Weight loss management",
-              "Weight loss management",
-              "Weight loss management",
-              "Weight loss management",
-            ]}
-            buttonLink="/treatment"
-          />
-          <CardSecondary
-            title="Weight Loss Management"
-            description="Clinician-led support for long-term weight management."
-            list={[
-              "Weight loss management",
-              "Weight loss management",
-              "Weight loss management",
-              "Weight loss management",
-            ]}
-            buttonLink="/treatment"
-          />
-        </Grid>
+        {
+          categoryRows.map((row) => (
+            <Grid
+              variant="columns"
+              colCount={{ base: row.length, lg: 2, sm: 1 }}
+            >
+              {row.map(({ category, treatments }) => (
+                <CardSecondary
+                  title={category}
+                  description={TREATMENT_CATEGORY_DESCRIPTIONS[category]}
+                  list={treatments}
+                  buttonText="View Treatments"
+                  buttonLink={treatmentsUrl({ category })}
+                />
+              ))}
+            </Grid>
+          ))
+        }
       </Grid>
     </Container>
   </Section>

@@ -3,6 +3,11 @@
  * Search + category filter for /treatments. Works without JavaScript:
  * the search is a GET form (applies on Enter / submit), the categories are
  * links. Both keep the other filter in the URL.
+ *
+ * With JavaScript, clearing an active search (emptying the box, the native
+ * clear button or Escape) removes ?q= straight away and shows all results
+ * again. An empty search is never sent as ?q=. Without JavaScript the page
+ * redirects ?q= away on the server instead.
  */
 import {
   TREATMENT_CATEGORIES,
@@ -33,10 +38,17 @@ const badges = [
 <div class="filter-box-wrap">
   <form
     class="filter-box-input"
+    data-treatment-search
+    data-active-q={q}
     method="get"
     action="/treatments"
     role="search"
   >
+    {
+      category && (
+        <input type="hidden" name="category" value={categorySlug(category)} />
+      )
+    }
     <label for="treatment-search" class="sr-only">Search treatments</label>
     <input
       id="treatment-search"
@@ -47,11 +59,6 @@ const badges = [
       maxlength="100"
       autocomplete="off"
     />
-    {
-      category && (
-        <input type="hidden" name="category" value={categorySlug(category)} />
-      )
-    }
   </form>
 
   <Separator />
@@ -72,6 +79,54 @@ const badges = [
     }
   </HStack>
 </div>
+
+<script>
+  // Wait this long after the box is emptied, so deleting a word to type a new
+  // one doesn't reload the page halfway through.
+  const CLEAR_DELAY = 900;
+
+  document
+    .querySelectorAll<HTMLFormElement>("form[data-treatment-search]")
+    .forEach((form) => {
+      const input = form.querySelector<HTMLInputElement>('input[name="q"]');
+      if (!input) return;
+
+      const activeQuery = form.dataset.activeQ ?? "";
+      let timer: number | undefined;
+
+      /** Reload the list without the search, keeping the category. */
+      const clearSearch = () => {
+        window.clearTimeout(timer);
+        if (!activeQuery || input.value.trim()) return;
+        const url = new URL(window.location.href);
+        url.searchParams.delete("q");
+        window.location.assign(url.pathname + url.search);
+      };
+
+      form.addEventListener("submit", (event) => {
+        input.value = input.value.trim();
+        if (input.value) return;
+        // Never put an empty ?q= in the URL.
+        event.preventDefault();
+        if (activeQuery) clearSearch();
+      });
+
+      input.addEventListener("input", () => {
+        window.clearTimeout(timer);
+        if (!input.value.trim()) timer = window.setTimeout(clearSearch, CLEAR_DELAY);
+      });
+
+      // Chrome and Safari fire "search" on the clear button and Escape.
+      input.addEventListener("search", () => {
+        if (!input.value.trim()) clearSearch();
+      });
+
+      // Leaving an emptied box clears the search too.
+      input.addEventListener("blur", () => {
+        if (!input.value.trim()) clearSearch();
+      });
+    });
+</script>
 
 <style is:global>
   @layer components {
