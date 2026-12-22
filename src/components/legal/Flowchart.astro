@@ -1,0 +1,106 @@
+---
+/**
+ * A serpentine flowchart: column 1 reads down, column 2 up, column 3 down…
+ * The last box of each column leads to the next column.
+ *   <Flowchart columns={[["Start", "Then"], ["Next", "After"]]} />
+ *
+ * Boxes are an ordered list in reading order, so screen readers and small
+ * screens get a simple top-to-bottom sequence.
+ */
+type Props = { columns: string[][] };
+const { columns } = Astro.props;
+
+const rows = Math.max(...columns.map((c) => c.length));
+const boxes = columns.flatMap((column, c) => {
+  const down = c % 2 === 0;
+  return column.map((text, j) => {
+    const isLastInColumn = j === column.length - 1;
+    const isLastColumn = c === columns.length - 1;
+    const arrow = !isLastInColumn ? (down ? "down" : "up") : isLastColumn ? undefined : "right";
+    const row = down ? j + 1 : rows - j;
+    return { text, col: c + 1, row, arrow };
+  });
+});
+---
+
+<ol class="flowchart" style={`--_cols: ${columns.length}; --_rows: ${rows}`}>
+  {
+    boxes.map(({ text, col, row, arrow }) => (
+      <li data-arrow={arrow} style={`grid-column: ${col}; grid-row: ${row}`}>
+        {text}
+      </li>
+    ))
+  }
+</ol>
+
+<style is:global>
+  @layer components {
+    .article .flowchart {
+      --_gap: 2.25rem;
+
+      display: grid;
+      grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      gap: var(--_gap);
+      padding: 0;
+      list-style: none;
+
+      li {
+        position: relative;
+        display: grid;
+        place-items: center;
+        margin: 0;
+        padding: 0.75rem;
+        font-size: var(--ts-sm-fs);
+        line-height: 1.4;
+        text-align: center;
+        background-color: var(--clr-green-light);
+        border: var(--border-size-sm) solid var(--clr-green-main);
+        border-radius: var(--radius-xs);
+
+        &[data-arrow]::after {
+          position: absolute;
+          line-height: 1;
+          color: var(--text-1);
+        }
+        &[data-arrow="down"]::after {
+          content: "↓";
+          inset-block-start: calc(100% + var(--_gap) / 2);
+          inset-inline-start: 50%;
+          translate: -50% -50%;
+        }
+        &[data-arrow="up"]::after {
+          content: "↑";
+          inset-block-end: calc(100% + var(--_gap) / 2);
+          inset-inline-start: 50%;
+          translate: -50% 50%;
+        }
+        &[data-arrow="right"]::after {
+          content: "→";
+          inset-inline-start: calc(100% + var(--_gap) / 2);
+          inset-block-start: 50%;
+          translate: -50% -50%;
+        }
+      }
+
+      /* Small screens: one column in reading order. */
+      @media (width <= bkp(md)) {
+        grid-template-columns: 1fr;
+        grid-auto-rows: auto;
+
+        li {
+          grid-column: 1 !important;
+          grid-row: auto !important;
+
+          &[data-arrow]::after {
+            content: "↓";
+            inset-block-start: calc(100% + var(--_gap) / 2);
+            inset-block-end: auto;
+            inset-inline-start: 50%;
+            translate: -50% -50%;
+          }
+        }
+      }
+    }
+  }
+</style>

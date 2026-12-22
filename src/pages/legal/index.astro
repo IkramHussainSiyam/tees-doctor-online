@@ -1,0 +1,92 @@
+---
+/** /legal: every policy and legal document, sorted by title. */
+import Container from "$/components/structure/container/container";
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import BaseLayout from "$/layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+
+const documents = (await getCollection("legal")).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title),
+);
+---
+
+<BaseLayout
+  title="Policies and legal | Tees Doctor Online"
+  description="Our policies, procedures and legal notices."
+>
+  <Section variant="gradient-gray">
+    <Container>
+      <ContentWrap alignment={{ base: "center" }}>
+        <Eyebrow>LEGAL</Eyebrow>
+        <Text tag="h1" textStyle="h1" maxWidth={18}>
+          Policies and legal
+        </Text>
+        <Text tag="p" textStyle="md" maxWidth={45} className="text-color-accent">
+          How we work, how we keep patients safe, and how we handle your
+          information.
+        </Text>
+      </ContentWrap>
+    </Container>
+  </Section>
+
+  <Section spaceTop="none">
+    <Container>
+      <ul class="legal-index">
+        {
+          documents.map(({ id, data: { title, lastUpdated } }) => (
+            <li>
+              <a href={`/legal/${id}`}>
+                <span class="legal-index-title line-clamp-1">{title}</span>
+                <span class="legal-index-date">Last updated: {lastUpdated}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </Container>
+  </Section>
+</BaseLayout>
+
+<style is:global>
+  @layer components {
+    .legal-index {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+      gap: var(--sp-3, 1rem);
+      list-style: none;
+
+      a {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        block-size: 100%;
+        padding: 1.25rem 1.5rem;
+        color: var(--text-1);
+        text-decoration: none;
+        background-color: var(--bg-1);
+        border: var(--border-size-sm) solid var(--border-1);
+        border-radius: var(--radius-sm);
+        transition: border-color 0.2s, background-color 0.2s;
+
+        &:hover,
+        &:focus-visible {
+          border-color: var(--text-brand);
+          background-color: var(--clr-green-lighter);
+        }
+      }
+    }
+
+    .legal-index-title {
+      font-size: 1.25rem;
+      line-height: 1.3;
+    }
+
+    .legal-index-date {
+      font-size: var(--ts-sm-fs);
+      color: var(--text-accent);
+    }
+  }
+</style>

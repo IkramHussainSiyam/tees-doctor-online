@@ -1,5 +1,8 @@
 ---
+import Flowchart from "$/components/legal/Flowchart.astro";
 import LegalDocument from "$/components/legal/LegalDocument.astro";
+import LegalTable from "$/components/legal/LegalTable.astro";
+import StepFlow from "$/components/legal/StepFlow.astro";
 import Button from "$/components/ui/button/button";
 import BaseLayout from "$/layouts/BaseLayout.astro";
 import type { GetStaticPaths } from "astro";
@@ -28,6 +31,6 @@ const { title, lastUpdated } = doc.data;
   }
 >
   <LegalDocument {title} {lastUpdated} {headings}>
-    <Content components={{ Button }} />
+    <Content components={{ Button, Flowchart, LegalTable, StepFlow }} />
   </LegalDocument>
 </BaseLayout>

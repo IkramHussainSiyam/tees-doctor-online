@@ -1,0 +1,128 @@
+---
+title: "Business Continuity Plan (BCP)"
+lastUpdated: 26 August 2026
+---
+
+## 1. Executive Summary
+
+This BCP outlines the strategies and procedures that the Tees Online Doctor service will implement to maintain operations during and after a disruption. The goal is to ensure minimal impact on patients, regulatory compliance, data protection, and timely recovery.
+
+## 2. Objectives
+
+- Ensure uninterrupted delivery of telemedicine services.
+- Protect patient data and comply with HIPAA/GDPR or other relevant regulations.
+- Restore normal operations within defined Recovery Time Objectives (RTO).
+- Maintain patient trust and communication during disruptions.
+
+## 3. Scope
+
+This BCP applies to:
+
+- The online platform (web and mobile app)
+- Patient records and scheduling systems
+- Video consultation services
+- Payment and billing systems
+- Support services (live chat, email, phone)
+- Internal communications and infrastructure (e.g., CRM, EHR)
+
+## 4. Risk Assessment
+
+| Category | Examples | Impact | Likelihood | Mitigation |
+| --- | --- | --- | --- | --- |
+| Cybersecurity | DDoS, ransomware, data breaches | High | Medium-High | Firewalls, encryption, access control, regular audits |
+| Infrastructure | Server downtime, cloud outage | High | Medium | Multi-region cloud deployment, failover systems |
+| Human Error | Admin mistakes, data deletion | Medium | Medium | Training, role-based access |
+| Natural Disasters | Earthquakes, floods | Medium | Low-Medium | Remote team, cloud redundancy |
+| Pandemic/Disease Outbreak | Team unavailable | Medium | Medium | Remote work policy, cross-training |
+| Regulatory Changes | Compliance violations | High | Medium | Legal monitoring, compliance officer |
+
+## 5. Business Impact Analysis (BIA)
+
+| Function | Max Tolerable Downtime | Recovery Time Objective (RTO) | Recovery Point Objective (RPO) |
+| --- | --- | --- | --- |
+| Patient Consultations | 2 hours | 1 hour | 15 minutes |
+| Medical Records Access | 1 hour | 30 minutes | 5 minutes |
+| Payment System | 4 hours | 2 hours | 1 hour |
+| Appointment Scheduling | 1 hour | 30 minutes | 10 minutes |
+| Customer Support | 6 hours | 3 hours | 1 hour |
+
+## 6. Business Continuity Strategies
+
+### 6.1 Technology and Infrastructure
+
+- **Cloud Hosting:** Use multi-region deployment (e.g., AWS, Azure).
+- **Automatic Backups:** Daily backups with real-time sync for critical data.
+- **Redundancy:** Load balancing, server replication.
+- **Cybersecurity:** Firewall, IDS/IPS, 2FA, endpoint protection, regular patching.
+
+### 6.2 Data Protection
+
+- **Encryption:** End-to-end encryption of patient data.
+- **Access Control:** Role-based permissions.
+- **Audit Trails:** For all access to patient records.
+- **Compliance:** HIPAA/GDPR-compliant practices.
+
+### 6.3 Operations
+
+- **Telehealth Resilience:** Partner with multiple video APIs (e.g., Twilio, Zoom Health).
+- **Payment Gateways:** Backup providers (Stripe, PayPal).
+- **Customer Support:** Outsourced backup support teams.
+
+### 6.4 Personnel and Communications
+
+- **Emergency Contact Tree:** List of essential personnel and responsibilities.
+- **Remote Work Enablement:** VPN, remote desktops.
+- **Internal Communication:** Slack/Teams with backup channels (email/SMS).
+- **Customer Communication:** Pre-written messages for service interruptions via email, SMS, app notifications.
+
+## 7. Incident Response Plan (IRP)
+
+- **Identify and Classify Incident**
+- **Activate BCP Team**
+- **Notify Stakeholders (internal/external)**
+- **Contain the Incident**
+- **Restore Affected Systems**
+- **Post-Mortem and Improvement**
+
+## 8. Recovery Plan
+
+### 8.1 Short-Term (0–4 hours)
+
+- Restore minimum viable services.
+- Redirect patients to backup consultation platform.
+- Notify patients and staff.
+
+### 8.2 Medium-Term (4–24 hours)
+
+- Resume full service functionality.
+- Conduct security or systems audit.
+
+### 8.3 Long-Term (24+ hours)
+
+- Analyze root cause.
+- Update BCP.
+- Provide transparency reports.
+
+## 9. Testing and Maintenance
+
+- **Testing Frequency:** Quarterly BCP simulations.
+- **Review Frequency:** Bi-annually or after major incidents.
+- **Training:** All employees trained annually.
+
+## 10. Roles and Responsibilities
+
+| Role | Responsibility |
+| --- | --- |
+| BCP Coordinator | Oversee and activate BCP |
+| CTO/IT Lead | Restore systems, infrastructure |
+| Security Officer | Investigate and respond to breaches |
+| Medical Director | Ensure continuity of patient care |
+| Communications Lead | Patient and public communication |
+| Support Manager | Maintain customer support operations |
+
+## 11. Appendices
+
+- Contact list of key personnel
+- Backup vendor and login credentials (secure vault access)
+- Inventory of critical assets
+- Compliance documents and checklists

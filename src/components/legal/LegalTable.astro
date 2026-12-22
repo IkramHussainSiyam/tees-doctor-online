@@ -1,0 +1,167 @@
+---
+/**
+ * Tables for legal pages that plain Markdown tables can't express.
+ *
+ * Data table:
+ *   <LegalTable title="Optional title row" head={["Role", "Duties"]}
+ *     rows={[["Lead", ["Bullet one", "Bullet two"]]]} />
+ *   A cell is a string (inline Markdown allowed) or a string[] (bullet list).
+ *
+ * Form template (label cells + blank answer cells):
+ *   <LegalTable fields={[["Surname", "Title"], [{ label: "What happened?", hint: "Describe..." }]]} />
+ *   A field is a label, or { label, hint?, options?, tall? }. `options`
+ *   renders tick boxes; `tall` leaves room for a written answer.
+ */
+import { marked } from "marked";
+
+type Cell = string | string[];
+type Field =
+  | string
+  | { label: string; hint?: string; options?: string[]; tall?: boolean };
+
+type Props = {
+  title?: string;
+  head?: string[];
+  rows?: Cell[][];
+  fields?: Field[][];
+};
+
+const { title, head, rows = [], fields } = Astro.props;
+
+const md = (s: string) => marked.parseInline(s) as string;
+const field = (f: Field) => (typeof f === "string" ? { label: f } : f);
+
+const columns = fields
+  ? Math.max(...fields.map((r) => r.length)) * 2
+  : Math.max(head?.length ?? 0, ...rows.map((r) => r.length));
+---
+
+<div class="legal-table-scroll">
+  <table class:list={["legal-table", fields && "legal-table-form"]}>
+    {
+      (title || head) && (
+        <thead>
+          {title && (
+            <tr>
+              <th colspan={columns} class="legal-table-title" set:html={md(title)} />
+            </tr>
+          )}
+          {head && (
+            <tr>
+              {head.map((h) => (
+                <th scope="col" set:html={md(h)} />
+              ))}
+            </tr>
+          )}
+        </thead>
+      )
+    }
+    <tbody>
+      {
+        fields
+          ? fields.map((row) => (
+              <tr>
+                {row.map((f, i) => {
+                  const { label, hint, options, tall } = field(f);
+                  const span = i === row.length - 1 ? columns - row.length * 2 + 1 : 1;
+                  return (
+                    <>
+                      <th scope="row" set:html={md(label)} />
+                      <td colspan={span} class:list={[tall && "legal-table-tall"]}>
+                        {hint && <span class="legal-table-hint" set:html={md(hint)} />}
+                        {options && (
+                          <ul class="legal-table-options">
+                            {options.map((o) => (
+                              <li set:html={md(o)} />
+                            ))}
+                          </ul>
+                        )}
+                      </td>
+                    </>
+                  );
+                })}
+              </tr>
+            ))
+          : rows.map((row) => (
+              <tr>
+                {row.map((cell, i) => {
+                  const span = i === row.length - 1 ? columns - row.length + 1 : 1;
+                  return Array.isArray(cell) ? (
+                    <td colspan={span}>
+                      <ul>
+                        {cell.map((item) => (
+                          <li set:html={md(item)} />
+                        ))}
+                      </ul>
+                    </td>
+                  ) : (
+                    <td colspan={span} set:html={md(cell)} />
+                  );
+                })}
+              </tr>
+            ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style is:global>
+  @layer components {
+    .legal-table-scroll {
+      max-inline-size: 100%;
+      overflow-x: auto;
+    }
+
+    .legal-table-form {
+      th {
+        inline-size: 22%;
+      }
+      td {
+        min-inline-size: 8rem;
+      }
+    }
+
+    .article .legal-table-title {
+      font-size: 1.375rem;
+    }
+
+    .legal-table-tall {
+      block-size: 6rem;
+    }
+
+    .legal-table-hint {
+      display: block;
+      color: var(--text-accent);
+      font-size: var(--ts-sm-fs);
+    }
+
+    .article .legal-table-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+
+      .legal-table-hint + & {
+        margin-block-start: 0.5rem;
+      }
+
+      li {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+
+        &::before {
+          content: "";
+          flex: none;
+          inline-size: 1rem;
+          block-size: 1rem;
+          border: var(--border-size-sm) solid var(--clr-gray-deep-stroke);
+          border-radius: 0.2rem;
+        }
+      }
+    }
+  }
+</style>
