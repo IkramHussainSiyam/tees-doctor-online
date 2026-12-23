@@ -14,12 +14,7 @@ import { getSupabaseAdmin } from "$/db/supabase";
 import { getPaymentJob, toAmount } from "./cashflows";
 
 export type PaymentState =
-  | "paid"
-  | "pending"
-  | "failed"
-  | "cancelled"
-  | "duplicate"
-  | "unknown";
+  "paid" | "pending" | "failed" | "cancelled" | "duplicate" | "unknown";
 
 type Attempt = {
   job_reference: string;
@@ -56,7 +51,9 @@ export async function settlePayment(
 
   const { data: attempt, error } = await db
     .from("payment_attempts")
-    .select("job_reference, consultation_id, user_id, amount_pence, order_details, status")
+    .select(
+      "job_reference, consultation_id, user_id, amount_pence, order_details, status",
+    )
     .eq("job_reference", jobReference)
     .maybeSingle<Attempt>();
 
@@ -90,7 +87,8 @@ export async function settlePayment(
   // We set the amount ourselves, but check what Cashflows actually holds.
   if (
     state === "paid" &&
-    (job.currency !== "GBP" || job.amountToCollect !== toAmount(attempt.amount_pence))
+    (job.currency !== "GBP" ||
+      job.amountToCollect !== toAmount(attempt.amount_pence))
   ) {
     console.error("[payments] amount mismatch", {
       jobReference,
@@ -136,7 +134,14 @@ export async function settlePayment(
     if (state === "paid") {
       await db
         .from("consultations")
-        .update({ status: "awaiting_identity", updated_at: now })
+        .update({
+          status: "awaiting_identity",
+          // What was paid for, if they changed it at checkout.
+          ...(attempt.order_details.product_option_id
+            ? { product_option_id: attempt.order_details.product_option_id }
+            : {}),
+          updated_at: now,
+        })
         .eq("id", consultationId)
         .eq("status", "awaiting_payment");
     }

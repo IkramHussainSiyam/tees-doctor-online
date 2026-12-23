@@ -6,12 +6,14 @@
  * where the HMAC is of "<t>.<raw body>" with the subscription's secret.
  * Unsigned, wrongly signed or stale requests are rejected.
  *
- * For now every event is stored in semble_events, so we can see what Semble
- * sends when a clinician approves or declines. Acting on events comes next.
+ * Every event is stored in semble_events. "patient.label.added" with the
+ * label "Online: Approved" or "Online: Declined" decides the patient's
+ * waiting consultation (see src/lib/semble/decisions.ts).
  *
  * Docs: https://docs.semble.io/docs/webhooks/guide/
  */
 import { getSupabaseAdmin } from "$/db/supabase";
+import { handleLabelAdded } from "$/lib/semble/decisions";
 import { hmacSha256Hex, timingSafeEqual } from "$/lib/security";
 import type { APIRoute } from "astro";
 import { SEMBLE_WEBHOOK_SECRET } from "astro:env/server";
@@ -43,11 +45,19 @@ export const POST: APIRoute = async ({ request }) => {
   );
 
   const age = Math.abs(Date.now() / 1000 - Number(timestamp));
-  if (!timestamp || !signature || !Number.isFinite(age) || age > TOLERANCE_SECONDS) {
+  if (
+    !timestamp ||
+    !signature ||
+    !Number.isFinite(age) ||
+    age > TOLERANCE_SECONDS
+  ) {
     return new Response("Invalid signature", { status: 401 });
   }
 
-  const expected = await hmacSha256Hex(SEMBLE_WEBHOOK_SECRET, `${timestamp}.${body}`);
+  const expected = await hmacSha256Hex(
+    SEMBLE_WEBHOOK_SECRET,
+    `${timestamp}.${body}`,
+  );
   if (!timingSafeEqual(expected, signature.toLowerCase())) {
     return new Response("Invalid signature", { status: 401 });
   }
@@ -87,6 +97,38 @@ export const POST: APIRoute = async ({ request }) => {
     // A 5xx makes Semble retry later, so the event isn't lost.
     console.error("[semble webhook] could not store event", error.message);
     return new Response("Could not store event", { status: 500 });
+  }
+
+  // A clinician's decision label: act on it, once.
+  if (event.eventType === "patient.label.added") {
+    const db = getSupabaseAdmin();
+    const { data: stored } = await db
+      .from("semble_events")
+      .select("processed_at")
+      .eq("event_id", event.eventId)
+      .single();
+    if (stored?.processed_at) return new Response(null, { status: 204 });
+
+    try {
+      const result = await handleLabelAdded(event.identifiers ?? {});
+      await db
+        .from("semble_events")
+        .update({
+          processed_at: new Date().toISOString(),
+          process_result: result,
+        })
+        .eq("event_id", event.eventId);
+      console.info("[semble webhook]", event.eventId, result);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error("[semble webhook] decision failed", event.eventId, message);
+      await db
+        .from("semble_events")
+        .update({ process_result: `failed: ${message.slice(0, 500)}` })
+        .eq("event_id", event.eventId);
+      // Semble retries, and the decision is safe to apply again.
+      return new Response("Could not apply decision", { status: 500 });
+    }
   }
 
   return new Response(null, { status: 204 });

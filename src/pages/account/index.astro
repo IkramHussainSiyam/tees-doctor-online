@@ -12,6 +12,7 @@ import Avatar from "$/components/ui/avatar/avatar";
 import Button from "$/components/ui/button/button";
 import BaseLayout from "$/layouts/BaseLayout.astro";
 import { avatarUrl, initialsFor } from "$/lib/account";
+import { checkSembleDecisions } from "$/lib/semble/decisions";
 import { actions } from "astro:actions";
 
 export const prerender = false;
@@ -28,6 +29,12 @@ const photoError = photoUpdate?.error?.message ?? photoRemove?.error?.message;
 const { user, supabase } = Astro.locals;
 if (!user) return Astro.redirect("/patient-login?next=/account");
 
+// Pick up a clinician's decision from Semble straight away, in case its
+// webhook hasn't arrived. Never blocks the page if Semble is down.
+await checkSembleDecisions({ userId: user.id }).catch((error) =>
+  console.error("[account] semble decisions", error),
+);
+
 // Row level security: these queries only return the patient's own rows.
 const [{ data: profile }, { data: consultations }] = await Promise.all([
   supabase
@@ -37,7 +44,7 @@ const [{ data: profile }, { data: consultations }] = await Promise.all([
     .maybeSingle(),
   supabase
     .from("consultations")
-    .select("id, reference, assessment_id, assessment_title, treatment_slug, status, created_at, orders(total_pence)")
+    .select("id, reference, assessment_id, assessment_title, treatment_slug, status, created_at, decision_note, orders(total_pence, product_name, payment_status)")
     .order("created_at", { ascending: false }),
 ]);
 
@@ -47,7 +54,7 @@ const STATUS: Record<string, { label: string; action?: string }> = {
   awaiting_payment: { label: "Waiting for payment", action: "Continue to payment" },
   awaiting_identity: { label: "Waiting for photo ID", action: "Upload photo ID" },
   submitted: { label: "With a clinician" },
-  approved: { label: "Approved" },
+  approved: { label: "Approved: being prepared" },
   declined: { label: "Not suitable online" },
   dispatched: { label: "Dispatched" },
 };
@@ -150,8 +157,28 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
                     <h3>{c.assessment_title}</h3>
                     <p class="account-meta">
                       {dateFormat.format(new Date(c.created_at))}
+                      {order && ` · ${order.product_name}`}
                       {order && ` · £${(order.total_pence / 100).toFixed(2)}`}
+                      {order?.payment_status === "refunded" && " (refunded)"}
                     </p>
+                    {c.status === "approved" && (
+                      <p class="account-decision">
+                        Good news: our clinician has approved your treatment.
+                        {order?.payment_status === "paid" &&
+                          ` Your payment of £${(order.total_pence / 100).toFixed(2)} has been received.`}{" "}
+                        Your medication is being prepared and we'll let you know when it's on its way.
+                      </p>
+                    )}
+                    {c.status === "declined" && (
+                      <p class="account-decision">
+                        {c.decision_note ??
+                          "Our clinician decided this treatment isn't suitable for you online."}{" "}
+                        {order?.payment_status === "refunded"
+                          ? "You've been refunded in full; it can take 3 to 5 working days to reach your account."
+                          : ""}{" "}
+                        Please speak to your GP, or call NHS 111 for advice.
+                      </p>
+                    )}
                   </div>
                   <div class="account-status">
                     <span data-status={c.status}>{status.label}</span>
@@ -338,6 +365,12 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     font-size: var(--fs-sm);
     font-weight: var(--fw-primary-semibold);
     color: var(--clr-green-eyebrow);
+  }
+
+  .account-decision {
+    margin-block-start: var(--sp-1);
+    max-inline-size: 60ch;
+    font-size: var(--fs-sm);
   }
 
   .account-meta {

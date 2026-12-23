@@ -43,7 +43,9 @@ const optionSchema = z.object({
 });
 
 const baseQuestion = {
-  id: z.string().regex(/^[a-z0-9-]+$/, "Use lower-case letters, numbers and dashes"),
+  id: z
+    .string()
+    .regex(/^[a-z0-9-]+$/, "Use lower-case letters, numbers and dashes"),
   section: z.string(),
   label: z.string(),
   help: z.string().optional(),
@@ -51,9 +53,7 @@ const baseQuestion = {
   body: z.string().optional(),
   required: z.boolean().default(true),
   // Only ask this question when an earlier answer matches.
-  showIf: z
-    .object({ question: z.string(), equals: answerMatch })
-    .optional(),
+  showIf: z.object({ question: z.string(), equals: answerMatch }).optional(),
   // Ask for more detail in a text box when the answer matches.
   followUp: z
     .object({
@@ -105,8 +105,26 @@ export const assessmentSchema = z.object({
     medicines: z.string(),
   }),
   order: z.object({
+    // Used when the assessment has no `options`.
     productName: z.string(),
     pricePence: pence,
+    // Medicine options the patient picks from: product (brand or form),
+    // strength and pack. Each combination has its own price. Shown as three
+    // dropdowns on the treatment page and in the order step.
+    options: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          product: z.string(),
+          strength: z.string(),
+          pack: z.string(),
+          pricePence: pence,
+        }),
+      )
+      .refine((list) => new Set(list.map((o) => o.id)).size === list.length, {
+        message: "Option ids must be unique",
+      })
+      .optional(),
     deliveryOptions: z
       .array(
         z.object({

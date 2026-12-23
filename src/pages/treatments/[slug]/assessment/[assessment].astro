@@ -7,6 +7,7 @@
  *   ?consultation=<id>  carry on from payment or photo ID
  *   &payment=<state>    back from Cashflows without paying (failed,
  *                       cancelled, pending): shown on the order step
+ *   ?option=<id>        medicine option chosen on the treatment page
  */
 import AssessmentFlow, {
   type AssessmentFlowProps,
@@ -18,6 +19,7 @@ import Container from "$/components/structure/container/container";
 import Section from "$/components/structure/section/section";
 import { getSupabaseAdmin } from "$/db/supabase";
 import BaseLayout from "$/layouts/BaseLayout.astro";
+import { findOption } from "$/lib/assessment/options";
 import { getEntry } from "astro:content";
 import { marked } from "marked";
 
@@ -56,11 +58,12 @@ if (user) {
 
 // Resuming: row level security means this only finds the patient's own.
 let resume: AssessmentFlowProps["resume"] = null;
+let resumedOptionId: string | null = null;
 const consultationId = Astro.url.searchParams.get("consultation");
 if (consultationId && user) {
   const { data } = await supabase
     .from("consultations")
-    .select("id, reference, status, assessment_id")
+    .select("id, reference, status, assessment_id, product_option_id")
     .eq("id", consultationId)
     .maybeSingle();
 
@@ -70,6 +73,7 @@ if (consultationId && user) {
   };
 
   if (data && data.assessment_id === entry.id) {
+    resumedOptionId = data.product_option_id;
     const step = stepFor[data.status] ?? "submitted";
     resume = { consultationId: data.id, reference: data.reference, step };
 
@@ -109,6 +113,12 @@ if (consultationId && user) {
   }
 }
 
+// The medicine option: chosen on the treatment page (?option=), or saved on
+// the consultation being resumed. Unknown ids are ignored.
+const selectedOptionId =
+  findOption(entry.data.order, resumedOptionId ?? Astro.url.searchParams.get("option"))?.id ??
+  null;
+
 // Question bodies are Markdown in the content file: convert them here so the
 // browser doesn't need a Markdown parser.
 const bodies: Record<string, string> = {};
@@ -141,6 +151,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
         bodies={bodies}
         user={flowUser}
         resume={resume}
+        selectedOptionId={selectedOptionId}
       />
     </Container>
   </Section>

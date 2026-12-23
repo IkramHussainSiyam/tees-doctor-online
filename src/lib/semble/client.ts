@@ -193,3 +193,44 @@ export async function uploadPatientDocument(
 
   return document.id;
 }
+
+// ---------------------------------------------------------------------------
+// Patient labels (the clinician's decision, see lib/consultations/decision.ts)
+// ---------------------------------------------------------------------------
+
+/** A label on a patient: `id` is this patient's copy, `referenceId` the label. */
+export type PatientLabel = {
+  id: string;
+  referenceId: string;
+  text: string | null;
+};
+
+export async function getPatientLabels(patientId: string) {
+  const data = await sembleRequest<{
+    patient: { labels: PatientLabel[] | null } | null;
+  }>(
+    `query PatientLabels($id: ID!) {
+      patient(id: $id) { labels { id referenceId text } }
+    }`,
+    { id: patientId },
+  );
+  return data.patient?.labels ?? [];
+}
+
+export async function removePatientLabel(
+  patientId: string,
+  patientLabelId: string,
+) {
+  const data = await sembleRequest<{
+    removePatientLabel: { data: { id: string } | null; error: string | null };
+  }>(
+    `mutation RemovePatientLabel($patientId: ID!, $labelId: ID!) {
+      removePatientLabel(patientId: $patientId, labelId: $labelId) {
+        data { id }
+        error
+      }
+    }`,
+    { patientId, labelId: patientLabelId },
+  );
+  return unwrap(data.removePatientLabel, "removePatientLabel");
+}

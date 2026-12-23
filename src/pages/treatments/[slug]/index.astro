@@ -17,6 +17,7 @@ import Container from "$/components/structure/container/container";
 import ContentWrap from "$/components/structure/content-wrap/content-wrap";
 import Grid from "$/components/structure/grid/grid";
 import HStack from "$/components/structure/h-stack/h-stack";
+import Badge from "$/components/ui/badge/badge";
 import Layout from "$/components/structure/layout/layout";
 import Section from "$/components/structure/section/section";
 import Eyebrow from "$/components/typography/eyebrow/eyebrow";
@@ -26,7 +27,7 @@ import Button from "$/components/ui/button/button";
 import BaseLayout from "$/layouts/BaseLayout.astro";
 import type { GetStaticPaths } from "astro";
 import { getImage } from "astro:assets";
-import { getCollection } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 
 const optImage = await getImage({
   src: homeHeroImage,
@@ -65,6 +66,28 @@ const {
   deliveryOptions,
   faq,
 } = treatmentSingle.data;
+
+// Each option card's assessment, for its medicine dropdowns and price.
+const optionCards = await Promise.all(
+  (treatmentOptions?.cards ?? []).map(async (card) => {
+    const entry = card.assessment
+      ? await getEntry("assessments", card.assessment.id)
+      : undefined;
+    return {
+      card,
+      assessment: entry
+        ? {
+            id: entry.id,
+            href: `/treatments/${entry.data.treatment.id}/assessment/${entry.id}`,
+            options: entry.data.order.options ?? [],
+            order: entry.data.order,
+          }
+        : undefined,
+    };
+  }),
+);
+// Filter buttons: one per card category, when there is more than one.
+const optionCategories = [...new Set(optionCards.map(({ card }) => card.category))];
 
 const filteredTreatmentList = treatmentList.filter(
   (v) => v.data.category === category && v.data.title !== title,
@@ -153,15 +176,34 @@ const hasfilteredTreatmentItems = filteredTreatmentList.length > 0;
   {treatmentOptions && (
     <Section spaceTop="siteMargin">
       <Container>
-        <ContentWrap>
-          <Eyebrow>{treatmentOptions.eyebrow}</Eyebrow>
-          <Text tag="h2" textStyle="h2" maxWidth={18}>
-            {treatmentOptions.title}
-          </Text>
-          <Text tag="p" textStyle="md" maxWidth={60}>
-            {treatmentOptions.description}
-          </Text>
-        </ContentWrap>
+        <div class="treatment-options-head">
+          <ContentWrap>
+            <Eyebrow>{treatmentOptions.eyebrow}</Eyebrow>
+            <Text tag="h2" textStyle="h2" maxWidth={18}>
+              {treatmentOptions.title}
+            </Text>
+            <Text tag="p" textStyle="md" maxWidth={60}>
+              {treatmentOptions.description}
+            </Text>
+          </ContentWrap>
+
+          {optionCategories.length > 1 && (
+            <HStack variant="button-wrap" className="treatment-options-filter">
+              {["All", ...optionCategories].map((label) => (
+                <Badge
+                  tag="button"
+                  type="button"
+                  variant="secondary"
+                  data-option-filter={label === "All" ? "" : label}
+                  data-state={label === "All" ? "active" : undefined}
+                  aria-pressed={label === "All" ? "true" : "false"}
+                >
+                  {label}
+                </Badge>
+              ))}
+            </HStack>
+          )}
+        </div>
 
         <Grid
           variant="columns"
@@ -171,14 +213,16 @@ const hasfilteredTreatmentItems = filteredTreatmentList.length > 0;
             md: 1,
           }}
         >
-          {treatmentOptions.cards.map((card) => (
+          {optionCards.map(({ card, assessment }) => (
             <TreatmentOptionCard
               title={card.title}
               strength={card.titleBracket}
               description={card.description}
+              list={card.list}
               buttonText={card.buttonText}
               buttonLink={card.buttonLink}
               category={card.category}
+              assessment={assessment}
               alt={card.title}
               {...card.image}
             />
@@ -331,3 +375,37 @@ const hasfilteredTreatmentItems = filteredTreatmentList.length > 0;
 
   <SectionCtaPrimary />
 </BaseLayout>
+
+<script>
+  // Option card filters: show only cards of the chosen category.
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-option-filter]");
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const category = button.dataset.optionFilter ?? "";
+      buttons.forEach((b) => {
+        const active = b === button;
+        b.dataset.state = active ? "active" : "";
+        b.setAttribute("aria-pressed", String(active));
+      });
+      document
+        .querySelectorAll<HTMLElement>(".treatment-option-card[data-category]")
+        .forEach((card) => {
+          card.hidden = Boolean(category) && card.dataset.category !== category;
+        });
+    });
+  });
+</script>
+
+<style>
+  .treatment-options-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--sp-5);
+  }
+
+  .treatment-option-card[hidden] {
+    display: none;
+  }
+</style>

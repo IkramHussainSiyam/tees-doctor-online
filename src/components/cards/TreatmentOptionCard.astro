@@ -1,7 +1,20 @@
 ---
+/**
+ * A treatment option on a treatment page. When its assessment has medicine
+ * options, it shows product / strength / pack dropdowns, the price and a
+ * "Get Started" link that opens the assessment with that choice.
+ * Otherwise it shows a plain button, as before.
+ */
+import {
+  OptionPickerCard,
+  formatPence,
+} from "$/components/assessment/OptionPicker";
+import IconCheckCircle from "$/components/icons/IconCheckCircle.astro";
+import List from "$/components/typography/list/list";
 import Text from "$/components/typography/text/text";
 import Badge from "$/components/ui/badge/badge";
 import Button from "$/components/ui/button/button";
+import { fromPrice, type ProductOption } from "$/lib/assessment/options";
 import Img, { type ImgProps } from "../media/img/img";
 
 type Props = ImgProps & {
@@ -9,8 +22,16 @@ type Props = ImgProps & {
   strength?: string;
   category: string;
   description: string;
+  list?: string[];
   buttonText: string;
   buttonLink: string;
+  /** From the card's assessment, when it has any. */
+  assessment?: {
+    id: string;
+    href: string;
+    options: ProductOption[];
+    order: Parameters<typeof fromPrice>[0];
+  };
 };
 
 const {
@@ -18,13 +39,17 @@ const {
   strength,
   category,
   description,
+  list,
   buttonText,
   buttonLink,
+  assessment,
   ...imageProps
 } = Astro.props;
+
+const options = assessment?.options ?? [];
 ---
 
-<article class="treatment-option-card | card">
+<article class="treatment-option-card | card" data-category={category}>
   <div class="treatment-option-pack">
     <Img imageFit="contain" variant="auto" radius="none" {...imageProps} />
   </div>
@@ -46,10 +71,42 @@ const {
     {description}
   </Text>
 
-  <Button href={buttonLink} className="mbs-4">
-    {buttonText}
-    <Button.Icon />
-  </Button>
+  {
+    list && list.length > 0 && (
+      <List>
+        {list.map((item) => (
+          <List.Item>
+            <List.Icon>
+              <IconCheckCircle />
+            </List.Icon>
+            {item}
+          </List.Item>
+        ))}
+      </List>
+    )
+  }
+
+  {
+    assessment && options.length > 0 ? (
+      <OptionPickerCard
+        client:visible
+        options={options}
+        assessmentHref={assessment.href}
+        assessmentId={assessment.id}
+        buttonText={buttonText}
+      />
+    ) : (
+      <div class="treatment-option-footer">
+        <Button href={buttonLink}>
+          {buttonText}
+          <Button.Icon />
+        </Button>
+        {assessment && (
+          <p class="treatment-option-price">{formatPence(fromPrice(assessment.order))}</p>
+        )}
+      </div>
+    )
+  }
 </article>
 
 <style is:global>
@@ -74,6 +131,23 @@ const {
       font-size: 0.65em;
       font-weight: var(--fw-primary-regular);
       white-space: nowrap;
+    }
+
+    .treatment-option-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--sp-3);
+      margin-block-start: var(--sp-4);
+    }
+
+    .treatment-option-price {
+      margin: 0;
+      font-family: var(--ff-heading);
+      font-size: var(--fs-h4);
+      line-height: 1;
+      color: var(--text-brand);
     }
   }
 </style>

@@ -668,3 +668,45 @@
     margin-block-start: 0.3em;
   }
 }
+
+/* The medicine chosen on the treatment page */
+.assessment-selected {
+  display: grid;
+  gap: var(--sp-2);
+  margin-block-end: var(--sp-5);
+  padding: var(--sp-4) var(--sp-5);
+  background-color: var(--clr-green-lighter);
+  border: var(--border-size-sm) solid
+    color-mix(in srgb, var(--text-brand) 35%, transparent);
+  border-radius: var(--radius-xs);
+
+  p {
+    margin: 0;
+  }
+}
+
+.assessment-selected-eyebrow {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-primary-semibold);
+  color: var(--clr-green-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.assessment-selected-name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: var(--fs-h6);
+
+  span {
+    color: var(--text-brand);
+    font-weight: var(--fw-primary-semibold);
+  }
+}
+
+.assessment-selected-text {
+  font-size: var(--fs-sm);
+  color: var(--text-accent);
+}

@@ -15,6 +15,7 @@ export type CashflowsPayment = {
   reference: string;
   status: string; // Pending, Paid, Cancelled, ...
   amountToCollect: string;
+  refunds?: { reference: string; status: string; amountToRefund: string }[];
 };
 
 export type CashflowsJob = {
@@ -34,15 +35,26 @@ function credentials() {
       "CASHFLOWS_CONFIGURATION_ID and CASHFLOWS_API_KEY must be set.",
     );
   }
-  return { configurationId: CASHFLOWS_CONFIGURATION_ID, apiKey: CASHFLOWS_API_KEY };
+  return {
+    configurationId: CASHFLOWS_CONFIGURATION_ID,
+    apiKey: CASHFLOWS_API_KEY,
+  };
 }
 
 async function sha512Hex(text: string) {
-  const digest = await crypto.subtle.digest("SHA-512", new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  const digest = await crypto.subtle.digest(
+    "SHA-512",
+    new TextEncoder().encode(text),
+  );
+  return Array.from(new Uint8Array(digest), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
 }
 
-async function request<T>(path: string, body?: unknown): Promise<{ data: T; links?: Record<string, { url: string }> }> {
+async function request<T>(
+  path: string,
+  body?: unknown,
+): Promise<{ data: T; links?: Record<string, { url: string }> }> {
   const { configurationId, apiKey } = credentials();
   const payload = body === undefined ? undefined : JSON.stringify(body);
 
@@ -60,7 +72,9 @@ async function request<T>(path: string, body?: unknown): Promise<{ data: T; link
   const text = await response.text();
   if (!response.ok) {
     // The body explains what was wrong; it never contains card details.
-    throw new CashflowsError(`Cashflows ${response.status}: ${text.slice(0, 500)}`);
+    throw new CashflowsError(
+      `Cashflows ${response.status}: ${text.slice(0, 500)}`,
+    );
   }
   return JSON.parse(text);
 }
@@ -90,35 +104,39 @@ export async function createPaymentJob(input: {
     return url.href;
   };
 
-  const { data, links } = await request<CashflowsJob>("/api/gateway/payment-jobs", {
-    amountToCollect: toAmount(input.amountPence),
-    currency: "GBP",
-    locale: "en_GB",
-    customerEmail: input.email,
-    customerName: input.name,
-    order: {
-      orderNumber: input.orderNumber,
-      billingIdentity: { emailAddress: input.email },
-      shippingAddress: {
-        firstName: input.shipping.firstName,
-        lastName: input.shipping.lastName,
-        addressLine1: input.shipping.line1,
-        addressLine2: input.shipping.line2,
-        city: input.shipping.city,
-        zipCode: input.shipping.postcode,
-        countryIso3166Alpha2: "GB",
-        phoneNumber1: input.shipping.phone,
+  const { data, links } = await request<CashflowsJob>(
+    "/api/gateway/payment-jobs",
+    {
+      amountToCollect: toAmount(input.amountPence),
+      currency: "GBP",
+      locale: "en_GB",
+      customerEmail: input.email,
+      customerName: input.name,
+      order: {
+        orderNumber: input.orderNumber,
+        billingIdentity: { emailAddress: input.email },
+        shippingAddress: {
+          firstName: input.shipping.firstName,
+          lastName: input.shipping.lastName,
+          addressLine1: input.shipping.line1,
+          addressLine2: input.shipping.line2,
+          city: input.shipping.city,
+          zipCode: input.shipping.postcode,
+          countryIso3166Alpha2: "GB",
+          phoneNumber1: input.shipping.phone,
+        },
+      },
+      parameters: {
+        returnUrlSuccess: returnUrl("success"),
+        returnUrlFailed: returnUrl("failed"),
+        returnUrlCancelled: returnUrl("cancelled"),
       },
     },
-    parameters: {
-      returnUrlSuccess: returnUrl("success"),
-      returnUrlFailed: returnUrl("failed"),
-      returnUrlCancelled: returnUrl("cancelled"),
-    },
-  });
+  );
 
   const checkoutUrl = links?.action?.url;
-  if (!checkoutUrl) throw new CashflowsError("Cashflows did not return a checkout page.");
+  if (!checkoutUrl)
+    throw new CashflowsError("Cashflows did not return a checkout page.");
 
   return {
     jobReference: data.reference,
@@ -131,6 +149,55 @@ export async function getPaymentJob(jobReference: string) {
   if (!/^\d{6,30}$/.test(jobReference)) {
     throw new CashflowsError("Not a Cashflows payment job reference.");
   }
-  const { data } = await request<CashflowsJob>(`/api/gateway/payment-jobs/${jobReference}`);
+  const { data } = await request<CashflowsJob>(
+    `/api/gateway/payment-jobs/${jobReference}`,
+  );
   return data;
+}
+
+/**
+ * Refund a payment in full or in part. Checked against Cashflows' test
+ * environment: their docs say PATCH, but the call is a POST with
+ * amountToRefund and currency, and it completes immediately.
+ *
+ * Safe to repeat: a payment already fully refunded counts as done (Cashflows
+ * answers 406 PaymentAlreadyFullyRefunded), so a retry never pays out twice.
+ */
+export async function refundPayment(input: {
+  jobReference: string;
+  paymentReference: string;
+  amountPence: number;
+}) {
+  if (
+    !/^\d{6,30}$/.test(input.jobReference) ||
+    !/^\d{6,30}$/.test(input.paymentReference)
+  ) {
+    throw new CashflowsError("Not a Cashflows payment reference.");
+  }
+  try {
+    const { data } = await request<{ reference: string; status: string }>(
+      `/api/gateway/payment-jobs/${input.jobReference}/payments/${input.paymentReference}/refunds`,
+      { amountToRefund: toAmount(input.amountPence), currency: "GBP" },
+    );
+    if (data.status !== "Completed") {
+      throw new CashflowsError(`Refund ${data.reference} is ${data.status}`);
+    }
+    return { refundReference: data.reference, alreadyRefunded: false };
+  } catch (error) {
+    if (
+      error instanceof CashflowsError &&
+      error.message.includes("PaymentAlreadyFullyRefunded")
+    ) {
+      const job = await getPaymentJob(input.jobReference);
+      const payment = job.payments.find(
+        (p) => p.reference === input.paymentReference,
+      );
+      const refund = payment?.refunds?.find((r) => r.status === "Completed");
+      return {
+        refundReference: refund?.reference ?? null,
+        alreadyRefunded: true,
+      };
+    }
+    throw error;
+  }
 }

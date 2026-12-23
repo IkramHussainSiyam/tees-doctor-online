@@ -64,7 +64,9 @@ async function loadConsultation(consultationId: string) {
   return { consultation, profile, order, email };
 }
 
-export async function buildPayload(consultationId: string): Promise<SemblePayload> {
+export async function buildPayload(
+  consultationId: string,
+): Promise<SemblePayload> {
   const { consultation, profile, order, email } =
     await loadConsultation(consultationId);
 
@@ -111,6 +113,16 @@ export async function buildPayload(consultationId: string): Promise<SemblePayloa
           ? `Payment: Cashflows, payment job ${order.payment_job_reference} (payment ${order.payment_reference ?? "-"})`
           : `Payment: ${order.payment_provider}, ref ${order.payment_reference ?? "-"}`,
         `Deliver to: ${[address.line1, address.line2, address.city, address.postcode].filter(Boolean).join(", ")}`,
+      ].join("\n"),
+    },
+    {
+      sectionTitle: "Clinician decision",
+      question: "How to record your decision",
+      answer: [
+        `Requested: ${order.product_name}`,
+        'Approve: add the label "Online: Approved" to this patient. The payment is kept and the order goes ahead.',
+        'Decline: add the label "Online: Declined". The patient is refunded in full automatically and told treatment online is not suitable.',
+        "The website removes the label once it has applied the decision. If the patient has more than one consultation waiting, decide the oldest first.",
       ].join("\n"),
     },
     {

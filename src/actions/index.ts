@@ -19,6 +19,7 @@ import {
   snapshotAnswers,
   type Answers,
 } from "$/lib/assessment/engine";
+import { findOption, orderLine } from "$/lib/assessment/options";
 import { createPaymentJob } from "$/lib/payments/cashflows";
 import { settleOpenAttempts } from "$/lib/payments/settle";
 import { syncConsultation } from "$/lib/semble/sync";
@@ -358,6 +359,8 @@ export const server = {
       input: z.object({
         assessmentId: z.string(),
         answers: answersSchema,
+        // The medicine option chosen on the treatment page, if any.
+        optionId: z.string().max(80).optional(),
         // Required when the patient is not signed in yet.
         details: z
           .object({
@@ -374,7 +377,10 @@ export const server = {
           })
           .optional(),
       }),
-      handler: async ({ assessmentId, answers, details }, context) => {
+      handler: async (
+        { assessmentId, answers, optionId, details },
+        context,
+      ) => {
         const entry = await loadAssessment(assessmentId);
         const assessment = entry.data;
 
@@ -495,6 +501,9 @@ export const server = {
               snapshot: snapshotAnswers(assessment, clean),
             },
             flags: outcome.flags,
+            // Unknown ids are dropped: the patient picks again at checkout.
+            product_option_id:
+              findOption(assessment.order, optionId)?.id ?? null,
           })
           .select("id, reference")
           .single();
@@ -522,6 +531,8 @@ export const server = {
     checkout: defineAction({
       input: z.object({
         consultationId: z.uuid(),
+        // Required when the assessment has medicine options.
+        optionId: z.string().max(80).optional(),
         deliveryMethod: z.string(),
         address: z.object({
           line1: z.string().trim().min(1).max(200),
@@ -567,6 +578,16 @@ export const server = {
             message: "Please choose a delivery method.",
           });
         }
+        const line = orderLine(
+          order,
+          input.optionId ?? consultation.product_option_id,
+        );
+        if (!line) {
+          throw new ActionError({
+            code: "BAD_REQUEST",
+            message: "Please choose your treatment.",
+          });
+        }
 
         const db = getSupabaseAdmin();
         const { data: profile } = await db
@@ -575,7 +596,7 @@ export const server = {
           .eq("id", user.id)
           .single();
 
-        const total = order.pricePence + delivery.pricePence;
+        const total = line.pricePence + delivery.pricePence;
         // Cashflows refuses a repeated order number, so each attempt gets
         // its own: TOD-1003-LZ4K2A.
         const orderNumber = `${consultation.reference}-${Date.now().toString(36).toUpperCase()}`;
@@ -619,8 +640,9 @@ export const server = {
           order_number: orderNumber,
           amount_pence: total,
           order_details: {
-            product_name: order.productName,
-            product_price_pence: order.pricePence,
+            product_name: line.name,
+            product_price_pence: line.pricePence,
+            product_option_id: line.optionId,
             delivery_method: delivery.label,
             delivery_price_pence: delivery.pricePence,
             total_pence: total,

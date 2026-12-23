@@ -51,8 +51,13 @@ const treatments = defineCollection({
               title: z.string(),
               titleBracket: z.string().optional(), // e.g. "(Most Popular)"
               description: z.string(),
+              // Short benefit points, shown with check marks.
+              list: z.array(z.string()).optional(),
               buttonText: z.string(),
               buttonLink: z.string(),
+              // The assessment this card starts. When it has medicine
+              // options, the card shows dropdowns and the price.
+              assessment: reference("assessments").optional(),
             }),
           ),
         })

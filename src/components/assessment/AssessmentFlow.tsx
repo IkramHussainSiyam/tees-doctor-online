@@ -21,6 +21,14 @@ import {
 import type { AssessmentData, Question } from "$/lib/assessment/schema";
 import { actions, isInputError } from "astro:actions";
 import { CircleCheck, Lock, TriangleAlert } from "lucide-react";
+import {
+  findOption,
+  hasOptions,
+  optionName,
+  orderLine,
+} from "$/lib/assessment/options";
+import type { ProductOption } from "$/lib/assessment/options";
+import OptionPicker, { optionStorageKey } from "./OptionPicker";
 import { useEffect, useMemo, useRef, useState, type SubmitEvent } from "react";
 // Field styles (.form-field) come from the shared form component.
 import "$/components/ui/form/form.css";
@@ -59,6 +67,8 @@ export type AssessmentFlowProps = {
     // What they chose on their last payment attempt.
     orderDefaults?: OrderDefaults;
   } | null;
+  // Medicine option chosen on the treatment page or saved on the consultation.
+  selectedOptionId?: string | null;
 };
 
 type PaymentNotice = "failed" | "cancelled" | "pending";
@@ -69,14 +79,42 @@ type OrderDefaults = {
 };
 
 const PAYMENT_NOTICES: Record<PaymentNotice, string> = {
-  failed: "Your payment didn't go through and you have not been charged. Please check your card details and try again, or use another card.",
-  cancelled: "You cancelled the payment and have not been charged. You can try again when you're ready.",
-  pending: "We're still waiting for the payment provider to confirm your payment. Please wait a minute and refresh this page before trying again, so you aren't charged twice.",
+  failed:
+    "Your payment didn't go through and you have not been charged. Please check your card details and try again, or use another card.",
+  cancelled:
+    "You cancelled the payment and have not been charged. You can try again when you're ready.",
+  pending:
+    "We're still waiting for the payment provider to confirm your payment. Please wait a minute and refresh this page before trying again, so you aren't charged twice.",
 };
 
 type Saved = { answers: Answers; step: Step; index: number };
 
 const formatPence = (pence: number) => `£${(pence / 100).toFixed(2)}`;
+
+/** What happens to the payment: charged now, refunded if declined. */
+const PAYMENT_TERMS =
+  "Your card is charged when you place your order. If our clinician decides this treatment isn't suitable for you, you'll get a full refund automatically.";
+
+/** The medicine chosen on the treatment page, shown before the questions. */
+function SelectedTreatment({ option }: { option: ProductOption }) {
+  return (
+    <section
+      className="assessment-selected"
+      aria-label="Your selected treatment"
+    >
+      <p className="assessment-selected-eyebrow">Your selected treatment</p>
+      <p className="assessment-selected-name">
+        <strong>{optionName(option)}</strong>
+        <span>{formatPence(option.pricePence)}</span>
+      </p>
+      <p className="assessment-selected-text">
+        You still need to complete this assessment, even if you've used this
+        treatment before: the law requires a clinician to review it each time.
+        You can change the strength or pack size when you order. {PAYMENT_TERMS}
+      </p>
+    </section>
+  );
+}
 
 const TRACKER = [
   { label: "Consultation", steps: ["intro", "question", "stop"] },
@@ -92,8 +130,23 @@ export default function AssessmentFlow({
   bodies,
   user,
   resume,
+  selectedOptionId = null,
 }: AssessmentFlowProps) {
   const storageKey = `assessment:${assessmentId}`;
+  const [optionId, setOptionId] = useState<string | null>(selectedOptionId);
+  const selectedOption = findOption(assessment.order, optionId);
+
+  // Chosen on the treatment page but the link lost it (e.g. typed URL):
+  // use what the browser remembered, if it's still a valid option.
+  useEffect(() => {
+    if (selectedOptionId) return;
+    try {
+      const saved = sessionStorage.getItem(optionStorageKey(assessmentId));
+      if (findOption(assessment.order, saved)) setOptionId(saved);
+    } catch {
+      // Storage unavailable: they can choose in the order step.
+    }
+  }, [assessment.order, assessmentId, selectedOptionId]);
 
   const [step, setStep] = useState<Step>(resume?.step ?? "intro");
   const [index, setIndex] = useState(0);
@@ -223,6 +276,7 @@ export default function AssessmentFlow({
     const { data, error } = await actions.assessment.submit({
       assessmentId,
       answers,
+      optionId: optionId ?? undefined,
       details: {
         firstName: get("firstName"),
         lastName: get("lastName"),
@@ -258,6 +312,7 @@ export default function AssessmentFlow({
     setError(null);
     const { data, error } = await actions.order.checkout({
       consultationId,
+      optionId: get("option") || optionId || undefined,
       deliveryMethod: get("delivery"),
       address: {
         line1: get("line1"),
@@ -323,7 +378,12 @@ export default function AssessmentFlow({
         <Text tag="h1" textStyle="h1" maxWidth={20}>
           {titles[step] ?? assessment.title}
         </Text>
-        <Text tag="p" textStyle="sm" maxWidth={65} className="text-color-accent">
+        <Text
+          tag="p"
+          textStyle="sm"
+          maxWidth={65}
+          className="text-color-accent"
+        >
           {step === "submitted"
             ? "A clinician will review it. Here is what happens next."
             : assessment.summary}
@@ -343,6 +403,7 @@ export default function AssessmentFlow({
             <Intro
               headingRef={headingRef}
               assessment={assessment}
+              selected={selectedOption}
               onStart={() => {
                 setIndex(0);
                 go("question");
@@ -387,6 +448,8 @@ export default function AssessmentFlow({
 
           {step === "order" && (
             <OrderScreen
+              optionId={optionId}
+              onOptionChange={setOptionId}
               notice={resume?.payment}
               defaults={resume?.orderDefaults}
               headingRef={headingRef}
@@ -413,7 +476,7 @@ export default function AssessmentFlow({
 
         <aside className="assessment-aside" aria-label="Important information">
           {step === "order" ? (
-            <OrderSummary assessment={assessment} />
+            <OrderSummary assessment={assessment} optionId={optionId} />
           ) : (
             <InfoCard
               tone="green"
@@ -495,9 +558,16 @@ function InfoCard({
   );
 }
 
-function OrderSummary({ assessment }: { assessment: AssessmentData }) {
+function OrderSummary({
+  assessment,
+  optionId,
+}: {
+  assessment: AssessmentData;
+  optionId: string | null;
+}) {
   const { order } = assessment;
   const cheapest = Math.min(...order.deliveryOptions.map((d) => d.pricePence));
+  const line = orderLine(order, optionId);
   return (
     <section className="assessment-info" data-tone="green">
       <h2 className="assessment-info-title">
@@ -507,19 +577,18 @@ function OrderSummary({ assessment }: { assessment: AssessmentData }) {
         Order summary
       </h2>
       <dl className="assessment-summary">
-        <div>
-          <dt>{order.productName}</dt>
-          <dd>{formatPence(order.pricePence)}</dd>
-        </div>
+        {line && (
+          <div>
+            <dt>{line.name}</dt>
+            <dd>{formatPence(line.pricePence)}</dd>
+          </div>
+        )}
         <div>
           <dt>Delivery</dt>
           <dd>from {formatPence(cheapest)}</dd>
         </div>
       </dl>
-      <p>
-        Payment is taken now. A clinician then reviews your answers. [Refund
-        wording to be confirmed with the client]
-      </p>
+      <p>{PAYMENT_TERMS}</p>
     </section>
   );
 }
@@ -527,10 +596,12 @@ function OrderSummary({ assessment }: { assessment: AssessmentData }) {
 function Intro({
   headingRef,
   assessment,
+  selected,
   onStart,
 }: {
   headingRef: HeadingRef;
   assessment: AssessmentData;
+  selected?: ProductOption;
   onStart: () => void;
 }) {
   return (
@@ -538,6 +609,7 @@ function Intro({
       <h2 ref={headingRef} tabIndex={-1} className="assessment-heading-lg">
         Before you start
       </h2>
+      {selected && <SelectedTreatment option={selected} />}
       <ul className="assessment-checklist" role="list">
         {assessment.intro.steps.map((item) => (
           <li key={item}>
@@ -725,7 +797,10 @@ function QuestionScreen({
               maxLength={2000}
               value={answer?.details ?? ""}
               onChange={(e) =>
-                onChange({ value: answer?.value ?? "", details: e.target.value })
+                onChange({
+                  value: answer?.value ?? "",
+                  details: e.target.value,
+                })
               }
             />
           </div>
@@ -766,7 +841,9 @@ function StopScreen({
         <TriangleAlert aria-hidden="true" />
       </span>
       <h2 ref={headingRef} tabIndex={-1} className="assessment-heading-lg">
-        {isRedirect ? "This treatment isn't right for you" : "We can't treat this online"}
+        {isRedirect
+          ? "This treatment isn't right for you"
+          : "We can't treat this online"}
       </h2>
       <p className="assessment-text">{rule.message}</p>
 
@@ -792,13 +869,17 @@ function StopScreen({
       <div className="assessment-note">
         <h3>You have not been charged</h3>
         <p>
-          We have not saved your answers or a prescription request. You can
-          come back and start another assessment at any time.
+          We have not saved your answers or a prescription request. You can come
+          back and start another assessment at any time.
         </p>
       </div>
 
       <div className="assessment-actions">
-        <Button variant="secondary" className="assessment-back" href="/treatments">
+        <Button
+          variant="secondary"
+          className="assessment-back"
+          href="/treatments"
+        >
           Back to treatments
         </Button>
         {rule.action === "redirect" ? (
@@ -861,24 +942,74 @@ function DetailsScreen({
 
       <div className="assessment-fields">
         <div className="assessment-row">
-          <Field label="First name" name="firstName" autoComplete="given-name" defaultValue={profile?.firstName} />
-          <Field label="Surname" name="lastName" autoComplete="family-name" defaultValue={profile?.lastName} />
+          <Field
+            label="First name"
+            name="firstName"
+            autoComplete="given-name"
+            defaultValue={profile?.firstName}
+          />
+          <Field
+            label="Surname"
+            name="lastName"
+            autoComplete="family-name"
+            defaultValue={profile?.lastName}
+          />
         </div>
 
         <fieldset className="assessment-dob">
           <legend className="form-field-label">Date of birth</legend>
           <div className="assessment-row" data-cols="3">
-            <Field label="Day" name="dob-day" placeholder="DD" inputMode="numeric" maxLength={2} pattern="\d{1,2}" autoComplete="bday-day" defaultValue={day} />
-            <Field label="Month" name="dob-month" placeholder="MM" inputMode="numeric" maxLength={2} pattern="\d{1,2}" autoComplete="bday-month" defaultValue={month} />
-            <Field label="Year" name="dob-year" placeholder="YYYY" inputMode="numeric" maxLength={4} pattern="\d{4}" autoComplete="bday-year" defaultValue={year} />
+            <Field
+              label="Day"
+              name="dob-day"
+              placeholder="DD"
+              inputMode="numeric"
+              maxLength={2}
+              pattern="\d{1,2}"
+              autoComplete="bday-day"
+              defaultValue={day}
+            />
+            <Field
+              label="Month"
+              name="dob-month"
+              placeholder="MM"
+              inputMode="numeric"
+              maxLength={2}
+              pattern="\d{1,2}"
+              autoComplete="bday-month"
+              defaultValue={month}
+            />
+            <Field
+              label="Year"
+              name="dob-year"
+              placeholder="YYYY"
+              inputMode="numeric"
+              maxLength={4}
+              pattern="\d{4}"
+              autoComplete="bday-year"
+              defaultValue={year}
+            />
           </div>
         </fieldset>
 
-        <Field label="Mobile number" name="phone" type="tel" placeholder="07123 456789" autoComplete="tel" defaultValue={profile?.phone} />
+        <Field
+          label="Mobile number"
+          name="phone"
+          type="tel"
+          placeholder="07123 456789"
+          autoComplete="tel"
+          defaultValue={profile?.phone}
+        />
 
         {!user && (
           <>
-            <Field label="Email address" name="email" type="email" placeholder="name@example.com" autoComplete="email" />
+            <Field
+              label="Email address"
+              name="email"
+              type="email"
+              placeholder="name@example.com"
+              autoComplete="email"
+            />
             <Field
               label="Create a password"
               name="password"
@@ -894,8 +1025,10 @@ function DetailsScreen({
           <input type="checkbox" name="agreeTerms" required />
           <span>
             I have read and agree to the{" "}
-            <a href="/legal/privacy" target="_blank">Privacy Policy</a> and Terms
-            and Conditions.
+            <a href="/legal/privacy" target="_blank">
+              Privacy Policy
+            </a>{" "}
+            and Terms and Conditions.
           </span>
         </label>
       </div>
@@ -903,7 +1036,13 @@ function DetailsScreen({
       <ErrorMessage error={error} />
 
       <div className="assessment-actions">
-        <Button tag="button" type="button" variant="secondary" className="assessment-back" onClick={onBack}>
+        <Button
+          tag="button"
+          type="button"
+          variant="secondary"
+          className="assessment-back"
+          onClick={onBack}
+        >
           Back
         </Button>
         <Button tag="button" type="submit" variant="no-icon" disabled={pending}>
@@ -917,6 +1056,8 @@ function DetailsScreen({
 function OrderScreen({
   headingRef,
   assessment,
+  optionId,
+  onOptionChange,
   notice,
   defaults,
   error,
@@ -924,6 +1065,8 @@ function OrderScreen({
   onSubmit,
 }: {
   headingRef: HeadingRef;
+  optionId: string | null;
+  onOptionChange: (id: string) => void;
   notice?: PaymentNotice;
   defaults?: OrderDefaults;
   assessment: AssessmentData;
@@ -938,7 +1081,16 @@ function OrderScreen({
   );
   const deliveryPrice =
     order.deliveryOptions.find((d) => d.id === delivery)?.pricePence ?? 0;
-  const total = order.pricePence + deliveryPrice;
+  const line = orderLine(order, optionId);
+  const total = (line?.pricePence ?? 0) + deliveryPrice;
+
+  // No medicine chosen on the treatment page: the dropdowns start on the
+  // first option, so make that the order's choice and price too.
+  useEffect(() => {
+    if (hasOptions(order) && !findOption(order, optionId)) {
+      onOptionChange(order.options![0]!.id);
+    }
+  }, [order, optionId, onOptionChange]);
 
   return (
     <form onSubmit={onSubmit}>
@@ -958,19 +1110,57 @@ function OrderScreen({
       )}
 
       <div className="assessment-fields">
+        {hasOptions(order) && (
+          <fieldset className="assessment-fieldset">
+            <legend className="assessment-subheading">Your treatment</legend>
+            <OptionPicker
+              options={order.options!}
+              defaultId={optionId}
+              name="option"
+              onChange={(option) => onOptionChange(option.id)}
+            />
+          </fieldset>
+        )}
+
         <h3 className="assessment-subheading">Delivery address</h3>
-        <Field label="Address line 1" name="line1" autoComplete="address-line1" defaultValue={defaults?.address.line1} />
-        <Field label="Address line 2 (optional)" name="line2" autoComplete="address-line2" required={false} defaultValue={defaults?.address.line2} />
+        <Field
+          label="Address line 1"
+          name="line1"
+          autoComplete="address-line1"
+          defaultValue={defaults?.address.line1}
+        />
+        <Field
+          label="Address line 2 (optional)"
+          name="line2"
+          autoComplete="address-line2"
+          required={false}
+          defaultValue={defaults?.address.line2}
+        />
         <div className="assessment-row">
-          <Field label="Town or city" name="city" autoComplete="address-level2" defaultValue={defaults?.address.city} />
-          <Field label="Postcode" name="postcode" placeholder="TS1 1AA" autoComplete="postal-code" defaultValue={defaults?.address.postcode} />
+          <Field
+            label="Town or city"
+            name="city"
+            autoComplete="address-level2"
+            defaultValue={defaults?.address.city}
+          />
+          <Field
+            label="Postcode"
+            name="postcode"
+            placeholder="TS1 1AA"
+            autoComplete="postal-code"
+            defaultValue={defaults?.address.postcode}
+          />
         </div>
 
         <fieldset className="assessment-fieldset">
           <legend className="assessment-subheading">Delivery method</legend>
           <div className="assessment-options">
             {order.deliveryOptions.map((option) => (
-              <label key={option.id} className="assessment-option" data-layout="price">
+              <label
+                key={option.id}
+                className="assessment-option"
+                data-layout="price"
+              >
                 <input
                   type="radio"
                   name="delivery"
@@ -993,15 +1183,18 @@ function OrderScreen({
           <Lock aria-hidden="true" />
           <span>
             You'll pay by card on the secure page of our payment provider,
-            Cashflows. Your card details are never shared with us.
+            Cashflows. Your card details are never shared with us.{" "}
+            {PAYMENT_TERMS}
           </span>
         </p>
 
         <dl className="assessment-summary">
-          <div>
-            <dt>{order.productName}</dt>
-            <dd>{formatPence(order.pricePence)}</dd>
-          </div>
+          {line && (
+            <div>
+              <dt>{line.name}</dt>
+              <dd>{formatPence(line.pricePence)}</dd>
+            </div>
+          )}
           <div>
             <dt>Delivery</dt>
             <dd>{formatPence(deliveryPrice)}</dd>
@@ -1017,7 +1210,9 @@ function OrderScreen({
 
       <div className="assessment-actions">
         <Button tag="button" type="submit" variant="no-icon" disabled={pending}>
-          {pending ? "Opening secure payment..." : `Pay ${formatPence(total)} securely`}
+          {pending
+            ? "Opening secure payment..."
+            : `Pay ${formatPence(total)} securely`}
         </Button>
       </div>
     </form>
@@ -1110,10 +1305,22 @@ function SubmittedScreen({
   reference?: string;
 }) {
   const steps = [
-    ["Payment and ID received", "Thank you. We have your payment and photo ID. Your receipt is in your inbox, so please check your spam folder too."],
-    ["Clinician review", "A UK-registered clinician reviews your answers. They may contact you for more information."],
-    ["Decision", "If treatment is suitable, we prepare your order. If not, we will explain why and where to go instead. [Refund wording to be confirmed with the client]"],
-    ["Dispensing and delivery", "A registered pharmacy dispenses and posts your treatment. Order before 4pm for next-day dispatch, subject to approval."],
+    [
+      "Payment and ID received",
+      "Thank you. We have your payment and photo ID. Your receipt is in your inbox, so please check your spam folder too.",
+    ],
+    [
+      "Clinician review",
+      "A UK-registered clinician reviews your answers. They may contact you for more information.",
+    ],
+    [
+      "Decision",
+      "If treatment is suitable, we prepare your order. If not, we will explain why and where to go instead. [Refund wording to be confirmed with the client]",
+    ],
+    [
+      "Dispensing and delivery",
+      "A registered pharmacy dispenses and posts your treatment. Order before 4pm for next-day dispatch, subject to approval.",
+    ],
   ];
   return (
     <>

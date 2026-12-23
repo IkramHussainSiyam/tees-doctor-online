@@ -1,0 +1,84 @@
+@layer components {
+  .option-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-2);
+  }
+
+  .option-picker-select {
+    position: relative;
+    min-inline-size: 0;
+
+    &[data-wide] {
+      grid-column: 1 / -1;
+    }
+
+    select {
+      appearance: none;
+      inline-size: 100%;
+      block-size: 2.75rem;
+      padding-inline: 0.875rem 2.25rem;
+      background-color: color-mix(
+        in srgb,
+        var(--clr-green-lighter) 60%,
+        var(--bg-1)
+      );
+      color: var(--text-1);
+      border: var(--border-size-sm) solid
+        color-mix(in srgb, var(--text-brand) 55%, transparent);
+      border-radius: var(--radius-xs);
+      font: inherit;
+      font-size: var(--fs-sm);
+      text-overflow: ellipsis;
+      cursor: pointer;
+
+      &:disabled {
+        cursor: default;
+        opacity: 1;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--text-brand);
+        outline-offset: 2px;
+      }
+    }
+
+    svg {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0.75rem;
+      margin-block: auto;
+      inline-size: 1rem;
+      block-size: 1rem;
+      pointer-events: none;
+    }
+
+    select:disabled + svg {
+      opacity: 0.35;
+    }
+  }
+
+  .option-picker-card {
+    display: grid;
+    justify-self: stretch;
+    inline-size: 100%;
+    gap: var(--sp-5);
+    margin-block-start: var(--sp-2);
+  }
+
+  .option-picker-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+
+  .option-picker-price {
+    margin: 0;
+    font-family: var(--ff-heading);
+    font-size: var(--fs-h4);
+    line-height: 1;
+    color: var(--text-brand);
+  }
+}

@@ -35,6 +35,40 @@ intro:
 order:
   productName: Minoxidil 5% foam (1 month)
   pricePence: 2499 # placeholder
+  # From the client's drug table (Hair Loss: Minoxidil 5% and 5% extra
+  # strength, Regaine foam and solution). Pack sizes and prices are
+  # PLACEHOLDERS: the table has none yet.
+  options:
+    - id: regaine-foam-5-1m
+      product: Regaine Foam
+      strength: 5%
+      pack: 1 month (1 x 73ml)
+      pricePence: 2499
+    - id: regaine-foam-5-3m
+      product: Regaine Foam
+      strength: 5%
+      pack: 3 months (3 x 73ml)
+      pricePence: 6499
+    - id: regaine-solution-5-1m
+      product: Regaine Solution
+      strength: 5%
+      pack: 1 month (1 x 60ml)
+      pricePence: 2299
+    - id: regaine-solution-5-3m
+      product: Regaine Solution
+      strength: 5%
+      pack: 3 months (3 x 60ml)
+      pricePence: 5999
+    - id: regaine-solution-5xs-1m
+      product: Regaine Solution
+      strength: 5% Extra Strength
+      pack: 1 month (1 x 60ml)
+      pricePence: 2699
+    - id: regaine-solution-5xs-3m
+      product: Regaine Solution
+      strength: 5% Extra Strength
+      pack: 3 months (3 x 60ml)
+      pricePence: 6999
   deliveryOptions:
     - id: standard
       label: Standard
