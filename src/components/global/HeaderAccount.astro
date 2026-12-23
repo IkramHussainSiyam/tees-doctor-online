@@ -1,0 +1,117 @@
+---
+/**
+ * The header's account link. Signed out: "Patient Login". Signed in: the
+ * patient's photo (or initials), linking to their account.
+ *
+ * Used as a server island (`server:defer`): pages stay prerendered and this
+ * small part is rendered per visitor after the page loads. The fallback the
+ * page shows until then is the "Patient Login" button.
+ */
+import Avatar from "$/components/ui/avatar/avatar";
+import Button from "$/components/ui/button/button";
+import { avatarUrl, initialsFor } from "$/lib/account";
+
+type Props = {
+  /** `header`: top bar. `drawer`: full-width button in the menu drawer. */
+  placement?: "header" | "drawer";
+};
+
+const { placement = "header" } = Astro.props;
+const { user, supabase } = Astro.locals;
+
+// Personal: never cache in a shared cache.
+Astro.response.headers.set("Cache-Control", "private, no-store");
+
+let profile: {
+  first_name: string;
+  last_name: string;
+  avatar_path: string | null;
+} | null = null;
+let photo: string | null = null;
+
+if (user) {
+  const { data } = await supabase
+    .from("profiles")
+    .select("first_name, last_name, avatar_path")
+    .eq("id", user.id)
+    .maybeSingle();
+  profile = data;
+  photo = await avatarUrl(profile?.avatar_path);
+}
+
+const name = profile ? `${profile.first_name} ${profile.last_name}` : user?.email;
+---
+
+{
+  !user ? (
+    <Button
+      href="/patient-login"
+      variant="secondary"
+      className={placement === "header" ? "navigation-login" : "navigation-wide navigation-drawer-login"}
+    >
+      Patient Login
+    </Button>
+  ) : placement === "header" ? (
+    <a class="header-account" href="/account" aria-label={`Your account (${name})`}>
+      <Avatar variant="header">
+        {photo ? (
+          <Avatar.Image src={photo} alt="" variant="square-1x1" />
+        ) : (
+          <Avatar.Initials>{initialsFor(profile, user.email)}</Avatar.Initials>
+        )}
+        <span class="header-account-label">My account</span>
+      </Avatar>
+    </a>
+  ) : (
+    <Button
+      href="/account"
+      variant="secondary"
+      className="navigation-wide navigation-drawer-login"
+    >
+      My account
+    </Button>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .header-account {
+      display: inline-flex;
+      border-radius: var(--radius-round);
+      color: var(--text-1);
+      text-decoration: none;
+
+      .avatar-component {
+        padding: 0.25rem 1rem 0.25rem 0.25rem;
+        border: var(--border-size-sm) solid var(--border-2);
+        border-radius: var(--radius-round);
+        transition: background-color 0.2s ease;
+      }
+
+      &:hover .avatar-component,
+      &:focus-visible .avatar-component {
+        background-color: var(--bg-2);
+      }
+
+      &:focus-visible {
+        outline: var(--focus-outline, 2px solid var(--text-brand));
+        outline-offset: 2px;
+      }
+    }
+
+    /* Mobile: just the round photo, so it fits beside the logo. */
+    @media (width <= 48rem) {
+      .header-account {
+        .avatar-component {
+          padding: 0;
+          border: none;
+          --_size: 2.5rem;
+        }
+
+        .header-account-label {
+          display: none;
+        }
+      }
+    }
+  }
+</style>

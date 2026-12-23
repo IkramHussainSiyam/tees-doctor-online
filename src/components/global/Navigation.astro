@@ -9,6 +9,7 @@
 import Container from "$/components/structure/container/container";
 import HStack from "$/components/structure/h-stack/h-stack";
 import Button from "$/components/ui/button/button";
+import HeaderAccount from "./HeaderAccount.astro";
 import { TREATMENT_CATEGORIES, treatmentsUrl } from "$/lib/treatments";
 import { ChevronDown, Menu, Search, X } from "@lucide/astro";
 import { getCollection } from "astro:content";
@@ -94,13 +95,16 @@ const groupIsCurrent = (group: NavGroup) =>
   <Container rowGap="none">
     <HStack className="navigation-inner">
       <div class="navigation-login-wrap">
-        <Button
-          href="/patient-login"
-          variant="secondary"
-          className="navigation-login"
-        >
-          Patient Login
-        </Button>
+        <HeaderAccount server:defer>
+          <Button
+            slot="fallback"
+            href="/patient-login"
+            variant="secondary"
+            className="navigation-login"
+          >
+            Patient Login
+          </Button>
+        </HeaderAccount>
       </div>
 
       <a class="navigation-brand" href="/" aria-label="Tees Online Doctor home">
@@ -180,13 +184,16 @@ const groupIsCurrent = (group: NavGroup) =>
       <Button href="/treatments" variant="secondary" className="navigation-wide">
         View all treatments
       </Button>
-      <Button
-        href="/patient-login"
-        variant="secondary"
-        className="navigation-wide navigation-drawer-login"
-      >
-        Patient Login
-      </Button>
+      <HeaderAccount server:defer placement="drawer">
+        <Button
+          slot="fallback"
+          href="/patient-login"
+          variant="secondary"
+          className="navigation-wide navigation-drawer-login"
+        >
+          Patient Login
+        </Button>
+      </HeaderAccount>
     </div>
 
     <p class="navigation-eyebrow">We can help with</p>
@@ -561,6 +568,22 @@ const groupIsCurrent = (group: NavGroup) =>
 
       .navigation-login-wrap {
         display: none;
+      }
+
+      /* Signed in: the round avatar sits between the logo and the menu. */
+      .navigation-inner:has(.header-account) {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+
+        .navigation-login-wrap {
+          display: block;
+          grid-column: 2;
+          grid-row: 1;
+          justify-self: end;
+        }
+
+        .navigation-actions {
+          grid-column: 3;
+        }
       }
 
       .navigation-drawer-login.button-component {

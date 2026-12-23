@@ -8,8 +8,10 @@ import ContentWrap from "$/components/structure/content-wrap/content-wrap";
 import Section from "$/components/structure/section/section";
 import Eyebrow from "$/components/typography/eyebrow/eyebrow";
 import Text from "$/components/typography/text/text";
+import Avatar from "$/components/ui/avatar/avatar";
 import Button from "$/components/ui/button/button";
 import BaseLayout from "$/layouts/BaseLayout.astro";
+import { avatarUrl, initialsFor } from "$/lib/account";
 import { actions } from "astro:actions";
 
 export const prerender = false;
@@ -19,17 +21,27 @@ if (logout && !logout.error) {
   return Astro.redirect("/patient-login");
 }
 
+const photoUpdate = Astro.getActionResult(actions.account.updatePhoto);
+const photoRemove = Astro.getActionResult(actions.account.removePhoto);
+const photoError = photoUpdate?.error?.message ?? photoRemove?.error?.message;
+
 const { user, supabase } = Astro.locals;
 if (!user) return Astro.redirect("/patient-login?next=/account");
 
 // Row level security: these queries only return the patient's own rows.
 const [{ data: profile }, { data: consultations }] = await Promise.all([
-  supabase.from("profiles").select("first_name, last_name").eq("id", user.id).maybeSingle(),
+  supabase
+    .from("profiles")
+    .select("first_name, last_name, avatar_path")
+    .eq("id", user.id)
+    .maybeSingle(),
   supabase
     .from("consultations")
     .select("id, reference, assessment_id, assessment_title, treatment_slug, status, created_at, orders(total_pence)")
     .order("created_at", { ascending: false }),
 ]);
+
+const photo = await avatarUrl(profile?.avatar_path);
 
 const STATUS: Record<string, { label: string; action?: string }> = {
   awaiting_payment: { label: "Waiting for payment", action: "Continue to payment" },
@@ -54,6 +66,52 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
   <Section variant="gray">
     <Container>
       <div class="account-head">
+        <div class="account-identity">
+          <Avatar variant="profile">
+            {photo ? (
+              <Avatar.Image src={photo} alt="Your profile photo" variant="square-1x1" />
+            ) : (
+              <Avatar.Initials>{initialsFor(profile, user.email)}</Avatar.Initials>
+            )}
+          </Avatar>
+
+          {profile && (
+            <div class="account-photo-actions">
+              <form
+                method="POST"
+                action={actions.account.updatePhoto}
+                enctype="multipart/form-data"
+                data-photo-form
+              >
+                <label class="account-photo-pick">
+                  {photo ? "Change photo" : "Add a photo"}
+                  <input
+                    type="file"
+                    name="photo"
+                    accept="image/jpeg,image/png,image/webp"
+                    required
+                  />
+                </label>
+                <noscript>
+                  <button type="submit">Upload</button>
+                </noscript>
+              </form>
+              {photo && (
+                <form method="POST" action={actions.account.removePhoto}>
+                  <button type="submit" class="account-photo-remove">
+                    Remove
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+          {photoError && (
+            <p class="account-photo-error" role="alert">
+              {photoError}
+            </p>
+          )}
+        </div>
+
         <ContentWrap>
           <Eyebrow>YOUR ACCOUNT</Eyebrow>
           <Text tag="h1" textStyle="xl" maxWidth={30}>
@@ -112,11 +170,118 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
           </ul>
         )
       }
+
+      <div class="account-danger">
+        <div>
+          <h2>Delete your account</h2>
+          <p>
+            Remove your login and personal details. We'll show you exactly what
+            is deleted and what the law requires us to keep before anything
+            happens.
+          </p>
+        </div>
+        <Button href="/account/delete" variant="link">
+          Delete account
+        </Button>
+      </div>
     </Container>
   </Section>
 </BaseLayout>
 
+<script>
+  // Upload as soon as a photo is chosen.
+  document
+    .querySelectorAll<HTMLFormElement>("form[data-photo-form]")
+    .forEach((form) => {
+      form.querySelector("input[type=file]")?.addEventListener("change", () => {
+        form.requestSubmit();
+      });
+    });
+</script>
+
 <style>
+  .account-identity {
+    display: grid;
+    justify-items: start;
+    gap: var(--sp-2);
+    margin-block-end: var(--sp-5);
+    inline-size: 100%;
+  }
+
+  .account-photo-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    font-size: var(--fs-sm);
+
+    form {
+      display: contents;
+    }
+  }
+
+  .account-photo-pick {
+    position: relative;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+
+    input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      inline-size: 100%;
+      cursor: pointer;
+    }
+
+    &:focus-within {
+      outline: 2px solid var(--text-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .account-photo-remove {
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--text-accent);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .account-photo-error {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: #b42318;
+  }
+
+  .account-danger {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--sp-3);
+    margin-block-start: var(--sp-9);
+    padding: var(--sp-5);
+    background-color: var(--bg-1);
+    border: var(--border-size-sm) solid var(--border-1);
+    border-radius: var(--radius-md);
+
+    h2 {
+      margin: 0 0 var(--sp-1);
+      font-family: var(--ff-heading);
+      font-size: var(--fs-h6);
+      font-weight: var(--fw-secondary-regular);
+    }
+
+    p {
+      margin: 0;
+      max-inline-size: 60ch;
+      color: var(--text-accent);
+    }
+  }
+
   .account-head {
     display: flex;
     flex-wrap: wrap;

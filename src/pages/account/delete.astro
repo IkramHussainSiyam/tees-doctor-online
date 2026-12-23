@@ -1,0 +1,278 @@
+---
+/**
+ * Delete account: explains what is deleted and what is kept (and why), lists
+ * anything that has to finish first, then asks for the password and DELETE.
+ * The rules live in src/lib/account.ts.
+ */
+import Container from "$/components/structure/container/container";
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import Button from "$/components/ui/button/button";
+import BaseLayout from "$/layouts/BaseLayout.astro";
+import { deletionBlockers, retainedSummary, RETENTION_YEARS } from "$/lib/account";
+import { actions, isInputError } from "astro:actions";
+
+export const prerender = false;
+
+const result = Astro.getActionResult(actions.account.delete);
+if (result && !result.error) {
+  return Astro.redirect("/account-deleted");
+}
+
+const { user } = Astro.locals;
+if (!user) return Astro.redirect("/patient-login?next=/account/delete");
+
+const [blockers, retained] = await Promise.all([
+  deletionBlockers(user.id),
+  retainedSummary(user.id),
+]);
+
+const fieldErrors = result?.error && isInputError(result.error) ? result.error.fields : {};
+const formError = result?.error && !isInputError(result.error) ? result.error.message : null;
+
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<BaseLayout
+  title="Delete your account | Tees Doctor Online"
+  description="Delete your Tees Doctor Online account."
+  noindex
+>
+  <Section variant="gray">
+    <Container>
+      <ContentWrap>
+        <Eyebrow>YOUR ACCOUNT</Eyebrow>
+        <Text tag="h1" textStyle="xl" maxWidth={30}>Delete your account</Text>
+        <Text tag="p" textStyle="md" maxWidth={65} className="text-color-accent">
+          Signed in as {user.email}. Please read what happens before you
+          continue. This can't be undone.
+        </Text>
+      </ContentWrap>
+
+      <div class="delete-grid">
+        <section class="delete-card">
+          <h2>Deleted straight away</h2>
+          <ul>
+            <li>Your login: you won't be able to sign in again</li>
+            <li>Your name, date of birth, phone number and email</li>
+            <li>Your profile photo</li>
+            <li>Your photo ID and face photo</li>
+            <li>Assessments you didn't pay for</li>
+            <li>Payment attempts that didn't take any money</li>
+          </ul>
+          <p class="delete-note">
+            We never store your card details. They're handled by our payment
+            provider, Cashflows.
+          </p>
+        </section>
+
+        <section class="delete-card">
+          <h2>Kept for {RETENTION_YEARS} years, then deleted</h2>
+          <p>
+            As a regulated healthcare provider, the law requires us to keep
+            records of consultations a clinician has decided on, and of
+            payments. After you delete your account they're no longer linked to
+            a login, only authorised clinic staff can see them, and they're
+            deleted automatically when the period ends.
+          </p>
+          {
+            retained.length > 0 ? (
+              <ul>
+                {retained.map((c) => (
+                  <li>
+                    {c.reference}: {c.assessment_title}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="delete-note">You don't have any records like this.</p>
+            )
+          }
+          <p class="delete-note">
+            Records held in our clinical system (Semble) are part of your
+            medical record and aren't removed by deleting your account. To ask
+            about them, please <a href="/contact">contact us</a>.
+          </p>
+        </section>
+      </div>
+
+      {
+        blockers.length > 0 ? (
+          <section class="delete-card delete-blocked" role="status">
+            <h2>Your account can't be deleted yet</h2>
+            <p>These need to finish first, so you don't lose an order or a refund:</p>
+            <ul>
+              {blockers.map((b) => (
+                <li>
+                  <strong>
+                    {b.reference}: {b.title}.
+                  </strong>{" "}
+                  {b.reason}
+                </li>
+              ))}
+            </ul>
+            <div class="delete-actions">
+              <Button href="/account" variant="secondary">
+                Back to your account
+              </Button>
+              <Button href="/contact" variant="link">
+                Contact us
+              </Button>
+            </div>
+          </section>
+        ) : (
+          <form class="delete-card delete-form" method="POST" action={actions.account.delete}>
+            <h2>Confirm deletion</h2>
+
+            {formError && (
+              <p class="delete-error" role="alert">
+                {formError}
+              </p>
+            )}
+
+            <label>
+              <span>Your password</span>
+              <input
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                required
+                aria-invalid={fieldErrors.password ? "true" : undefined}
+              />
+              {fieldErrors.password && <small class="delete-error">{fieldErrors.password[0]}</small>}
+            </label>
+
+            <label>
+              <span>
+                Type <strong>DELETE</strong> to confirm
+              </span>
+              <input
+                type="text"
+                name="confirm"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                pattern="\s*DELETE\s*"
+                required
+                aria-invalid={fieldErrors.confirm ? "true" : undefined}
+              />
+              {fieldErrors.confirm && <small class="delete-error">{fieldErrors.confirm[0]}</small>}
+            </label>
+
+            <div class="delete-actions">
+              <button type="submit" class="delete-submit">
+                Permanently delete my account
+              </button>
+              <Button href="/account" variant="link">
+                Cancel
+              </Button>
+            </div>
+          </form>
+        )
+      }
+    </Container>
+  </Section>
+</BaseLayout>
+
+<style>
+  .delete-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--sp-3);
+    margin-block: var(--sp-7) var(--sp-3);
+  }
+
+  .delete-card {
+    display: grid;
+    align-content: start;
+    gap: var(--sp-3);
+    padding: var(--sp-5);
+    background-color: var(--bg-1);
+    border-radius: var(--radius-md);
+
+    h2 {
+      margin: 0;
+      font-family: var(--ff-heading);
+      font-size: var(--fs-h5);
+      font-weight: var(--fw-secondary-regular);
+    }
+
+    p,
+    ul {
+      margin: 0;
+    }
+
+    ul {
+      display: grid;
+      gap: var(--sp-1);
+      padding-inline-start: 1.25rem;
+    }
+  }
+
+  .delete-note {
+    font-size: var(--fs-sm);
+    color: var(--text-accent);
+  }
+
+  .delete-blocked {
+    border-inline-start: 4px solid #f0b429;
+  }
+
+  .delete-form {
+    max-inline-size: 36rem;
+
+    label {
+      display: grid;
+      gap: var(--sp-1);
+    }
+
+    input {
+      padding-inline: 1rem;
+      block-size: 3.25rem;
+      background-color: var(--bg-1);
+      color: var(--text-1);
+      border: var(--border-size-sm) solid var(--border-1);
+      border-radius: var(--radius-xs);
+      font: inherit;
+
+      &[aria-invalid="true"] {
+        border-color: #b42318;
+      }
+    }
+  }
+
+  .delete-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-4);
+    margin-block-start: var(--sp-2);
+  }
+
+  .delete-submit {
+    padding: 1rem 1.75rem;
+    background-color: #b42318;
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-round);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #912018;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #b42318;
+      outline-offset: 3px;
+    }
+  }
+
+  .delete-error {
+    margin: 0;
+    color: #b42318;
+    font-size: var(--fs-sm);
+  }
+</style>

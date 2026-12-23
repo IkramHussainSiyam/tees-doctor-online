@@ -58,6 +58,15 @@ export default defineConfig({
         access: "secret",
         optional: true,
       }),
+      // How long consultations, orders and payments are kept after a patient
+      // deletes their account. Confirm with the clinic before launch.
+      CLINICAL_RECORD_RETENTION_YEARS: envField.number({
+        context: "server",
+        access: "secret",
+        default: 8,
+        int: true,
+        gt: 0,
+      }),
       // Given by Semble when the webhook subscription is created.
       SEMBLE_WEBHOOK_SECRET: envField.string({
         context: "server",

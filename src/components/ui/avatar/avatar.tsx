@@ -7,7 +7,8 @@ import type { ComponentPropsWithRef, ElementType, ReactNode } from "react";
 import "./avatar.css";
 
 type Props = ComponentPropsWithRef<"div"> & {
-  variant?: "default" | "small" | "small-align-center";
+  /** `header` and `profile`: a round photo or initials, for the signed-in patient. */
+  variant?: "default" | "small" | "small-align-center" | "header" | "profile";
 
   hidden?: boolean;
 };
@@ -58,6 +59,30 @@ Avatar.Image = function AvatarImage({
       className={clsx("avatar-image", className)}
       {...rest}
     />
+  );
+};
+
+// -----------------------------
+//  Initials (when there is no photo)
+// -----------------------------
+
+type AvatarInitialsProps = ComponentPropsWithRef<"span"> & {
+  children: ReactNode;
+};
+
+Avatar.Initials = function AvatarInitials({
+  children,
+  className,
+  ...rest
+}: AvatarInitialsProps) {
+  return (
+    <span
+      className={clsx("avatar-initials", className)}
+      aria-hidden="true"
+      {...rest}
+    >
+      {children}
+    </span>
   );
 };
 

@@ -1,0 +1,39 @@
+---
+/** Shown after a patient deletes their account. */
+import Container from "$/components/structure/container/container";
+import ContentWrap from "$/components/structure/content-wrap/content-wrap";
+import Section from "$/components/structure/section/section";
+import Eyebrow from "$/components/typography/eyebrow/eyebrow";
+import Text from "$/components/typography/text/text";
+import Button from "$/components/ui/button/button";
+import BaseLayout from "$/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Account deleted | Tees Doctor Online"
+  description="Your account has been deleted."
+  noindex
+>
+  <Section variant="gray">
+    <Container>
+      <ContentWrap>
+        <Eyebrow>ACCOUNT DELETED</Eyebrow>
+        <Text tag="h1" textStyle="xl" maxWidth={30}>Your account has been deleted</Text>
+        <Text tag="p" textStyle="md" maxWidth={60} className="text-color-accent">
+          Your login, personal details and photos have been removed, and you've
+          been signed out. Any records we're required to keep are no longer
+          linked to an account and will be deleted when their retention period
+          ends.
+        </Text>
+        <Text tag="p" textStyle="md" maxWidth={60} className="text-color-accent">
+          Thank you for using Tees Doctor Online. You're always welcome to come
+          back and create a new account.
+        </Text>
+        <Button href="/" className="mbs-4">
+          Back to home
+          <Button.Icon />
+        </Button>
+      </ContentWrap>
+    </Container>
+  </Section>
+</BaseLayout>

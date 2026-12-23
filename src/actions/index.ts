@@ -7,6 +7,13 @@
  */
 import { getSupabaseAdmin } from "$/db/supabase";
 import {
+  AVATAR_BUCKET,
+  AVATAR_TYPES,
+  MAX_AVATAR_BYTES,
+  deletePatientAccount,
+  deletionBlockers,
+} from "$/lib/account";
+import {
   cleanAnswers,
   evaluate,
   snapshotAnswers,
@@ -15,7 +22,9 @@ import {
 import { createPaymentJob } from "$/lib/payments/cashflows";
 import { settleOpenAttempts } from "$/lib/payments/settle";
 import { syncConsultation } from "$/lib/semble/sync";
+import { createClient } from "@supabase/supabase-js";
 import { ActionError, defineAction } from "astro:actions";
+import { SUPABASE_KEY, SUPABASE_URL } from "astro:env/server";
 import { getEntry } from "astro:content";
 import { z } from "astro/zod";
 
@@ -33,7 +42,13 @@ const answersSchema = z.record(
 const ukPostcode = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
 const ukMobile = /^(?:\+44\s?7|07)\d{3}\s?\d{6}$/;
 
-const ID_TYPES = ["image/jpeg", "image/png", "image/heic", "image/heif", "image/webp"];
+const ID_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/heic",
+  "image/heif",
+  "image/webp",
+];
 const MAX_ID_BYTES = 10 * 1024 * 1024;
 
 function ageOn(dob: string, today = new Date()) {
@@ -50,7 +65,10 @@ function ageOn(dob: string, today = new Date()) {
 async function loadAssessment(assessmentId: string) {
   const assessment = await getEntry("assessments", assessmentId);
   if (!assessment) {
-    throw new ActionError({ code: "NOT_FOUND", message: "Assessment not found." });
+    throw new ActionError({
+      code: "NOT_FOUND",
+      message: "Assessment not found.",
+    });
   }
   return assessment;
 }
@@ -65,7 +83,10 @@ async function loadOwnConsultation(consultationId: string, userId: string) {
     .maybeSingle();
 
   if (!data) {
-    throw new ActionError({ code: "NOT_FOUND", message: "We couldn't find that assessment." });
+    throw new ActionError({
+      code: "NOT_FOUND",
+      message: "We couldn't find that assessment.",
+    });
   }
   return data;
 }
@@ -82,10 +103,12 @@ export const server = {
         password: z.string().min(1),
       }),
       handler: async ({ email, password }, context) => {
-        const { error } = await context.locals.supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
+        const { error } = await context.locals.supabase.auth.signInWithPassword(
+          {
+            email,
+            password,
+          },
+        );
         if (error) {
           throw new ActionError({
             code: "UNAUTHORIZED",
@@ -115,17 +138,18 @@ export const server = {
           context.url.origin,
         ).href;
 
-        const { error } = await context.locals.supabase.auth.resetPasswordForEmail(
-          email,
-          { redirectTo },
-        );
+        const { error } =
+          await context.locals.supabase.auth.resetPasswordForEmail(email, {
+            redirectTo,
+          });
         if (error) {
           // Logged for us, not shown: the answer must not reveal anything.
           console.error("[auth.requestPasswordReset]", error.message);
           if (error.status === 429) {
             throw new ActionError({
               code: "TOO_MANY_REQUESTS",
-              message: "Too many requests. Please wait a few minutes and try again.",
+              message:
+                "Too many requests. Please wait a few minutes and try again.",
             });
           }
         }
@@ -153,13 +177,172 @@ export const server = {
             message: "This reset link has expired. Please ask for a new one.",
           });
         }
-        const { error } = await context.locals.supabase.auth.updateUser({ password });
+        const { error } = await context.locals.supabase.auth.updateUser({
+          password,
+        });
         if (error) {
           throw new ActionError({
             code: "BAD_REQUEST",
             message: /different|same/i.test(error.message)
               ? "Please choose a password you haven't used before."
               : "We couldn't update your password. Please try again.",
+          });
+        }
+        return { ok: true };
+      },
+    }),
+  },
+
+  // -------------------------------------------------------------------------
+  // Account page: profile photo and account deletion
+  // -------------------------------------------------------------------------
+  account: {
+    updatePhoto: defineAction({
+      accept: "form",
+      input: z.object({ photo: z.instanceof(File) }),
+      handler: async ({ photo }, context) => {
+        const user = context.locals.user;
+        if (!user) {
+          throw new ActionError({
+            code: "UNAUTHORIZED",
+            message: "Please log in to continue.",
+          });
+        }
+        if (!AVATAR_TYPES.includes(photo.type)) {
+          throw new ActionError({
+            code: "BAD_REQUEST",
+            message: "Please choose a JPG, PNG or WebP photo.",
+          });
+        }
+        if (photo.size === 0 || photo.size > MAX_AVATAR_BYTES) {
+          throw new ActionError({
+            code: "BAD_REQUEST",
+            message: "The photo must be under 5 MB.",
+          });
+        }
+
+        const db = getSupabaseAdmin();
+        const { data: profile } = await db
+          .from("profiles")
+          .select("avatar_path")
+          .eq("id", user.id)
+          .maybeSingle();
+        if (!profile) {
+          throw new ActionError({
+            code: "BAD_REQUEST",
+            message:
+              "Please complete an assessment first, so we have your details.",
+          });
+        }
+
+        // A new name each time, so browsers never show the old photo.
+        const extension = photo.type.split("/")[1];
+        const path = `${user.id}/avatar-${Date.now()}.${extension}`;
+        const { error } = await db.storage
+          .from(AVATAR_BUCKET)
+          .upload(path, photo, { contentType: photo.type });
+        if (error) {
+          console.error("[account.updatePhoto]", error.message);
+          throw new ActionError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "We couldn't upload your photo. Please try again.",
+          });
+        }
+
+        await db
+          .from("profiles")
+          .update({ avatar_path: path, updated_at: new Date().toISOString() })
+          .eq("id", user.id);
+        if (profile.avatar_path) {
+          await db.storage.from(AVATAR_BUCKET).remove([profile.avatar_path]);
+        }
+        return { ok: true };
+      },
+    }),
+
+    removePhoto: defineAction({
+      accept: "form",
+      handler: async (_input, context) => {
+        const user = context.locals.user;
+        if (!user) {
+          throw new ActionError({
+            code: "UNAUTHORIZED",
+            message: "Please log in to continue.",
+          });
+        }
+        const db = getSupabaseAdmin();
+        const { data: profile } = await db
+          .from("profiles")
+          .select("avatar_path")
+          .eq("id", user.id)
+          .maybeSingle();
+        if (profile?.avatar_path) {
+          await db.storage.from(AVATAR_BUCKET).remove([profile.avatar_path]);
+          await db
+            .from("profiles")
+            .update({ avatar_path: null })
+            .eq("id", user.id);
+        }
+        return { ok: true };
+      },
+    }),
+
+    delete: defineAction({
+      accept: "form",
+      input: z.object({
+        password: z.string().min(1, "Please enter your password."),
+        confirm: z
+          .string()
+          .trim()
+          .refine(
+            (v) => v === "DELETE",
+            "Please type DELETE in capital letters.",
+          ),
+      }),
+      handler: async ({ password }, context) => {
+        const user = context.locals.user;
+        if (!user?.email) {
+          throw new ActionError({
+            code: "UNAUTHORIZED",
+            message: "Please log in to continue.",
+          });
+        }
+
+        // Check the password with a separate client, so the patient's own
+        // session isn't touched if it's wrong.
+        const check = createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: { autoRefreshToken: false, persistSession: false },
+        });
+        const { error: passwordError } = await check.auth.signInWithPassword({
+          email: user.email,
+          password,
+        });
+        if (passwordError) {
+          throw new ActionError({
+            code: "UNAUTHORIZED",
+            message: "That password isn't right. Please try again.",
+          });
+        }
+
+        const blockers = await deletionBlockers(user.id);
+        if (blockers.length > 0) {
+          throw new ActionError({
+            code: "CONFLICT",
+            message:
+              "Your account can't be deleted yet. See the reasons on this page.",
+          });
+        }
+
+        try {
+          // Sign out everywhere first; the login is deleted next.
+          await context.locals.supabase.auth.signOut({ scope: "global" });
+          await deletePatientAccount(user.id);
+        } catch (error) {
+          console.error("[account.delete]", user.id, error);
+          throw new ActionError({
+            code: "INTERNAL_SERVER_ERROR",
+            message:
+              "Something went wrong while deleting your account. Please log in and try again, or contact us.",
           });
         }
         return { ok: true };
@@ -181,7 +364,10 @@ export const server = {
             firstName: z.string().trim().min(1).max(100),
             lastName: z.string().trim().min(1).max(100),
             dob: z.iso.date(),
-            phone: z.string().trim().regex(ukMobile, "Enter a UK mobile number"),
+            phone: z
+              .string()
+              .trim()
+              .regex(ukMobile, "Enter a UK mobile number"),
             email: z.email().optional(),
             password: z.string().min(10).max(72).optional(),
             agreeTerms: z.literal(true),
@@ -199,7 +385,8 @@ export const server = {
           throw new ActionError({
             code: "BAD_REQUEST",
             message: `Please check your answer to: ${
-              assessment.questions.find((q) => q.id === outcome.questionId)?.label
+              assessment.questions.find((q) => q.id === outcome.questionId)
+                ?.label
             }`,
           });
         }
@@ -237,7 +424,9 @@ export const server = {
             email_confirm: true,
           });
           if (error || !created.user) {
-            const exists = /already|registered|exists/i.test(error?.message ?? "");
+            const exists = /already|registered|exists/i.test(
+              error?.message ?? "",
+            );
             throw new ActionError({
               code: exists ? "CONFLICT" : "INTERNAL_SERVER_ERROR",
               message: exists
@@ -254,7 +443,8 @@ export const server = {
           if (signInError) {
             throw new ActionError({
               code: "INTERNAL_SERVER_ERROR",
-              message: "Your account was created, but we couldn't sign you in. Please log in.",
+              message:
+                "Your account was created, but we couldn't sign you in. Please log in.",
             });
           }
           user = created.user;
@@ -300,7 +490,10 @@ export const server = {
             treatment_slug: entry.data.treatment.id,
             assessment_id: entry.id,
             assessment_title: assessment.title,
-            answers: { raw: clean, snapshot: snapshotAnswers(assessment, clean) },
+            answers: {
+              raw: clean,
+              snapshot: snapshotAnswers(assessment, clean),
+            },
             flags: outcome.flags,
           })
           .select("id, reference")
@@ -340,10 +533,16 @@ export const server = {
       handler: async (input, context) => {
         const user = context.locals.user;
         if (!user) {
-          throw new ActionError({ code: "UNAUTHORIZED", message: "Please log in to continue." });
+          throw new ActionError({
+            code: "UNAUTHORIZED",
+            message: "Please log in to continue.",
+          });
         }
 
-        const consultation = await loadOwnConsultation(input.consultationId, user.id);
+        const consultation = await loadOwnConsultation(
+          input.consultationId,
+          user.id,
+        );
         // An earlier attempt may have been paid without the patient coming
         // back (closed tab): check before taking money again.
         if (
@@ -357,10 +556,16 @@ export const server = {
         }
 
         // Prices always come from the assessment file, never the browser.
-        const { order } = (await loadAssessment(consultation.assessment_id)).data;
-        const delivery = order.deliveryOptions.find((d) => d.id === input.deliveryMethod);
+        const { order } = (await loadAssessment(consultation.assessment_id))
+          .data;
+        const delivery = order.deliveryOptions.find(
+          (d) => d.id === input.deliveryMethod,
+        );
         if (!delivery) {
-          throw new ActionError({ code: "BAD_REQUEST", message: "Please choose a delivery method." });
+          throw new ActionError({
+            code: "BAD_REQUEST",
+            message: "Please choose a delivery method.",
+          });
         }
 
         const db = getSupabaseAdmin();
@@ -374,7 +579,10 @@ export const server = {
         // Cashflows refuses a repeated order number, so each attempt gets
         // its own: TOD-1003-LZ4K2A.
         const orderNumber = `${consultation.reference}-${Date.now().toString(36).toUpperCase()}`;
-        const address = { ...input.address, postcode: input.address.postcode.toUpperCase() };
+        const address = {
+          ...input.address,
+          postcode: input.address.postcode.toUpperCase(),
+        };
 
         let job;
         try {
@@ -383,7 +591,10 @@ export const server = {
             orderNumber,
             email: user.email ?? "",
             name: `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim(),
-            returnUrl: new URL("/api/payments/cashflows/return", context.url.origin).href,
+            returnUrl: new URL(
+              "/api/payments/cashflows/return",
+              context.url.origin,
+            ).href,
             shipping: {
               firstName: profile?.first_name ?? "",
               lastName: profile?.last_name ?? "",
@@ -395,7 +606,8 @@ export const server = {
           console.error("[order.checkout] cashflows", error);
           throw new ActionError({
             code: "INTERNAL_SERVER_ERROR",
-            message: "We couldn't start the payment. You have not been charged. Please try again.",
+            message:
+              "We couldn't start the payment. You have not been charged. Please try again.",
           });
         }
 
@@ -419,7 +631,8 @@ export const server = {
           console.error("[order.checkout] attempt", error);
           throw new ActionError({
             code: "INTERNAL_SERVER_ERROR",
-            message: "We couldn't start the payment. You have not been charged. Please try again.",
+            message:
+              "We couldn't start the payment. You have not been charged. Please try again.",
           });
         }
 
@@ -442,7 +655,10 @@ export const server = {
       handler: async ({ consultationId, photoId, facePhoto }, context) => {
         const user = context.locals.user;
         if (!user) {
-          throw new ActionError({ code: "UNAUTHORIZED", message: "Please log in to continue." });
+          throw new ActionError({
+            code: "UNAUTHORIZED",
+            message: "Please log in to continue.",
+          });
         }
 
         const consultation = await loadOwnConsultation(consultationId, user.id);
@@ -512,7 +728,10 @@ export const server = {
         // failed sync is logged in semble_syncs and can be retried.
         const sync = await syncConsultation(consultation.id);
 
-        return { reference: consultation.reference as string, semble: sync.status };
+        return {
+          reference: consultation.reference as string,
+          semble: sync.status,
+        };
       },
     }),
   },
