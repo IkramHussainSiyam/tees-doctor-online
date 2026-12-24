@@ -56,7 +56,17 @@ export type AssessmentFlowProps = {
   assessment: AssessmentData;
   // Question bodies, already turned from Markdown into HTML on the server.
   bodies: Record<string, string>;
-  user: { email: string; profile: Profile | null } | null;
+  user: {
+    email: string;
+    profile: Profile | null;
+    // A clinician has accepted their photo ID: name and date of birth can't
+    // be changed here any more.
+    detailsLocked?: boolean;
+    // That photo ID is recent enough not to be asked for again.
+    idOnFile?: { reference: string; checkedAt: string } | null;
+    // Where their last order went, or their saved default.
+    savedAddress?: Address | null;
+  } | null;
   // Set when the page is opened to carry on a saved consultation.
   resume: {
     consultationId: string;
@@ -73,10 +83,21 @@ export type AssessmentFlowProps = {
 
 type PaymentNotice = "failed" | "cancelled" | "pending";
 
+type Address = { line1: string; line2: string; city: string; postcode: string };
+
 type OrderDefaults = {
   deliveryMethod: string;
-  address: { line1: string; line2: string; city: string; postcode: string };
+  address: Address;
 };
+
+const formatAddress = (a: Address) =>
+  [a.line1, a.line2, a.city, a.postcode].filter(Boolean).join(", ");
+
+const sameAddress = (a: Address, b: Address) =>
+  formatAddress(a).toLowerCase() === formatAddress(b).toLowerCase();
+
+const DECLARATION =
+  "I'm ordering this treatment for myself, and my answers are true and complete.";
 
 const PAYMENT_NOTICES: Record<PaymentNotice, string> = {
   failed:
@@ -154,6 +175,10 @@ export default function AssessmentFlow({
   const [stopRule, setStopRule] = useState<StopRule | null>(null);
   const [consultationId, setConsultationId] = useState(resume?.consultationId);
   const [reference, setReference] = useState(resume?.reference);
+  // Returning patient whose photo ID a clinician has already accepted: the
+  // identity step is skipped (the server decides for sure after payment).
+  const idOnFile = Boolean(user?.idOnFile) && step !== "identity";
+  const stepTotal = idOnFile ? 3 : 4;
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [restored, setRestored] = useState(Boolean(resume));
@@ -292,6 +317,7 @@ export default function AssessmentFlow({
         password: user ? undefined : String(form.get("password") ?? ""),
         agreeTerms: form.get("agreeTerms") === "on" ? true : (false as true),
       },
+      declaration: form.get("declaration") === "on" ? true : (false as true),
     });
     setPending(false);
 
@@ -326,6 +352,7 @@ export default function AssessmentFlow({
         city: get("city"),
         postcode: get("postcode"),
       },
+      saveAddress: form.get("saveAddress") === "on",
     });
 
     if (error) {
@@ -336,7 +363,8 @@ export default function AssessmentFlow({
     if (data.paid) {
       // An earlier attempt had already gone through.
       setPending(false);
-      go("identity");
+      setReference(data.reference);
+      go(data.next);
       return;
     }
     // Off to Cashflows' secure page. The button stays disabled meanwhile.
@@ -400,7 +428,9 @@ export default function AssessmentFlow({
             sign-off.
           </p>
         )}
-        {step !== "intro" && step !== "stop" && <Tracker step={step} />}
+        {step !== "intro" && step !== "stop" && (
+          <Tracker step={step} skipIdentity={idOnFile} />
+        )}
       </header>
 
       <div className="assessment-card">
@@ -438,6 +468,7 @@ export default function AssessmentFlow({
 
           {step === "details" && (
             <DetailsScreen
+              stepTotal={stepTotal}
               headingRef={headingRef}
               user={user}
               treatmentSlug={treatmentSlug}
@@ -454,6 +485,8 @@ export default function AssessmentFlow({
 
           {step === "order" && (
             <OrderScreen
+              stepTotal={stepTotal}
+              savedAddress={user?.savedAddress ?? null}
               optionId={optionId}
               onOptionChange={setOptionId}
               notice={resume?.payment}
@@ -476,7 +509,11 @@ export default function AssessmentFlow({
           )}
 
           {step === "submitted" && (
-            <SubmittedScreen headingRef={headingRef} reference={reference} />
+            <SubmittedScreen
+              headingRef={headingRef}
+              reference={reference}
+              idReused={idOnFile}
+            />
           )}
         </div>
 
@@ -514,15 +551,24 @@ export default function AssessmentFlow({
 
 type HeadingRef = React.RefObject<HTMLHeadingElement | null>;
 
-function Tracker({ step }: { step: Step }) {
-  const current = TRACKER.findIndex((t) =>
+function Tracker({
+  step,
+  skipIdentity,
+}: {
+  step: Step;
+  skipIdentity: boolean;
+}) {
+  const items = skipIdentity
+    ? TRACKER.filter((t) => t.label !== "Identity check")
+    : TRACKER;
+  const current = items.findIndex((t) =>
     (t.steps as readonly Step[]).includes(step),
   );
-  const done = step === "submitted" ? TRACKER.length : current;
+  const done = step === "submitted" ? items.length : current;
 
   return (
     <ol className="assessment-tracker" aria-label="Progress">
-      {TRACKER.map((item, i) => {
+      {items.map((item, i) => {
         const state = i < done ? "done" : i === current ? "current" : "todo";
         return (
           <li
@@ -903,6 +949,7 @@ function StopScreen({
 }
 
 function DetailsScreen({
+  stepTotal,
   headingRef,
   user,
   treatmentSlug,
@@ -912,6 +959,7 @@ function DetailsScreen({
   onSubmit,
   onBack,
 }: {
+  stepTotal: number;
   headingRef: HeadingRef;
   user: AssessmentFlowProps["user"];
   treatmentSlug: string;
@@ -923,22 +971,37 @@ function DetailsScreen({
 }) {
   const profile = user?.profile;
   const [year, month, day] = profile?.dob.split("-") ?? [];
+  const [editing, setEditing] = useState(false);
   const loginHref = `/patient-login?next=${encodeURIComponent(
     `/treatments/${treatmentSlug}/assessment/${assessmentId}`,
   )}`;
+  // Returning patient: confirm what we have rather than fill it in again.
+  const confirming = Boolean(profile) && !editing;
 
   return (
     <form onSubmit={onSubmit}>
-      <p className="assessment-section">Step 2 of 4: Your details</p>
+      <p className="assessment-section">Step 2 of {stepTotal}: Your details</p>
       <h2 ref={headingRef} tabIndex={-1} className="assessment-heading">
-        {user ? "Check your details" : "Create your account"}
+        {!user
+          ? "Create your account"
+          : confirming
+            ? "Confirm your details"
+            : "Check your details"}
       </h2>
-      <p className="assessment-text">
-        We need a few details to check your identity. Enter your name as it
-        appears on your official ID, such as your passport.
-      </p>
+      {confirming ? (
+        <p className="assessment-text">
+          Please check these are still right. They need to match your photo ID.
+        </p>
+      ) : (
+        <p className="assessment-text">
+          We need a few details to check your identity. Enter your name as it
+          appears on your official ID, such as your passport.
+        </p>
+      )}
       {user ? (
-        <p className="assessment-help">Signed in as {user.email}.</p>
+        !confirming && (
+          <p className="assessment-help">Signed in as {user.email}.</p>
+        )
       ) : (
         <p className="assessment-help">
           Already have an account? <a href={loginHref}>Log in</a> and your
@@ -947,56 +1010,100 @@ function DetailsScreen({
       )}
 
       <div className="assessment-fields">
-        <div className="assessment-row">
-          <Field
-            label="First name"
-            name="firstName"
-            autoComplete="given-name"
-            defaultValue={profile?.firstName}
-          />
-          <Field
-            label="Surname"
-            name="lastName"
-            autoComplete="family-name"
-            defaultValue={profile?.lastName}
-          />
-        </div>
-
-        <fieldset className="assessment-dob">
-          <legend className="form-field-label">Date of birth</legend>
-          <div className="assessment-row" data-cols="3">
-            <Field
-              label="Day"
-              name="dob-day"
-              placeholder="DD"
-              inputMode="numeric"
-              maxLength={2}
-              pattern="\d{1,2}"
-              autoComplete="bday-day"
-              defaultValue={day}
-            />
-            <Field
-              label="Month"
-              name="dob-month"
-              placeholder="MM"
-              inputMode="numeric"
-              maxLength={2}
-              pattern="\d{1,2}"
-              autoComplete="bday-month"
-              defaultValue={month}
-            />
-            <Field
-              label="Year"
-              name="dob-year"
-              placeholder="YYYY"
-              inputMode="numeric"
-              maxLength={4}
-              pattern="\d{4}"
-              autoComplete="bday-year"
-              defaultValue={year}
-            />
+        {confirming && profile ? (
+          <div className="assessment-confirm">
+            <dl>
+              <div>
+                <dt>Name</dt>
+                <dd>
+                  {profile.firstName} {profile.lastName}
+                </dd>
+              </div>
+              <div>
+                <dt>Date of birth</dt>
+                <dd>{`${day}/${month}/${year}`}</dd>
+              </div>
+              <div>
+                <dt>Email</dt>
+                <dd>{user?.email}</dd>
+              </div>
+            </dl>
+            {user?.detailsLocked ? (
+              <p className="assessment-help">
+                These match the photo ID our clinician checked. To change them,
+                please <a href="/contact">contact us</a>.
+              </p>
+            ) : (
+              <Button
+                tag="button"
+                type="button"
+                variant="link"
+                className="assessment-confirm-edit"
+                onClick={() => setEditing(true)}
+              >
+                Change name or date of birth
+              </Button>
+            )}
+            <input type="hidden" name="firstName" value={profile.firstName} />
+            <input type="hidden" name="lastName" value={profile.lastName} />
+            <input type="hidden" name="dob-day" value={day} />
+            <input type="hidden" name="dob-month" value={month} />
+            <input type="hidden" name="dob-year" value={year} />
           </div>
-        </fieldset>
+        ) : (
+          <>
+            <div className="assessment-row">
+              <Field
+                label="First name"
+                name="firstName"
+                autoComplete="given-name"
+                defaultValue={profile?.firstName}
+              />
+              <Field
+                label="Surname"
+                name="lastName"
+                autoComplete="family-name"
+                defaultValue={profile?.lastName}
+              />
+            </div>
+
+            <fieldset className="assessment-dob">
+              <legend className="form-field-label">Date of birth</legend>
+              <div className="assessment-row" data-cols="3">
+                <Field
+                  label="Day"
+                  name="dob-day"
+                  placeholder="DD"
+                  inputMode="numeric"
+                  maxLength={2}
+                  pattern="\d{1,2}"
+                  autoComplete="bday-day"
+                  defaultValue={day}
+                />
+                <Field
+                  label="Month"
+                  name="dob-month"
+                  placeholder="MM"
+                  inputMode="numeric"
+                  maxLength={2}
+                  pattern="\d{1,2}"
+                  autoComplete="bday-month"
+                  defaultValue={month}
+                />
+                <Field
+                  label="Year"
+                  name="dob-year"
+                  placeholder="YYYY"
+                  inputMode="numeric"
+                  maxLength={4}
+                  pattern="\d{4}"
+                  autoComplete="bday-year"
+                  defaultValue={year}
+                />
+              </div>
+            </fieldset>
+          </>
+        )}
 
         <Field
           label="Mobile number"
@@ -1026,6 +1133,11 @@ function DetailsScreen({
             />
           </>
         )}
+
+        <label className="assessment-consent">
+          <input type="checkbox" name="declaration" required />
+          <span>{DECLARATION}</span>
+        </label>
 
         <label className="assessment-consent">
           <input type="checkbox" name="agreeTerms" required />
@@ -1060,6 +1172,8 @@ function DetailsScreen({
 }
 
 function OrderScreen({
+  stepTotal,
+  savedAddress,
   headingRef,
   assessment,
   optionId,
@@ -1070,6 +1184,8 @@ function OrderScreen({
   pending,
   onSubmit,
 }: {
+  stepTotal: number;
+  savedAddress: Address | null;
   headingRef: HeadingRef;
   optionId: string | null;
   onOptionChange: (id: string) => void;
@@ -1100,7 +1216,9 @@ function OrderScreen({
 
   return (
     <form onSubmit={onSubmit}>
-      <p className="assessment-section">Step 3 of 4: Complete your order</p>
+      <p className="assessment-section">
+        Step 3 of {stepTotal}: Complete your order
+      </p>
       <h2 ref={headingRef} tabIndex={-1} className="assessment-heading">
         Delivery and payment
       </h2>
@@ -1128,35 +1246,7 @@ function OrderScreen({
           </fieldset>
         )}
 
-        <h3 className="assessment-subheading">Delivery address</h3>
-        <Field
-          label="Address line 1"
-          name="line1"
-          autoComplete="address-line1"
-          defaultValue={defaults?.address.line1}
-        />
-        <Field
-          label="Address line 2 (optional)"
-          name="line2"
-          autoComplete="address-line2"
-          required={false}
-          defaultValue={defaults?.address.line2}
-        />
-        <div className="assessment-row">
-          <Field
-            label="Town or city"
-            name="city"
-            autoComplete="address-level2"
-            defaultValue={defaults?.address.city}
-          />
-          <Field
-            label="Postcode"
-            name="postcode"
-            placeholder="TS1 1AA"
-            autoComplete="postal-code"
-            defaultValue={defaults?.address.postcode}
-          />
-        </div>
+        <AddressPicker saved={savedAddress} last={defaults?.address} />
 
         <fieldset className="assessment-fieldset">
           <legend className="assessment-subheading">Delivery method</legend>
@@ -1222,6 +1312,120 @@ function OrderScreen({
         </Button>
       </div>
     </form>
+  );
+}
+
+/**
+ * Delivery address. A returning patient's saved address is ready to use,
+ * with "Deliver somewhere else" for a one-off address, which only replaces
+ * the saved one if they tick "Save as my default address".
+ */
+function AddressPicker({
+  saved,
+  last,
+}: {
+  saved: Address | null;
+  // What they entered on an earlier payment attempt of this order.
+  last?: Address;
+}) {
+  const [choice, setChoice] = useState<"saved" | "other">(
+    saved && (!last || sameAddress(last, saved)) ? "saved" : "other",
+  );
+  const other = last && !(saved && sameAddress(last, saved)) ? last : undefined;
+
+  const fields = (
+    <>
+      <Field
+        label="Address line 1"
+        name="line1"
+        autoComplete="address-line1"
+        defaultValue={other?.line1}
+      />
+      <Field
+        label="Address line 2 (optional)"
+        name="line2"
+        autoComplete="address-line2"
+        required={false}
+        defaultValue={other?.line2}
+      />
+      <div className="assessment-row">
+        <Field
+          label="Town or city"
+          name="city"
+          autoComplete="address-level2"
+          defaultValue={other?.city}
+        />
+        <Field
+          label="Postcode"
+          name="postcode"
+          placeholder="TS1 1AA"
+          autoComplete="postal-code"
+          defaultValue={other?.postcode}
+        />
+      </div>
+    </>
+  );
+
+  if (!saved) {
+    return (
+      <>
+        <h3 className="assessment-subheading">Delivery address</h3>
+        {fields}
+      </>
+    );
+  }
+
+  return (
+    <fieldset className="assessment-fieldset">
+      <legend className="assessment-subheading">Delivery address</legend>
+      <div className="assessment-options">
+        <label className="assessment-option" data-layout="stacked">
+          <input
+            type="radio"
+            name="addressChoice"
+            value="saved"
+            checked={choice === "saved"}
+            onChange={() => setChoice("saved")}
+          />
+          <span>
+            <strong>Your saved address</strong>
+            <span className="assessment-help">{formatAddress(saved)}</span>
+          </span>
+        </label>
+        <label className="assessment-option" data-layout="stacked">
+          <input
+            type="radio"
+            name="addressChoice"
+            value="other"
+            checked={choice === "other"}
+            onChange={() => setChoice("other")}
+          />
+          <span>
+            <strong>Deliver somewhere else</strong>
+            <span className="assessment-help">
+              For example, your work or where you're staying.
+            </span>
+          </span>
+        </label>
+      </div>
+
+      {choice === "saved" ? (
+        <>
+          <input type="hidden" name="line1" value={saved.line1} />
+          <input type="hidden" name="line2" value={saved.line2} />
+          <input type="hidden" name="city" value={saved.city} />
+          <input type="hidden" name="postcode" value={saved.postcode} />
+        </>
+      ) : (
+        <div className="assessment-fields">
+          {fields}
+          <label className="assessment-consent">
+            <input type="checkbox" name="saveAddress" />
+            <span>Save as my default address</span>
+          </label>
+        </div>
+      )}
+    </fieldset>
   );
 }
 
@@ -1306,22 +1510,30 @@ function UploadBox({
 function SubmittedScreen({
   headingRef,
   reference,
+  idReused,
 }: {
   headingRef: HeadingRef;
   reference?: string;
+  // Their photo ID was already checked, so it wasn't asked for this time.
+  idReused: boolean;
 }) {
   const steps = [
-    [
-      "Payment and ID received",
-      "Thank you. We have your payment and photo ID. Your receipt is in your inbox, so please check your spam folder too.",
-    ],
+    idReused
+      ? [
+          "Payment received",
+          "Thank you. We have your payment, and we already have your checked photo ID. Your receipt is in your inbox, so please check your spam folder too.",
+        ]
+      : [
+          "Payment and ID received",
+          "Thank you. We have your payment and photo ID. Your receipt is in your inbox, so please check your spam folder too.",
+        ],
     [
       "Clinician review",
       "A UK-registered clinician reviews your answers. They may contact you for more information.",
     ],
     [
       "Decision",
-      "If treatment is suitable, we prepare your order. If not, we will explain why and where to go instead. [Refund wording to be confirmed with the client]",
+      "If treatment is suitable, we prepare your order. If not, we explain why and where to go instead, and refund your payment in full automatically.",
     ],
     [
       "Dispensing and delivery",

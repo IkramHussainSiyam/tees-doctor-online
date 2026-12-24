@@ -61,13 +61,32 @@ async function loadConsultation(consultationId: string) {
     : consultation.orders;
   if (!order) throw new Error("Order not found");
 
-  return { consultation, profile, order, email };
+  // Photo ID not asked for again: the consultation where it was checked.
+  let reusedFrom: { reference: string; checkedAt: string } | null = null;
+  if (consultation.identity_reused_from) {
+    const { data } = await db
+      .from("consultations")
+      .select("reference, decided_at, updated_at")
+      .eq("id", consultation.identity_reused_from)
+      .maybeSingle();
+    if (data) {
+      reusedFrom = {
+        reference: data.reference,
+        checkedAt: data.decided_at ?? data.updated_at,
+      };
+    }
+  }
+
+  return { consultation, profile, order, email, reusedFrom };
 }
+
+const londonDate = (iso: string) =>
+  new Date(iso).toLocaleString("en-GB", { timeZone: "Europe/London" });
 
 export async function buildPayload(
   consultationId: string,
 ): Promise<SemblePayload> {
-  const { consultation, profile, order, email } =
+  const { consultation, profile, order, email, reusedFrom } =
     await loadConsultation(consultationId);
 
   const snapshot = consultation.answers.snapshot as AnswerSnapshot[];
@@ -83,7 +102,10 @@ export async function buildPayload(
   const summary = [
     `Reference: ${consultation.reference}`,
     `Assessment: ${consultation.assessment_title}`,
-    `Submitted online: ${new Date(consultation.created_at).toLocaleString("en-GB", { timeZone: "Europe/London" })}`,
+    `Submitted online: ${londonDate(consultation.created_at)}`,
+    consultation.patient_declared_at
+      ? `Patient declaration: confirmed they are ordering for themselves and their answers are true and complete (${londonDate(consultation.patient_declared_at)})`
+      : "Patient declaration: not recorded",
     flags.length === 0
       ? "Flagged for review: none"
       : `Flagged for review:\n${flags.map((f) => `- ${f.note}`).join("\n")}`,
@@ -131,7 +153,9 @@ export async function buildPayload(
       answer:
         documents.length > 0
           ? `Uploaded: ${documents.map((d) => d.name).join(", ")}. See Documents.`
-          : "Not uploaded",
+          : reusedFrom
+            ? `Not asked for again: photo ID was checked and approved on ${reusedFrom.reference} (${londonDate(reusedFrom.checkedAt)}). See that consultation's documents. The patient's name and date of birth can't be changed online since then.`
+            : "Not uploaded",
     },
   ];
 

@@ -138,6 +138,9 @@ export const assessmentSchema = z.object({
   }),
   // Set to false until a clinician has signed off the questions and rules.
   clinicallyApproved: z.boolean().default(false),
+  // Ask for photo ID on every consultation, even from a patient whose ID a
+  // clinician has already accepted (e.g. for higher-risk medicines).
+  requireIdEveryTime: z.boolean().default(false),
   questions: z.array(questionSchema).min(1),
 });
 

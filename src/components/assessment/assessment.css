@@ -385,7 +385,7 @@
       flex-shrink: 0;
     }
 
-    &[data-layout="price"] > span:first-of-type {
+    &:is([data-layout="price"], [data-layout="stacked"]) > span:first-of-type {
       display: grid;
       flex: 1;
     }
@@ -474,6 +474,42 @@
       font-weight: var(--fw-primary-semibold);
       color: var(--text-1);
     }
+  }
+
+  /* Returning patient: the details we already have. */
+  .assessment-confirm {
+    display: grid;
+    gap: var(--sp-2);
+    padding: var(--sp-3);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-sm);
+
+    dl {
+      display: grid;
+      gap: var(--sp-1);
+      margin: 0;
+    }
+
+    dl div {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+
+    dt {
+      color: var(--text-accent);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: var(--fw-primary-semibold);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .assessment-confirm-edit.button-component {
+    justify-self: start;
   }
 
   .assessment-upload {

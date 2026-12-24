@@ -20,6 +20,7 @@ import {
   type Answers,
 } from "$/lib/assessment/engine";
 import { findOption, orderLine } from "$/lib/assessment/options";
+import { latestCheckedIdentity } from "$/lib/consultations/returning";
 import { createPaymentJob } from "$/lib/payments/cashflows";
 import { settleOpenAttempts } from "$/lib/payments/settle";
 import { syncConsultation } from "$/lib/semble/sync";
@@ -90,6 +91,23 @@ async function loadOwnConsultation(consultationId: string, userId: string) {
     });
   }
   return data;
+}
+
+/** Where an already paid consultation carries on: photo ID, or done. */
+async function alreadyPaid(consultationId: string) {
+  const { data } = await getSupabaseAdmin()
+    .from("consultations")
+    .select("status, reference")
+    .eq("id", consultationId)
+    .single();
+  return {
+    paid: true as const,
+    next:
+      data?.status === "awaiting_identity"
+        ? ("identity" as const)
+        : ("submitted" as const),
+    reference: (data?.reference ?? "") as string,
+  };
 }
 
 export const server = {
@@ -361,6 +379,12 @@ export const server = {
         answers: answersSchema,
         // The medicine option chosen on the treatment page, if any.
         optionId: z.string().max(80).optional(),
+        // "I'm ordering this for myself, and my answers are true", ticked on
+        // every consultation.
+        declaration: z.literal(true, {
+          error:
+            "Please confirm you're ordering for yourself and your answers are true.",
+        }),
         // Required when the patient is not signed in yet.
         details: z
           .object({
@@ -378,7 +402,7 @@ export const server = {
           .optional(),
       }),
       handler: async (
-        { assessmentId, answers, optionId, details },
+        { assessmentId, answers, optionId, details: sent },
         context,
       ) => {
         const entry = await loadAssessment(assessmentId);
@@ -405,6 +429,25 @@ export const server = {
 
         const db = getSupabaseAdmin();
         let user = context.locals.user;
+
+        // Once a clinician has accepted their photo ID, name and date of
+        // birth stay as they were checked: only the phone number can change.
+        let details = sent;
+        if (user && details) {
+          const { data: profile } = await db
+            .from("profiles")
+            .select("first_name, last_name, dob")
+            .eq("id", user.id)
+            .maybeSingle();
+          if (profile && (await latestCheckedIdentity(user.id))) {
+            details = {
+              ...details,
+              firstName: profile.first_name,
+              lastName: profile.last_name,
+              dob: profile.dob,
+            };
+          }
+        }
 
         if (details && ageOn(details.dob) < 18) {
           throw new ActionError({
@@ -504,6 +547,7 @@ export const server = {
             // Unknown ids are dropped: the patient picks again at checkout.
             product_option_id:
               findOption(assessment.order, optionId)?.id ?? null,
+            patient_declared_at: new Date().toISOString(),
           })
           .select("id, reference")
           .single();
@@ -540,6 +584,9 @@ export const server = {
           city: z.string().trim().min(1).max(100),
           postcode: z.string().trim().regex(ukPostcode, "Enter a UK postcode"),
         }),
+        // Make this the patient's default delivery address. Their first
+        // address is always saved.
+        saveAddress: z.boolean().optional(),
       }),
       handler: async (input, context) => {
         const user = context.locals.user;
@@ -557,13 +604,10 @@ export const server = {
         // An earlier attempt may have been paid without the patient coming
         // back (closed tab): check before taking money again.
         if (
-          consultation.status === "awaiting_payment" &&
+          consultation.status !== "awaiting_payment" ||
           (await settleOpenAttempts(consultation.id))
         ) {
-          return { paid: true as const };
-        }
-        if (consultation.status !== "awaiting_payment") {
-          return { paid: true as const };
+          return await alreadyPaid(consultation.id);
         }
 
         // Prices always come from the assessment file, never the browser.
@@ -604,6 +648,21 @@ export const server = {
           ...input.address,
           postcode: input.address.postcode.toUpperCase(),
         };
+
+        // Remember the address for next time. A one-off address (work, a
+        // hotel) doesn't replace the saved one unless they asked.
+        const { data: saved } = await db
+          .from("profiles")
+          .select("delivery_address")
+          .eq("id", user.id)
+          .maybeSingle();
+        if (input.saveAddress || !saved?.delivery_address) {
+          const { error } = await db
+            .from("profiles")
+            .update({ delivery_address: address })
+            .eq("id", user.id);
+          if (error) console.error("[order.checkout] save address", error);
+        }
 
         let job;
         try {

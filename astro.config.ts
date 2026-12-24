@@ -56,6 +56,16 @@ export default defineConfig({
         access: "secret",
         default: false,
       }),
+      // How long a patient's photo ID counts as checked after a clinician
+      // approved a consultation that included it. Until then they aren't
+      // asked for it again. Confirm with the clinic before launch.
+      ID_CHECK_VALID_MONTHS: envField.number({
+        context: "server",
+        access: "secret",
+        default: 12,
+        int: true,
+        gt: 0,
+      }),
       // How long consultations, orders and payments are kept after a patient
       // deletes their account. Confirm with the clinic before launch.
       CLINICAL_RECORD_RETENTION_YEARS: envField.number({

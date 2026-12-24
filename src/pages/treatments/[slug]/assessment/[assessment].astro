@@ -20,6 +20,11 @@ import Section from "$/components/structure/section/section";
 import { getSupabaseAdmin } from "$/db/supabase";
 import BaseLayout from "$/layouts/BaseLayout.astro";
 import { findOption } from "$/lib/assessment/options";
+import {
+  latestCheckedIdentity,
+  savedAddress,
+  stillValid,
+} from "$/lib/consultations/returning";
 import { getEntry } from "astro:content";
 import { marked } from "marked";
 
@@ -43,6 +48,13 @@ if (user) {
     .eq("id", user.id)
     .maybeSingle();
 
+  // Returning patient: photo ID a clinician accepted, and their address.
+  const [checked, address] = await Promise.all([
+    latestCheckedIdentity(user.id),
+    savedAddress(user.id),
+  ]);
+  const reusable = entry.data.requireIdEveryTime ? null : stillValid(checked);
+
   flowUser = {
     email: user.email ?? "",
     profile: profile
@@ -51,6 +63,18 @@ if (user) {
           lastName: profile.last_name,
           dob: profile.dob,
           phone: profile.phone,
+        }
+      : null,
+    detailsLocked: Boolean(profile && checked),
+    idOnFile: reusable
+      ? { reference: reusable.reference, checkedAt: reusable.checkedAt }
+      : null,
+    savedAddress: address
+      ? {
+          line1: address.line1,
+          line2: address.line2 ?? "",
+          city: address.city,
+          postcode: address.postcode,
         }
       : null,
   };

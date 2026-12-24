@@ -11,6 +11,9 @@
  * per consultation and per payment job.
  */
 import { getSupabaseAdmin } from "$/db/supabase";
+import { reusableIdentity } from "$/lib/consultations/returning";
+import { syncConsultation } from "$/lib/semble/sync";
+import { getEntry } from "astro:content";
 import { getPaymentJob, toAmount } from "./cashflows";
 
 export type PaymentState =
@@ -38,6 +41,26 @@ function stateFor(providerStatus: string): PaymentState {
       return "cancelled";
     default:
       return "failed";
+  }
+}
+
+/** The patient's checked photo ID, if this consultation can use it. */
+async function identityToReuse(consultationId: string, userId: string) {
+  try {
+    const { data } = await getSupabaseAdmin()
+      .from("consultations")
+      .select("assessment_id")
+      .eq("id", consultationId)
+      .single();
+    const assessment =
+      data && (await getEntry("assessments", data.assessment_id));
+    return await reusableIdentity(userId, {
+      requireIdEveryTime: assessment?.data.requireIdEveryTime ?? true,
+    });
+  } catch (err) {
+    // Can't tell: ask for photo ID, which is always safe.
+    console.error("[payments] identity check", consultationId, err);
+    return null;
   }
 }
 
@@ -132,10 +155,15 @@ export async function settlePayment(
     }
 
     if (state === "paid") {
-      await db
+      // Photo ID a clinician has already accepted: don't ask again, send
+      // the consultation straight to the clinician.
+      const reused = await identityToReuse(consultationId, attempt.user_id);
+
+      const { data: moved } = await db
         .from("consultations")
         .update({
-          status: "awaiting_identity",
+          status: reused ? "submitted" : "awaiting_identity",
+          identity_reused_from: reused?.consultationId ?? null,
           // What was paid for, if they changed it at checkout.
           ...(attempt.order_details.product_option_id
             ? { product_option_id: attempt.order_details.product_option_id }
@@ -143,7 +171,16 @@ export async function settlePayment(
           updated_at: now,
         })
         .eq("id", consultationId)
-        .eq("status", "awaiting_payment");
+        .eq("status", "awaiting_payment")
+        .select("id");
+
+      // Only the run that moved it sends it. A failed sync is logged in
+      // semble_syncs and can be retried (/api/semble/resync).
+      if (reused && moved?.length) {
+        await syncConsultation(consultationId).catch((err) =>
+          console.error("[payments] semble sync", consultationId, err),
+        );
+      }
     }
   }
 
