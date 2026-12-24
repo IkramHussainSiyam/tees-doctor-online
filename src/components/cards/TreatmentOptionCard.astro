@@ -118,6 +118,11 @@ const options = assessment?.options ?? [];
       border-color: color-mix(in srgb, var(--border-1) 65%, transparent);
       border-radius: var(--radius-xs);
       background-color: var(--bg-1);
+
+      /* Filtered out by TreatmentOptionsFilter. */
+      &[hidden] {
+        display: none;
+      }
     }
 
     .treatment-option-pack {

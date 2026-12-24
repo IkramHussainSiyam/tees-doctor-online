@@ -2,8 +2,9 @@
 /**
  * /treatments/[slug]/assessment
  *
- * One assessment: go straight to it. Several (e.g. one per medicine): let the
- * patient choose. None yet: say so.
+ * One assessment: go straight to it. Several (one per medicine): back to the
+ * treatment page's medicine cards, where each has its own assessment. None
+ * yet: say so.
  */
 import BgImage4 from "$/components/images/BGImage4.astro";
 import BGSlot from "$/components/structure/bg-slot/bg-slot";
@@ -12,7 +13,6 @@ import ContentWrap from "$/components/structure/content-wrap/content-wrap";
 import Section from "$/components/structure/section/section";
 import Eyebrow from "$/components/typography/eyebrow/eyebrow";
 import Text from "$/components/typography/text/text";
-import Button from "$/components/ui/button/button";
 import BaseLayout from "$/layouts/BaseLayout.astro";
 import type { GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
@@ -33,9 +33,13 @@ export const getStaticPaths = (async () => {
 const { treatment, assessments } = Astro.props;
 const { title, description } = treatment.data;
 
-const only = assessments.length === 1 ? assessments[0] : undefined;
-if (only) {
-  return Astro.redirect(`/treatments/${treatment.id}/assessment/${only.id}`);
+if (assessments.length === 1) {
+  return Astro.redirect(
+    `/treatments/${treatment.id}/assessment/${assessments[0]!.id}`,
+  );
+}
+if (assessments.length > 1) {
+  return Astro.redirect(`/treatments/${treatment.id}#treatment-options`);
 }
 ---
 
@@ -56,37 +60,11 @@ if (only) {
           {title}
         </Text>
         <Text tag="p" textStyle="md" maxWidth={65} className="text-color-accent">
-          {
-            assessments.length === 0
-              ? "The online assessment for this treatment is coming soon."
-              : "Choose the assessment for the treatment you want."
-          }
+          The online assessment for this treatment is coming soon.
         </Text>
       </ContentWrap>
 
-      {
-        assessments.length > 1 && (
-          <ul class="assessment-choices" role="list">
-            {assessments.map((a) => (
-              <li>
-                <Button href={`/treatments/${treatment.id}/assessment/${a.id}`}>
-                  {a.data.title}
-                  <Button.Icon />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )
-      }
     </Container>
   </Section>
 </BaseLayout>
 
-<style>
-  .assessment-choices {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--sp-3);
-    margin-block-start: var(--sp-8);
-  }
-</style>

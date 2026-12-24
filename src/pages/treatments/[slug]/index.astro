@@ -6,6 +6,7 @@ import CardTertiary from "$/components/cards/CardTertiary.astro";
 import StatCardSecondary from "$/components/cards/StatCardSecondary.astro";
 import TreatmentCard from "$/components/cards/TreatmentCard.astro";
 import TreatmentOptionCard from "$/components/cards/TreatmentOptionCard.astro";
+import TreatmentOptionsFilter from "$/components/cards/TreatmentOptionsFilter";
 import IconCheckCircle from "$/components/icons/IconCheckCircle.astro";
 import BgImage1 from "$/components/images/BGImage1.astro";
 import Accordion from "$/components/interactive/accordion/accordion";
@@ -17,7 +18,6 @@ import Container from "$/components/structure/container/container";
 import ContentWrap from "$/components/structure/content-wrap/content-wrap";
 import Grid from "$/components/structure/grid/grid";
 import HStack from "$/components/structure/h-stack/h-stack";
-import Badge from "$/components/ui/badge/badge";
 import Layout from "$/components/structure/layout/layout";
 import Section from "$/components/structure/section/section";
 import Eyebrow from "$/components/typography/eyebrow/eyebrow";
@@ -86,8 +86,14 @@ const optionCards = await Promise.all(
     };
   }),
 );
+// With medicine cards, "Start assessment" takes the patient to them: each
+// medicine has its own assessment.
+const heroLink = optionCards.length > 0 ? "#treatment-options" : buttonLink;
+
 // Filter buttons: one per card category, when there is more than one.
-const optionCategories = [...new Set(optionCards.map(({ card }) => card.category))];
+const optionCategories = [
+  ...new Set(optionCards.map(({ card }) => card.category)),
+];
 
 const filteredTreatmentList = treatmentList.filter(
   (v) => v.data.category === category && v.data.title !== title,
@@ -125,7 +131,7 @@ const hasfilteredTreatmentItems = filteredTreatmentList.length > 0;
           </List>
 
           <HStack className="mbs-8">
-            <Button href={buttonLink}>
+            <Button href={heroLink}>
               {buttonText}
               <Button.Icon />
             </Button>
@@ -137,6 +143,57 @@ const hasfilteredTreatmentItems = filteredTreatmentList.length > 0;
       </Layout>
     </Container>
   </Section>
+
+  {treatmentOptions && (
+    <Section spaceTop="siteMargin" id="treatment-options">
+      <Container>
+        <div class="treatment-options-head">
+          <ContentWrap>
+            <Eyebrow>{treatmentOptions.eyebrow}</Eyebrow>
+            <Text tag="h2" textStyle="h2" maxWidth={18}>
+              {treatmentOptions.title}
+            </Text>
+            <Text tag="p" textStyle="md" maxWidth={60}>
+              {treatmentOptions.description}
+            </Text>
+          </ContentWrap>
+
+          {optionCategories.length > 1 && (
+            <TreatmentOptionsFilter
+              client:visible
+              categories={optionCategories}
+              targetId="treatment-options-list"
+            />
+          )}
+        </div>
+
+        <Grid
+          id="treatment-options-list"
+          variant="columns"
+          colCount={{
+            base: treatmentOptions.cards.length === 3 ? 3 : 2,
+            lg: 2,
+            md: 1,
+          }}
+        >
+          {optionCards.map(({ card, assessment }) => (
+            <TreatmentOptionCard
+              title={card.title}
+              strength={card.titleBracket}
+              description={card.description}
+              list={card.list}
+              buttonText={card.buttonText}
+              buttonLink={card.buttonLink}
+              category={card.category}
+              assessment={assessment}
+              alt={card.title}
+              {...card.image}
+            />
+          ))}
+        </Grid>
+      </Container>
+    </Section>
+  )}
 
   <Section spaceTop="siteMargin">
     <Container>
@@ -172,65 +229,6 @@ const hasfilteredTreatmentItems = filteredTreatmentList.length > 0;
       </Grid>
     </Container>
   </Section>
-
-  {treatmentOptions && (
-    <Section spaceTop="siteMargin">
-      <Container>
-        <div class="treatment-options-head">
-          <ContentWrap>
-            <Eyebrow>{treatmentOptions.eyebrow}</Eyebrow>
-            <Text tag="h2" textStyle="h2" maxWidth={18}>
-              {treatmentOptions.title}
-            </Text>
-            <Text tag="p" textStyle="md" maxWidth={60}>
-              {treatmentOptions.description}
-            </Text>
-          </ContentWrap>
-
-          {optionCategories.length > 1 && (
-            <HStack variant="button-wrap" className="treatment-options-filter">
-              {["All", ...optionCategories].map((label) => (
-                <Badge
-                  tag="button"
-                  type="button"
-                  variant="secondary"
-                  data-option-filter={label === "All" ? "" : label}
-                  data-state={label === "All" ? "active" : undefined}
-                  aria-pressed={label === "All" ? "true" : "false"}
-                >
-                  {label}
-                </Badge>
-              ))}
-            </HStack>
-          )}
-        </div>
-
-        <Grid
-          variant="columns"
-          colCount={{
-            base: treatmentOptions.cards.length === 3 ? 3 : 2,
-            lg: 2,
-            md: 1,
-          }}
-        >
-          {optionCards.map(({ card, assessment }) => (
-            <TreatmentOptionCard
-              title={card.title}
-              strength={card.titleBracket}
-              description={card.description}
-              list={card.list}
-              buttonText={card.buttonText}
-              buttonLink={card.buttonLink}
-              category={card.category}
-              assessment={assessment}
-              alt={card.title}
-              {...card.image}
-            />
-          ))}
-        </Grid>
-      </Container>
-    </Section>
-  )}
 
   <Section spaceTop="siteMargin">
     <Container>
@@ -376,25 +374,6 @@ const hasfilteredTreatmentItems = filteredTreatmentList.length > 0;
   <SectionCtaPrimary />
 </BaseLayout>
 
-<script>
-  // Option card filters: show only cards of the chosen category.
-  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-option-filter]");
-  buttons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const category = button.dataset.optionFilter ?? "";
-      buttons.forEach((b) => {
-        const active = b === button;
-        b.dataset.state = active ? "active" : "";
-        b.setAttribute("aria-pressed", String(active));
-      });
-      document
-        .querySelectorAll<HTMLElement>(".treatment-option-card[data-category]")
-        .forEach((card) => {
-          card.hidden = Boolean(category) && card.dataset.category !== category;
-        });
-    });
-  });
-</script>
 
 <style>
   .treatment-options-head {
@@ -403,9 +382,5 @@ const hasfilteredTreatmentItems = filteredTreatmentList.length > 0;
     justify-content: space-between;
     align-items: flex-end;
     gap: var(--sp-5);
-  }
-
-  .treatment-option-card[hidden] {
-    display: none;
   }
 </style>

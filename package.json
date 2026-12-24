@@ -13,7 +13,6 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/alpinejs": "^1.0.0",
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/react": "^7.1.9",
     "@astrojs/sitemap": "^3.7.7",
@@ -22,10 +21,8 @@
     "@radix-ui/react-slot": "^1.5.3",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
-    "@types/alpinejs": "^3.17.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "alpinejs": "^3.17.6",
     "astro": "^7.4.13",
     "clsx": "^2.1.1",
     "lucide-react": "^1.89.0",

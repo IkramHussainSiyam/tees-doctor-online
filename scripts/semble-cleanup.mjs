@@ -7,9 +7,10 @@
  *
  * A patient is only deleted when ALL of these are true:
  *   - our semble_syncs log says we created/used it in live mode
- *   - in Semble, its email is in SEMBLE_LIVE_EMAILS
- *   - in Semble, its first name starts with "TEST"
- * So real patients can't be touched, even by mistake.
+ *   - in Semble, its first name starts with "TEST" (added while
+ *     SEMBLE_MARK_TEST_PATIENTS is on)
+ * A real patient we matched by email keeps their own name, so real patients
+ * can't be touched, even by mistake.
  *
  * Reads .env from the project root.
  */
@@ -20,20 +21,12 @@ const {
   SUPABASE_SECRET_KEY,
   SEMBLE_API_URL = "https://open.semble.io/graphql",
   SEMBLE_API_TOKEN,
-  SEMBLE_LIVE_EMAILS = "",
 } = process.env;
 
 const doDelete = process.argv.includes("--delete");
-const allowlist = SEMBLE_LIVE_EMAILS.split(",")
-  .map((e) => e.trim().toLowerCase())
-  .filter(Boolean);
 
 if (!SUPABASE_URL || !SUPABASE_SECRET_KEY || !SEMBLE_API_TOKEN) {
   console.error("Missing SUPABASE_URL, SUPABASE_SECRET_KEY or SEMBLE_API_TOKEN in .env");
-  process.exit(1);
-}
-if (allowlist.length === 0) {
-  console.error("SEMBLE_LIVE_EMAILS is empty: refusing to delete anything.");
   process.exit(1);
 }
 
@@ -79,13 +72,11 @@ for (const [patientId, syncs] of byPatient) {
   if (!patient) {
     console.log(`- ${patientId}: not in Semble any more, marking as deleted`);
   } else {
-    const isTest =
-      allowlist.includes((patient.email ?? "").toLowerCase()) &&
-      (patient.firstName ?? "").startsWith("TEST");
+    const isTest = (patient.firstName ?? "").startsWith("TEST ");
 
     const label = `${patient.firstName} ${patient.lastName} <${patient.email}> (${patientId})`;
     if (!isTest) {
-      console.log(`- SKIP ${label}: not a TEST patient on the allowlist`);
+      console.log(`- SKIP ${label}: not a TEST patient`);
       continue;
     }
     if (!doDelete) {

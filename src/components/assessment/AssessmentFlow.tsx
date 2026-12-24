@@ -193,9 +193,15 @@ export default function AssessmentFlow({
   }, [answers, step, index, restored, consultationId, storageKey]);
 
   // Move focus to the new heading on each screen, for keyboard and screen
-  // reader users, and bring the card into view.
+  // reader users, and bring the card into view. Not when the page first
+  // loads: the patient starts at the top of the page.
+  const firstScreen = useRef(true);
   useEffect(() => {
     if (!restored) return;
+    if (firstScreen.current) {
+      firstScreen.current = false;
+      return;
+    }
     headingRef.current?.focus({ preventScroll: true });
     headingRef.current
       ?.closest(".assessment-card")

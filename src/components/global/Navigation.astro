@@ -11,7 +11,8 @@ import HStack from "$/components/structure/h-stack/h-stack";
 import Button from "$/components/ui/button/button";
 import HeaderAccount from "./HeaderAccount.astro";
 import { TREATMENT_CATEGORIES, treatmentsUrl } from "$/lib/treatments";
-import { ChevronDown, Menu, Search, X } from "@lucide/astro";
+import { ChevronDown, Search } from "@lucide/astro";
+import NavigationToggle from "./NavigationToggle";
 import { getCollection } from "astro:content";
 
 type NavLink = { label: string; href: string };
@@ -85,13 +86,7 @@ const groupIsCurrent = (group: NavGroup) =>
   group.links.some((link) => isCurrent(link.href));
 ---
 
-<header
-  class="navigation-component"
-  x-data="siteNavigation"
-  x-effect="document.documentElement.classList.toggle('navigation-locked', isOpen)"
-  @keydown.escape.window="close()"
-  @click.outside="close()"
->
+<header class="navigation-component">
   <Container rowGap="none">
     <HStack className="navigation-inner">
       <div class="navigation-login-wrap">
@@ -117,46 +112,21 @@ const groupIsCurrent = (group: NavGroup) =>
       </a>
 
       <div class="navigation-actions">
-        <a class="navigation-treatments" href="/treatments" @click="close()">
+        <a class="navigation-treatments" href="/treatments">
           Our Treatments
         </a>
-        <button
-          class="navigation-toggle"
-          type="button"
-          @click="toggle()"
-          aria-controls="navigation-drawer"
-          :aria-expanded="isOpen"
-          :aria-label="isOpen ? 'Close menu' : 'Open menu'"
-          aria-label="Open menu"
-          aria-expanded="false"
-        >
-          <Menu x-show="!isOpen" aria-hidden="true" />
-          <X x-show="isOpen" x-cloak aria-hidden="true" />
-        </button>
+        <NavigationToggle client:load drawerId="navigation-drawer" />
       </div>
     </HStack>
   </Container>
 
-  <div
-    class="navigation-backdrop"
-    x-show="isOpen"
-    x-cloak
-    x-transition.opacity
-    @click="close()"
-    aria-hidden="true"
-  >
-  </div>
+  <div class="navigation-backdrop" aria-hidden="true"></div>
 
   <nav
     id="navigation-drawer"
     class="navigation-drawer"
     aria-label="Main menu"
-    x-show="isOpen"
-    x-cloak
-    x-transition:enter="navigation-drawer-enter"
-    x-transition:enter-start="navigation-drawer-out"
-    x-transition:leave="navigation-drawer-enter"
-    x-transition:leave-end="navigation-drawer-out"
+    inert
   >
     <form
       class="navigation-search"
@@ -254,38 +224,9 @@ const groupIsCurrent = (group: NavGroup) =>
   </nav>
 </header>
 
-<script>
-  import Alpine from "alpinejs";
-
-  type NavigationState = {
-    isOpen: boolean;
-    open: () => void;
-    close: () => void;
-    toggle: () => void;
-  };
-
-  document.addEventListener("alpine:init", () => {
-    Alpine.data("siteNavigation", (): NavigationState => ({
-      isOpen: false,
-      open() {
-        this.isOpen = true;
-      },
-      close() {
-        this.isOpen = false;
-      },
-      toggle() {
-        this.isOpen = !this.isOpen;
-      },
-    }));
-  });
-</script>
 
 <style is:global>
   @layer components {
-    [x-cloak] {
-      display: none !important;
-    }
-
     /* Stop the page scrolling behind the open drawer. */
     html.navigation-locked {
       overflow: hidden;
@@ -375,10 +316,16 @@ const groupIsCurrent = (group: NavGroup) =>
     /* ---------------------------------------------------------------------
        Drawer
        --------------------------------------------------------------------- */
+    /* Closed until NavigationToggle sets data-open on the header. */
     .navigation-backdrop {
       position: fixed;
       inset: var(--header-height) 0 0;
       background: color-mix(in srgb, var(--clr-black) 35%, transparent);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.25s ease,
+        visibility 0s linear 0.25s;
     }
 
     .navigation-drawer {
@@ -395,14 +342,26 @@ const groupIsCurrent = (group: NavGroup) =>
       border-inline-start: var(--border-size-sm) solid var(--border-1);
       background: var(--bg-1);
       box-shadow: var(--shadow-secondary);
-    }
-
-    .navigation-drawer-enter {
-      transition: translate 0.25s ease;
-    }
-
-    .navigation-drawer-out {
       translate: 100% 0;
+      visibility: hidden;
+      transition:
+        translate 0.25s ease,
+        visibility 0s linear 0.25s;
+    }
+
+    .navigation-component[data-open] {
+      .navigation-backdrop {
+        opacity: 1;
+      }
+
+      .navigation-drawer {
+        translate: 0 0;
+      }
+
+      :is(.navigation-backdrop, .navigation-drawer) {
+        visibility: visible;
+        transition-delay: 0s;
+      }
     }
 
     .navigation-search {
@@ -554,7 +513,7 @@ const groupIsCurrent = (group: NavGroup) =>
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .navigation-drawer-enter {
+      :is(.navigation-backdrop, .navigation-drawer) {
         transition: none;
       }
     }

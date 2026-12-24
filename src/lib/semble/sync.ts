@@ -13,7 +13,7 @@
  */
 import { getSupabaseAdmin } from "$/db/supabase";
 import type { AnswerSnapshot, Flag } from "$/lib/assessment/engine";
-import { SEMBLE_LIVE_EMAILS, SEMBLE_SYNC_MODE } from "astro:env/server";
+import { SEMBLE_MARK_TEST_PATIENTS, SEMBLE_SYNC_MODE } from "astro:env/server";
 import {
   createFreeTextRecord,
   createPatient,
@@ -165,26 +165,6 @@ async function findOrCreatePatient(patient: NewPatient) {
   return created.id;
 }
 
-/** Emails allowed to reach Semble while testing on the live account. */
-function liveAllowlist(): string[] | null {
-  if (!SEMBLE_LIVE_EMAILS?.trim()) return null;
-  return SEMBLE_LIVE_EMAILS.split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-}
-
-/**
- * What this consultation will actually do. In live mode with an allowlist,
- * anyone not on the list is kept in dry-run, so a test can never send a
- * stranger's details to the clinic's Semble.
- */
-function effectiveMode(email: string): "dry-run" | "live" {
-  if (SEMBLE_SYNC_MODE !== "live") return "dry-run";
-  const allowlist = liveAllowlist();
-  if (allowlist && !allowlist.includes(email.toLowerCase())) return "dry-run";
-  return "live";
-}
-
 export async function syncConsultation(consultationId: string) {
   if (SEMBLE_SYNC_MODE === "off") return { status: "skipped" as const };
 
@@ -212,14 +192,14 @@ export async function syncConsultation(consultationId: string) {
 
   try {
     payload = await buildPayload(consultationId);
-    mode = effectiveMode(payload.patient.email);
+    mode = SEMBLE_SYNC_MODE === "live" ? "live" : "dry-run";
 
     if (previous?.status === "success" && previous.mode === mode) {
       return { status: "success" as const, mode };
     }
 
     // Testing on the live account: make test patients impossible to miss.
-    if (mode === "live" && liveAllowlist()) {
+    if (mode === "live" && SEMBLE_MARK_TEST_PATIENTS) {
       payload.patient.first = `TEST ${payload.patient.first}`;
     }
 

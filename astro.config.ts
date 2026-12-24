@@ -6,8 +6,6 @@ import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 
-import alpinejs from "@astrojs/alpinejs";
-
 const noindexSitemapFilter = createNoindexSitemapFilter();
 
 // https://astro.build/config
@@ -50,13 +48,13 @@ export default defineConfig({
         values: ["off", "dry-run", "live"],
         default: "dry-run",
       }),
-      // While testing on the clinic's live Semble account: only these emails
-      // (comma separated) are ever sent to Semble, with "TEST" added to the
-      // patient's name. Everyone else stays in dry-run. Remove at launch.
-      SEMBLE_LIVE_EMAILS: envField.string({
+      // While testing on the clinic's live Semble account: add "TEST" to every
+      // patient's first name, so test patients are easy to find and remove.
+      // Turn off at launch.
+      SEMBLE_MARK_TEST_PATIENTS: envField.boolean({
         context: "server",
         access: "secret",
-        optional: true,
+        default: false,
       }),
       // How long consultations, orders and payments are kept after a patient
       // deletes their account. Confirm with the clinic before launch.
@@ -103,7 +101,6 @@ export default defineConfig({
     react(),
     noindexSitemapFilter.integration,
     sitemap({ filter: noindexSitemapFilter.filter }),
-    alpinejs(),
   ],
   fonts: [
     {
