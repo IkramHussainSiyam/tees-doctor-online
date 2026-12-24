@@ -6,8 +6,8 @@
  * The price shown here is for display: the server always reads it again
  * from the assessment file.
  */
-import type { ProductOption } from "$/lib/assessment/options";
 import Button from "$/components/ui/button/button";
+import type { ProductOption } from "$/lib/assessment/options";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import "./option-picker.css";
@@ -155,12 +155,7 @@ function Select({
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        disabled={values.length < 2}
-      >
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
         {values.map((v) => (
           <option key={v} value={v}>
             {v}
@@ -213,9 +208,11 @@ export function OptionPickerCard({
             <ArrowRight className="button-icon | icon" />
           </Button.Icon>
         </Button>
-        <p className="option-picker-price" aria-live="polite">
-          <span className="sr-only">Price: </span>
-          {formatPence(selected.pricePence)}
+        <p className="flex-x-nowrap gap-col-1 align-items-end">
+          <span className="text-color-accent">from</span>
+          <span className="option-picker-price" aria-live="polite">
+            {formatPence(selected.pricePence)}
+          </span>
         </p>
       </div>
     </div>

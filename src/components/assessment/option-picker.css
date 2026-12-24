@@ -20,22 +20,16 @@
       padding-inline: 0.875rem 2.25rem;
       background-color: color-mix(
         in srgb,
-        var(--clr-green-lighter) 60%,
-        var(--bg-1)
+        var(--clr-green-main) 8%,
+        transparent
       );
       color: var(--text-1);
-      border: var(--border-size-sm) solid
-        color-mix(in srgb, var(--text-brand) 55%, transparent);
-      border-radius: var(--radius-xs);
+      border: var(--border-size-sm) solid var(--text-brand);
+      border-radius: 0.625rem;
       font: inherit;
       font-size: var(--fs-sm);
       text-overflow: ellipsis;
       cursor: pointer;
-
-      &:disabled {
-        cursor: default;
-        opacity: 1;
-      }
 
       &:focus-visible {
         outline: 2px solid var(--text-brand);
@@ -52,17 +46,15 @@
       block-size: 1rem;
       pointer-events: none;
     }
-
-    select:disabled + svg {
-      opacity: 0.35;
-    }
   }
 
   .option-picker-card {
     display: grid;
     justify-self: stretch;
+    align-content: space-between;
     inline-size: 100%;
-    gap: var(--sp-5);
+    block-size: 100%;
+    gap: var(--sp-9);
     margin-block-start: var(--sp-2);
   }
 
@@ -72,12 +64,14 @@
     justify-content: space-between;
     align-items: center;
     gap: var(--sp-3);
+    margin-block-start: auto;
   }
 
   .option-picker-price {
     margin: 0;
     font-family: var(--ff-heading);
-    font-size: var(--fs-h4);
+    font-weight: var(--fw-primary-semibold);
+    font-size: var(--fs-h3);
     line-height: 1;
     color: var(--text-brand);
   }

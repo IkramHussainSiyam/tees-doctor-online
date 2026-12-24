@@ -1,8 +1,8 @@
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { defineCollection, reference } from "astro:content";
-import { assessmentSchema } from "./lib/assessment/schema";
 import { marked } from "marked";
+import { assessmentSchema } from "./lib/assessment/schema";
 
 const legal = defineCollection({
   loader: glob({ base: "./src/content/legal", pattern: "**/*.mdx" }),
@@ -49,8 +49,6 @@ const treatments = defineCollection({
               image: image(),
               category: z.string(),
               title: z.string(),
-              titleBracket: z.string().optional(), // e.g. "(Most Popular)"
-              description: z.string(),
               // Short benefit points, shown with check marks.
               list: z.array(z.string()).optional(),
               buttonText: z.string(),

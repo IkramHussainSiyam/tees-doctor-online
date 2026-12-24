@@ -12,16 +12,13 @@ import {
 import IconCheckCircle from "$/components/icons/IconCheckCircle.astro";
 import List from "$/components/typography/list/list";
 import Text from "$/components/typography/text/text";
-import Badge from "$/components/ui/badge/badge";
 import Button from "$/components/ui/button/button";
 import { fromPrice, type ProductOption } from "$/lib/assessment/options";
 import Img, { type ImgProps } from "../media/img/img";
 
 type Props = ImgProps & {
   title: string;
-  strength?: string;
   category: string;
-  description: string;
   list?: string[];
   buttonText: string;
   buttonLink: string;
@@ -36,9 +33,7 @@ type Props = ImgProps & {
 
 const {
   title,
-  strength,
   category,
-  description,
   list,
   buttonText,
   buttonLink,
@@ -54,59 +49,44 @@ const options = assessment?.options ?? [];
     <Img imageFit="contain" variant="auto" radius="none" {...imageProps} />
   </div>
 
-  <Badge>{category}</Badge>
-
-  <Text tag="h3" textStyle="h4" maxWidth={0} margin="none">
-    {title}{" "}
-    {strength && <span class="treatment-option-strength">({strength})</span>}
+  <Text tag="h3" textStyle="h3" maxWidth={0} margin="none">
+    {title}
   </Text>
 
-  <Text
-    tag="p"
-    textStyle="sm"
-    maxWidth={60}
-    margin="none"
-    className="text-color-accent"
-  >
-    {description}
-  </Text>
+  {list && list.length > 0 && (
+    <List>
+      {list.map((item) => (
+        <List.Item>
+          <List.Icon>
+            <IconCheckCircle />
+          </List.Icon>
+          {item}
+        </List.Item>
+      ))}
+    </List>
+  )}
 
-  {
-    list && list.length > 0 && (
-      <List>
-        {list.map((item) => (
-          <List.Item>
-            <List.Icon>
-              <IconCheckCircle />
-            </List.Icon>
-            {item}
-          </List.Item>
-        ))}
-      </List>
-    )
-  }
-
-  {
-    assessment && options.length > 0 ? (
-      <OptionPickerCard
-        client:visible
-        options={options}
-        assessmentHref={assessment.href}
-        assessmentId={assessment.id}
-        buttonText={buttonText}
-      />
-    ) : (
-      <div class="treatment-option-footer">
-        <Button href={buttonLink}>
-          {buttonText}
-          <Button.Icon />
-        </Button>
-        {assessment && (
-          <p class="treatment-option-price">{formatPence(fromPrice(assessment.order))}</p>
-        )}
-      </div>
-    )
-  }
+  {assessment && options.length > 0 ? (
+    <OptionPickerCard
+      client:visible
+      options={options}
+      assessmentHref={assessment.href}
+      assessmentId={assessment.id}
+      buttonText={buttonText}
+    />
+  ) : (
+    <div class="treatment-option-footer">
+      <Button href={buttonLink}>
+        {buttonText}
+        <Button.Icon />
+      </Button>
+      {assessment && (
+        <p class="treatment-option-price">
+          {formatPence(fromPrice(assessment.order))}
+        </p>
+      )}
+    </div>
+  )}
 </article>
 
 <style is:global>
@@ -128,7 +108,9 @@ const options = assessment?.options ?? [];
     .treatment-option-pack {
       display: grid;
       place-items: center;
-      max-inline-size: 7rem;
+      max-inline-size: 12.5rem;
+      margin-inline: auto;
+      margin-block-end: 1rem;
     }
 
     .treatment-option-strength {
@@ -144,7 +126,6 @@ const options = assessment?.options ?? [];
       justify-content: space-between;
       align-items: center;
       gap: var(--sp-3);
-      margin-block-start: var(--sp-4);
     }
 
     .treatment-option-price {

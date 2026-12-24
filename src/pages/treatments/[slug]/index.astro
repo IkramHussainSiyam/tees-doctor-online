@@ -1,6 +1,4 @@
 ---
-import homeHeroImage from "$/assets/images/home-hero-image.jpg";
-import treatmentImgExample from "$/assets/images/treatment-image-example.jpg";
 import CardMain from "$/components/cards/CardMain.astro";
 import CardTertiary from "$/components/cards/CardTertiary.astro";
 import StatCardSecondary from "$/components/cards/StatCardSecondary.astro";
@@ -26,18 +24,7 @@ import Text from "$/components/typography/text/text";
 import Button from "$/components/ui/button/button";
 import BaseLayout from "$/layouts/BaseLayout.astro";
 import type { GetStaticPaths } from "astro";
-import { getImage } from "astro:assets";
 import { getCollection, getEntry } from "astro:content";
-
-const optImage = await getImage({
-  src: homeHeroImage,
-  width: 525,
-  height: 344,
-});
-
-const optTreatmentImgExample = await getImage({
-  src: treatmentImgExample,
-});
 
 export const getStaticPaths = (async () => {
   const treatments = await getCollection("treatments");
@@ -171,7 +158,7 @@ const hasfilteredTreatmentItems = filteredTreatmentList.length > 0;
           id="treatment-options-list"
           variant="columns"
           colCount={{
-            base: treatmentOptions.cards.length === 3 ? 3 : 2,
+            base: 3,
             lg: 2,
             md: 1,
           }}
@@ -179,8 +166,6 @@ const hasfilteredTreatmentItems = filteredTreatmentList.length > 0;
           {optionCards.map(({ card, assessment }) => (
             <TreatmentOptionCard
               title={card.title}
-              strength={card.titleBracket}
-              description={card.description}
               list={card.list}
               buttonText={card.buttonText}
               buttonLink={card.buttonLink}
@@ -373,7 +358,6 @@ const hasfilteredTreatmentItems = filteredTreatmentList.length > 0;
 
   <SectionCtaPrimary />
 </BaseLayout>
-
 
 <style>
   .treatment-options-head {

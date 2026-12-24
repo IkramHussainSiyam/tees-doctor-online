@@ -27,6 +27,14 @@ intro:
 order:
   productName: Finasteride 1mg (28 tablets)
   pricePence: 2499 # placeholder
+  # One option for now, so the card and order step show the same dropdowns
+  # as other medicines. Add strengths or pack sizes here when there are more.
+  options:
+    - id: finasteride-1mg-28
+      product: Finasteride
+      strength: 1mg
+      pack: 1 month (28 tablets)
+      pricePence: 2499 # placeholder
   deliveryOptions:
     - id: standard
       label: Standard
