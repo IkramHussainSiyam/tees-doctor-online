@@ -800,6 +800,46 @@ function QuestionScreen({
           </div>
         )}
 
+        {question.type === "yes-no-group" && (
+          <div className="assessment-group">
+            {question.items.map((item) => {
+              const current = values.find((v) => v.startsWith(`${item.id}:`));
+              const choose = (said: "yes" | "no") =>
+                onChange({
+                  ...answer,
+                  value: [
+                    ...values.filter((v) => !v.startsWith(`${item.id}:`)),
+                    `${item.id}:${said}`,
+                  ],
+                });
+              return (
+                <div
+                  key={item.id}
+                  role="radiogroup"
+                  aria-labelledby={`${question.id}-${item.id}`}
+                  className="assessment-group-item"
+                >
+                  <p id={`${question.id}-${item.id}`}>{item.label}</p>
+                  <div className="assessment-options" data-layout="inline">
+                    {(["yes", "no"] as const).map((said) => (
+                      <label key={said} className="assessment-option">
+                        <input
+                          type="radio"
+                          name={`${question.id}-${item.id}`}
+                          value={said}
+                          checked={current === `${item.id}:${said}`}
+                          onChange={() => choose(said)}
+                        />
+                        {said === "yes" ? "Yes" : "No"}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
         {question.type === "consents" && (
           <div className="assessment-consents">
             {question.consents.map((consent) => (
@@ -921,8 +961,8 @@ function StopScreen({
       <div className="assessment-note">
         <h3>You have not been charged</h3>
         <p>
-          We have not saved your answers or a prescription request. You can come
-          back and start another assessment at any time.
+          We have not saved a prescription request. You can come back and start
+          another assessment at any time.
         </p>
       </div>
 

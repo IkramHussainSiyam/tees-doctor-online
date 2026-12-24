@@ -9,10 +9,11 @@
 import Container from "$/components/structure/container/container";
 import HStack from "$/components/structure/h-stack/h-stack";
 import Button from "$/components/ui/button/button";
-import HeaderAccount from "./HeaderAccount.astro";
 import { TREATMENT_CATEGORIES, treatmentsUrl } from "$/lib/treatments";
 import { ChevronDown, Menu, Search, X } from "@lucide/astro";
 import { getCollection } from "astro:content";
+import Img from "../media/img/img";
+import HeaderAccount from "./HeaderAccount.astro";
 
 type NavLink = { label: string; href: string };
 type NavGroup = { label: string; links: NavLink[] };
@@ -30,7 +31,10 @@ const treatmentGroups: NavGroup[] = TREATMENT_CATEGORIES.map((category) => ({
       .filter((t) => t.data.category === category)
       .map((t) => ({ label: t.data.title, href: `/treatments/${t.id}` }))
       .sort(byLabel),
-    { label: `All ${category.toLowerCase()}`, href: treatmentsUrl({ category }) },
+    {
+      label: `All ${category.toLowerCase()}`,
+      href: treatmentsUrl({ category }),
+    },
   ],
 })).filter((group) => group.links.length > 1);
 
@@ -102,11 +106,14 @@ const groupIsCurrent = (group: NavGroup) =>
       </div>
 
       <a class="navigation-brand" href="/" aria-label="Tees Online Doctor home">
-        <img
-          src="/Logo.png"
-          alt="Tees Online Doctor"
-          width="690"
-          height="104"
+        <Img
+          src="/Logo.svg"
+          alt="Tees Online Doctor Logo"
+          width="243"
+          height="40"
+          variant="auto"
+          imageFit="contain"
+          radius="none"
         />
       </a>
 
@@ -160,7 +167,11 @@ const groupIsCurrent = (group: NavGroup) =>
     </form>
 
     <div class="navigation-drawer-buttons">
-      <Button href="/treatments" variant="secondary" className="navigation-wide">
+      <Button
+        href="/treatments"
+        variant="secondary"
+        className="navigation-wide"
+      >
         View all treatments
       </Button>
       <HeaderAccount server:defer placement="drawer">
@@ -177,54 +188,50 @@ const groupIsCurrent = (group: NavGroup) =>
 
     <p class="navigation-eyebrow">We can help with</p>
     <div class="navigation-groups">
-      {
-        treatmentGroups.map((group) => (
-          <details name="navigation-group" open={groupIsCurrent(group)}>
-            <summary>
-              {group.label}
-              <ChevronDown aria-hidden="true" />
-            </summary>
-            <ul>
-              {group.links.map((link) => (
-                <li>
-                  <a
-                    href={link.href}
-                    aria-current={isCurrent(link.href) ? "page" : undefined}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </details>
-        ))
-      }
+      {treatmentGroups.map((group) => (
+        <details name="navigation-group" open={groupIsCurrent(group)}>
+          <summary>
+            {group.label}
+            <ChevronDown aria-hidden="true" />
+          </summary>
+          <ul>
+            {group.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  aria-current={isCurrent(link.href) ? "page" : undefined}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
     </div>
 
     <p class="navigation-eyebrow">More</p>
     <div class="navigation-groups">
-      {
-        otherGroups.map((group) => (
-          <details name="navigation-group" open={groupIsCurrent(group)}>
-            <summary>
-              {group.label}
-              <ChevronDown aria-hidden="true" />
-            </summary>
-            <ul>
-              {group.links.map((link) => (
-                <li>
-                  <a
-                    href={link.href}
-                    aria-current={isCurrent(link.href) ? "page" : undefined}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </details>
-        ))
-      }
+      {otherGroups.map((group) => (
+        <details name="navigation-group" open={groupIsCurrent(group)}>
+          <summary>
+            {group.label}
+            <ChevronDown aria-hidden="true" />
+          </summary>
+          <ul>
+            {group.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  aria-current={isCurrent(link.href) ? "page" : undefined}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
     </div>
 
     <Button href="/treatments" variant="no-icon" className="navigation-wide">
@@ -232,7 +239,6 @@ const groupIsCurrent = (group: NavGroup) =>
     </Button>
   </nav>
 </header>
-
 
 <script>
   // Menu drawer: plain JavaScript, so it works as soon as the page loads.

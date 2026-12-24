@@ -16,10 +16,11 @@ import { Clock, Mail, MapPin, Phone } from "@lucide/astro";
       <div class="footer-brand" aria-label="Footer Brand">
         <a href="/" aria-label="Tees Online Doctor home">
           <Img
-            src="/Logo.png"
+            src="/Logo.svg"
             alt="Tees Online Doctor Logo"
             variant="auto"
             imageFit="contain"
+            radius="none"
           />
         </a>
         <Text tag="p" textStyle="md" maxWidth={0} className="text-color-accent">
@@ -47,7 +48,9 @@ import { Clock, Mail, MapPin, Phone } from "@lucide/astro";
             <a href="/treatments/erectile-dysfunction">Erectile Dysfunction</a>
           </li>
           <li>
-            <a href="/treatments/premature-ejaculation">Premature Ejaculation</a>
+            <a href="/treatments/premature-ejaculation">
+              Premature Ejaculation
+            </a>
           </li>
           <li>
             <a href="/treatments/hair-loss">Hair Loss</a>

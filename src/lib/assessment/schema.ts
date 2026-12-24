@@ -78,6 +78,21 @@ const questionSchema = z.discriminatedUnion("type", [
     options: z.array(optionSchema).min(2),
   }),
   z.object({ ...baseQuestion, type: z.literal("text") }),
+  // Several yes/no questions on one screen, under one heading. The answer
+  // holds "item-id:yes" or "item-id:no" for each item, so rules match on
+  // e.g. `when: "self-harm:yes"`.
+  z.object({
+    ...baseQuestion,
+    type: z.literal("yes-no-group"),
+    items: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          label: z.string(),
+        }),
+      )
+      .min(1),
+  }),
   // A list of checkboxes, each one agreed separately.
   z.object({
     ...baseQuestion,

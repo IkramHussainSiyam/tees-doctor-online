@@ -1,17 +1,19 @@
 # Hair Loss: Minoxidil foam or solution (topical)
-# Source: Figma "ASSESSMENT" section, frame "Hair Loss (Topical)".
+# Source: Figma "Hair Loss Assessment" section, frame "Hair Loss (Tropical)".
+# Wording is copied from Figma word for word.
 #
 # DRAFT FOR TESTING. Figma lists the questions but not which answers stop
 # the assessment, so the stop and review rules below are our reading. A
 # clinician must sign them off before launch, then set clinicallyApproved to
 # true. Prices are placeholders.
 #
-# Changes from Figma, for the clinician to check:
-#   - Figma's safety screen is the finasteride alert card (copy-paste). It is
-#     replaced here with minoxidil safety information.
-#   - Added a pregnancy and breastfeeding question for women, because
-#     minoxidil should not be used then.
+# Where this differs from Figma, for the clinician to check:
+#   - Figma's safety card on this frame is the finasteride one (copy-paste).
+#     Minoxidil safety information is shown instead, and the SCR consent
+#     names Minoxidil.
+#   - Added a pregnancy and breastfeeding question, for women only.
 #   - Erection and ejaculation questions are only asked of men.
+#   - "Please give details" boxes appear after some Yes answers.
 #
 # Rule actions:
 #   stop      ends the assessment and shows "We can't treat this online"
@@ -19,15 +21,15 @@
 #   review    lets the patient carry on and flags the answer for the clinician
 
 treatment: hair-loss
-title: Hair Loss (Minoxidil foam or solution)
-summary: About 6 minutes. Ages 18 to 65. Private and confidential.
+title: Hair Loss (Topical treatment)
+summary: About 6 minutes. Ages 18 and over. Private and confidential.
 clinicallyApproved: false
 
 intro:
   steps:
-    - Answering for yourself, aged 18 to 65
+    - Answering for yourself, aged 18 and over
     - Have your medicines and allergies to hand
-    - A clinician reviews your answers. It does not guarantee a prescription
+    - A clinician reviews your answers. It does not guarantee a prescription.
   medicines: >-
     Minoxidil foam or solution. The clinician decides whether any medicine is
     suitable.
@@ -79,12 +81,10 @@ order:
       description: Typically next day after dispatch
       pricePence: 475
 
+
 questions:
-  # -------------------------------------------------------------------------
-  # Section 1: About yourself
-  # -------------------------------------------------------------------------
   - id: for-yourself
-    section: About yourself
+    section: "Section 1: About Yourself"
     type: yes-no
     label: Is this consultation for yourself?
     rules:
@@ -96,9 +96,9 @@ questions:
           welcome to start again if this is for you.
 
   - id: age-18-to-65
-    section: About yourself
+    section: "Section 1: About Yourself"
     type: yes-no
-    label: Are you aged 18 to 65?
+    label: Are you aged 18 – 65 years old?
     rules:
       - action: stop
         when: "no"
@@ -107,15 +107,17 @@ questions:
           speak to your GP about treatment that is right for you.
 
   - id: sex-at-birth
-    section: About yourself
+    section: "Section 1: About Yourself"
     type: single
-    label: What was your sex at birth?
+    label: Sex at birth
     options:
       - { value: male, label: Male }
       - { value: female, label: Female }
 
+  # Not in Figma: added for women only, as minoxidil should not be used in
+  # pregnancy or while breastfeeding. Men never see it.
   - id: pregnant-or-breastfeeding
-    section: About yourself
+    section: "Section 1: About Yourself"
     type: yes-no
     label: Are you pregnant, trying to get pregnant or breastfeeding?
     showIf: { question: sex-at-birth, equals: female }
@@ -126,14 +128,10 @@ questions:
           Minoxidil should not be used during pregnancy or while
           breastfeeding. Please speak to your GP or midwife.
 
-  # -------------------------------------------------------------------------
-  # Section 2: Hair loss
-  # -------------------------------------------------------------------------
   - id: hair-loss-pattern
-    section: Hair loss assessment
+    section: "Section 2: Hair Loss Assessment"
     type: multi
-    label: Which best describes your hair loss?
-    help: Select all that apply.
+    label: Which best describes your hair loss, select all that apply?
     options:
       - { value: crown, label: Gradual thinning at the crown }
       - { value: hairline, label: Receding hairline }
@@ -146,21 +144,21 @@ questions:
         note: Patient describes patchy or sudden hair loss.
 
   - id: hair-loss-duration
-    section: Hair loss assessment
+    section: "Section 2: Hair Loss Assessment"
     type: single
     label: How long have you noticed hair loss?
     options:
       - { value: under-6-months, label: Less than 6 months }
-      - { value: 6-12-months, label: 6 to 12 months }
-      - { value: 1-5-years, label: 1 to 5 years }
+      - { value: 6-12-months, label: 6–12 months }
+      - { value: 1-5-years, label: 1–5 years }
       - { value: over-5-years, label: More than 5 years }
 
   - id: hair-loss-progression
-    section: Hair loss assessment
+    section: "Section 2: Hair Loss Assessment"
     type: single
-    label: Is your hair loss...
+    label: Is your hair loss
     options:
-      - { value: slow, label: Slowly getting worse }
+      - { value: slow, label: Slowly progressive }
       - { value: stable, label: Stable }
       - { value: rapid, label: Rapid or sudden }
     rules:
@@ -169,40 +167,38 @@ questions:
         note: Rapid or sudden hair loss.
 
   - id: patchy-itchy-scalp
-    section: Hair loss assessment
+    section: "Section 2: Hair Loss Assessment"
     type: yes-no
-    label: Is your hair loss in patches, with an itchy or sore scalp?
+    label: Is your hair loss in patches and with an itchy or sore scalp?
     rules:
       - action: review
         when: "yes"
         note: Patchy hair loss with an itchy or sore scalp (clinician decision).
 
   - id: scalp-healthy
-    section: Hair loss assessment
+    section: "Section 2: Hair Loss Assessment"
     type: yes-no
-    label: Would you describe your scalp as healthy?
-    help: No inflammation or redness, and not shaved.
+    label: >-
+      Could you describe your scalp as been healthy (no inflammation on the
+      scalp, no redness, unshaven)?
     rules:
       - action: review
         when: "no"
         note: >-
-          Patient says the scalp is not healthy. Minoxidil should not be used
-          on an inflamed or broken scalp.
+          Patient says the scalp is not healthy. Minoxidil should not be used on an inflamed or broken scalp.
 
   - id: previous-treatments
-    section: Hair loss assessment
+    section: "Section 2: Hair Loss Assessment"
     type: yes-no
-    label: Have you used any treatments for hair loss before?
-    help: For example minoxidil, finasteride or supplements.
+    label: >-
+      Have you used any treatments for hair loss before (e.g. minoxidil,
+      finasteride, supplements)?
     followUp:
       when: "yes"
       label: Which treatments, and how did they work for you?
 
-  # -------------------------------------------------------------------------
-  # Section 3: Medical history
-  # -------------------------------------------------------------------------
   - id: long-term-conditions
-    section: Medical history
+    section: "Section 3: Medical History"
     type: yes-no
     label: Do you have any long-term medical conditions?
     followUp:
@@ -210,11 +206,11 @@ questions:
       label: Please list your conditions.
 
   - id: cancer-treatment
-    section: Medical history
+    section: "Section 3: Medical History"
     type: yes-no
     label: >-
-      Are you having chemotherapy or any other treatment that can cause hair
-      loss as a side effect?
+      Are you currently undergoing cancer treatment with chemotherapy or any
+      other treatment may cause hair loss as side effect?
     rules:
       - action: stop
         when: "yes"
@@ -222,17 +218,17 @@ questions:
           Hair loss caused by cancer treatment needs advice from the team
           treating you. Please speak to them or your GP.
 
-  - id: heart-and-conditions
-    section: Medical history
+  - id: prostate-and-conditions
+    section: "Section 3: Medical History"
     type: yes-no
     label: Have you ever been diagnosed with prostate disease or any of the following?
     body: |
       - Male breast cancer
-      - Heart disease, including chest pain, angina, heart attack or any other cardiovascular event
-      - High blood pressure
-      - Chronic liver disease, including liver cirrhosis
-      - Phaeochromocytoma (a tumour of the adrenal glands)
-      - Acute porphyria (a rare inherited condition affecting haemoglobin)
+      - Heart Disease (including chest pain, angina, heart attack or any history of cardiovascular event)
+      - High Blood Pressure
+      - Chronic liver disease (including liver cirrhosis)
+      - Pheochromocytoma (cancer of the adrenal glands)
+      - Acute Porphyria (a rare hereditary disease affecting haemoglobin)
     rules:
       - action: stop
         when: "yes"
@@ -241,7 +237,7 @@ questions:
           in-person assessment. Please speak to your GP.
 
   - id: liver-disease
-    section: Medical history
+    section: "Section 3: Medical History"
     type: yes-no
     label: Have you ever been told you have liver disease?
     rules:
@@ -249,15 +245,12 @@ questions:
         when: "yes"
         note: History of liver disease.
 
-  # -------------------------------------------------------------------------
-  # Section 4: Mental health
-  # -------------------------------------------------------------------------
   - id: mental-health-diagnosis
-    section: Mental health screening
+    section: "Section 4: Mental Health Screening"
     type: yes-no
     label: >-
-      Have you ever been diagnosed with depression, anxiety or another mental
-      health condition, or are you currently having low mood, depression or
+      Have you ever been diagnosed with depression, anxiety, or another mental
+      health condition or currently experiencing low mood, depression or
       suicidal thoughts?
     rules:
       - action: review
@@ -265,49 +258,40 @@ questions:
         note: Mental health condition or current low mood.
 
   - id: mental-health-support
-    section: Mental health screening
+    section: "Section 4: Mental Health Screening"
     type: yes-no
-    label: Are you currently receiving treatment or support for any mental health condition?
+    label: >-
+      Are you currently receiving treatment or support for any other mental
+      health condition?
     rules:
       - action: review
         when: "yes"
         note: Currently receiving mental health treatment or support.
 
-  - id: low-mood-12-months
-    section: Mental health screening
-    type: yes-no
-    label: In the past 12 months, have you had persistent low mood or loss of interest?
+  - id: past-12-months
+    section: "Section 4: Mental Health Screening"
+    type: yes-no-group
+    label: "In the past 12 months, have you experienced:"
+    items:
+      - id: low-mood
+        label: Persistent low mood or loss of interest?
+      - id: anxiety
+        label: Significant anxiety or panic symptoms?
+      - id: self-harm
+        label: Have you ever had thoughts of self-harm or suicide?
     rules:
       - action: review
-        when: "yes"
+        when: self-harm:yes
+        note: Thoughts of self-harm or suicide (ever). Clinician to follow up.
+      - action: review
+        when: low-mood:yes
         note: Persistent low mood or loss of interest in the past 12 months.
-
-  - id: anxiety-12-months
-    section: Mental health screening
-    type: yes-no
-    label: In the past 12 months, have you had significant anxiety or panic symptoms?
-    rules:
       - action: review
-        when: "yes"
+        when: anxiety:yes
         note: Significant anxiety or panic in the past 12 months.
 
-  - id: self-harm
-    section: Mental health screening
-    type: yes-no
-    label: Have you ever had thoughts of self-harm or suicide?
-    help: >-
-      If you are struggling right now, call Samaritans free on 116 123, or
-      999 in an emergency.
-    rules:
-      - action: review
-        when: "yes"
-        note: Thoughts of self-harm or suicide (ever). Clinician to follow up.
-
-  # -------------------------------------------------------------------------
-  # Section 5: Sexual health baseline
-  # -------------------------------------------------------------------------
   - id: libido
-    section: Sexual health baseline
+    section: "Section 5: Sexual Health Baseline (Mandatory)"
     type: single
     label: How would you describe your current sex drive (libido)?
     options:
@@ -319,7 +303,7 @@ questions:
         note: Reduced libido before treatment.
 
   - id: erection-difficulties
-    section: Sexual health baseline
+    section: "Section 5: Sexual Health Baseline (Mandatory)"
     type: yes-no
     label: Do you have any difficulties with erections?
     showIf: { question: sex-at-birth, equals: male }
@@ -329,9 +313,9 @@ questions:
         note: Erection difficulties before treatment.
 
   - id: ejaculation-problems
-    section: Sexual health baseline
+    section: "Section 5: Sexual Health Baseline (Mandatory)"
     type: yes-no
-    label: Do you have any problems with ejaculation?
+    label: Any problems with ejaculation?
     showIf: { question: sex-at-birth, equals: male }
     rules:
       - action: review
@@ -339,19 +323,16 @@ questions:
         note: Ejaculation problems before treatment.
 
   - id: previous-sexual-health
-    section: Sexual health baseline
+    section: "Section 5: Sexual Health Baseline (Mandatory)"
     type: yes-no
-    label: Have you had any sexual health problems before this consultation?
+    label: Have you had any sexual health problems before starting this consultation?
     rules:
       - action: review
         when: "yes"
         note: Previous sexual health problems.
 
-  # -------------------------------------------------------------------------
-  # Section 6: Medicines and allergies
-  # -------------------------------------------------------------------------
   - id: current-medicines
-    section: Medicines and allergies
+    section: "Section 6: Medicines & Allergies"
     type: yes-no
     label: Are you currently taking any medicines or supplements?
     followUp:
@@ -359,11 +340,11 @@ questions:
       label: Please list them, with the dose if you know it.
 
   - id: allergies
-    section: Medicines and allergies
+    section: "Section 6: Medicines & Allergies"
     type: yes-no
     label: >-
-      Are you allergic or sensitive to minoxidil, finasteride (Propecia),
-      caffeine, ethanol, propylene glycol or lactose?
+      Do you have any known drug allergies/hypersensitive to minoxidil,
+      finasteride/Propecia, caffeine, ethanol, propylene glycol or lactose?
     rules:
       - action: stop
         when: "yes"
@@ -371,77 +352,50 @@ questions:
           Minoxidil foam or solution may not be safe with this allergy. Please
           speak to your GP or pharmacist.
 
-  # -------------------------------------------------------------------------
-  # Safety information
-  # -------------------------------------------------------------------------
-  - id: safety-information
-    section: Declaration and agreement
+  # Figma puts the declaration, safety information and consents on one
+  # screen, so they are one question here.
+  - id: declaration-and-agreement
+    section: "Section 7: Declaration and Agreement"
     type: consents
-    label: Important safety information
+    label: Patient Declaration and Agreement
     body: |
+      Before submitting this consultation, please confirm the following:
+
+      - I confirm that I am aged 18 or over and that this consultation is for myself
+      - I confirm that the information I have provided is accurate, complete, and truthful to the best of my knowledge.
+      - I understand that providing incorrect or incomplete information may affect the safety and suitability of any advice or treatment given.
+      - I understand that Tees Online Doctor is not an emergency service and that urgent or severe symptoms require immediate in-person medical care.
+      - I understand that submitting this form does not guarantee treatment or a prescription, and that a clinician may decide that online care is not appropriate.
+      - I will inform my GP and contact Tees online doctor if I experience any side effects from treatment, begin any new medication, or if my medical conditions change during the course of treatment
+      - I consent to a qualified, UK-registered clinician reviewing my information and contacting me if further details are required.
+
+      ### Important Safety Information
+
       - Only apply minoxidil to a healthy, unbroken scalp, and wash your hands after each use.
       - Hair shedding can increase for the first few weeks. This usually settles as new hair grows.
       - Stop using it and get medical advice if you have chest pain, a fast heartbeat, faintness, dizziness, sudden weight gain, or swollen hands or feet.
       - Minoxidil is harmful to cats. Keep it away from pets, and don't let them touch treated skin or bedding.
     consents:
-      - id: read-safety-information
-        label: I have read and agree to the above.
+      - id: read-and-agreed
+        label: I have read and agreed to the above
       - id: three-month-review
-        label: I consent to Tees Online Doctor reviewing this treatment, and any medicine prescribed, every 3 months.
-
-  # -------------------------------------------------------------------------
-  # Declaration (same on every assessment)
-  # -------------------------------------------------------------------------
-  - id: declaration
-    section: Declaration and agreement
-    type: yes-no
-    label: Do you agree with the patient declaration?
-    body: |
-      Before submitting this consultation, please confirm the following:
-
-      - I confirm that I am aged 18 or over and that this consultation is for myself.
-      - I confirm that the information I have provided is accurate, complete and truthful to the best of my knowledge.
-      - I understand that giving incorrect or incomplete information may affect the safety and suitability of any advice or treatment.
-      - I understand that Tees Online Doctor is not an emergency service and that urgent or severe symptoms need immediate in-person care.
-      - I understand that submitting this form does not guarantee treatment or a prescription, and that a clinician may decide online care is not appropriate.
-      - I will tell my GP and Tees Online Doctor if I have any side effects, start any new medicine, or my medical conditions change during treatment.
-      - I consent to a qualified, UK-registered clinician reviewing my information and contacting me if they need more details.
-    rules:
-      - action: stop
-        when: "no"
-        message: >-
-          We need you to agree to the declaration before a clinician can
-          review your assessment.
-
-  - id: gp-consent
-    section: Declaration and agreement
-    type: single
-    label: Can we tell your GP about this consultation?
-    help: >-
-      To support safe and coordinated care, we can inform your GP about this
-      consultation and any treatment prescribed.
-    options:
-      - value: consent
         label: >-
-          I consent to Tees Online Doctor informing my GP about this
-          consultation and any medicine prescribed, where necessary
-      - value: no-consent
-        label: I do not consent to my GP being informed at this time
-
-  - id: final-consents
-    section: Declaration and agreement
-    type: consents
-    label: Your consent
-    consents:
+          I consent to Tees Online reviewing this treatment, and/or any
+          medication prescribed every 3 months.
+      - id: inform-gp
+        required: false
+        label: >-
+          I consent to Tees Online Doctor informing my GP about my
+          consultation, treatment, and/or any medication prescribed.
       - id: summary-care-record
         label: >-
           I consent to Tees Online Doctor accessing my NHS Summary Care Record
-          (SCR) to assess whether minoxidil is suitable and to support safe
-          prescribing. I understand that access is limited to authorised
-          healthcare professionals involved in my care, and is recorded and
-          audited.
+          (SCR) for the purpose of assessing my suitability for Minoxidil
+          treatment and supporting safe prescribing. I understand that access
+          to my SCR is limited to authorised healthcare professionals involved
+          in my care and is recorded and audited.
       - id: privacy-and-terms
         label: >-
-          I have read and agree to the Privacy Policy and Terms and Conditions,
-          and by submitting this consultation I confirm my agreement to the
-          statements above.
+          I have read and agree to the Privacy Policy and Terms and Conditions
+          and by submitting this consultation, I confirm my agreement to the
+          above statements.

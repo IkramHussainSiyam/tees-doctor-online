@@ -91,6 +91,21 @@ export function validateAnswer(
     return null;
   }
 
+  if (question.type === "yes-no-group") {
+    const allowed = new Set(
+      question.items.flatMap((item) => [`${item.id}:yes`, `${item.id}:no`]),
+    );
+    if (values.some((v) => !allowed.has(v))) return "Please check your answer.";
+    const unanswered = question.items.filter(
+      (item) => !values.some((v) => v.startsWith(`${item.id}:`)),
+    );
+    if (unanswered.length > 0) return "Please answer each question.";
+    if (values.length !== question.items.length) {
+      return "Please choose one answer for each question.";
+    }
+    return null;
+  }
+
   if (question.type === "text") {
     if (question.required && values.length === 0) {
       return "Please enter an answer.";
@@ -189,6 +204,14 @@ export function snapshotAnswers(
     } else if (question.type === "consents") {
       text = question.consents
         .map((c) => `${values.includes(c.id) ? "[x]" : "[ ]"} ${c.label}`)
+        .join("\n");
+    } else if (question.type === "yes-no-group") {
+      text = question.items
+        .map((item) => {
+          const value = values.find((v) => v.startsWith(`${item.id}:`));
+          const said = value?.endsWith(":yes") ? "Yes" : value ? "No" : "-";
+          return `${item.label} ${said}`;
+        })
         .join("\n");
     } else {
       const options = optionsFor(question);

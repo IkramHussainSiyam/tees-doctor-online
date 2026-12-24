@@ -283,6 +283,14 @@
     p + p {
       margin-block-start: var(--sp-2);
     }
+
+    /* A second heading inside the body, e.g. "Important Safety Information". */
+    h3 {
+      margin: var(--sp-6) 0 var(--sp-2);
+      font-size: var(--fs-h4);
+      line-height: var(--lh-sm);
+      color: var(--text-1);
+    }
   }
 
   .assessment-error:not([hidden]) {
@@ -351,6 +359,21 @@
   .assessment-consents {
     display: grid;
     gap: var(--sp-1);
+  }
+
+  /* Several yes/no questions on one screen. */
+  .assessment-group {
+    display: grid;
+    gap: var(--sp-4);
+
+    p {
+      margin: 0 0 var(--sp-2);
+      font-weight: var(--fw-primary-medium);
+    }
+  }
+
+  .assessment-options[data-layout="inline"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .assessment-option {
