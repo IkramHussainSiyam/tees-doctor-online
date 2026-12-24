@@ -234,3 +234,30 @@ export async function removePatientLabel(
   );
   return unwrap(data.removePatientLabel, "removePatientLabel");
 }
+
+// ---------------------------------------------------------------------------
+// Patient communications
+// ---------------------------------------------------------------------------
+
+/**
+ * Emails the patient through Semble, from the sender set in the practice's
+ * Semble settings. It appears in the patient's communications in Semble.
+ */
+export async function sendPatientEmail(
+  patientId: string,
+  subject: string,
+  message: string,
+) {
+  const data = await sembleRequest<{
+    sendEmail: { data: { id: string } | null; error: string | null };
+  }>(
+    `mutation SendEmail($patientId: ID!, $subject: String!, $message: String!) {
+      sendEmail(patientId: $patientId, subject: $subject, message: $message) {
+        data { id }
+        error
+      }
+    }`,
+    { patientId, subject, message },
+  );
+  return unwrap(data.sendEmail, "sendEmail");
+}

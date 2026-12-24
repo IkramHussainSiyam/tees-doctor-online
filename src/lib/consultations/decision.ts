@@ -21,6 +21,7 @@
  */
 import { getSupabaseAdmin } from "$/db/supabase";
 import { refundPayment } from "$/lib/payments/cashflows";
+import { notifyDecision } from "./notify-decision";
 
 export type Decision = "approved" | "declined";
 export type DecisionSource = "semble-label" | "admin";
@@ -120,11 +121,19 @@ export async function decideConsultation(
     .select("id");
   if (error) throw new DecisionError(error.message);
 
-  return {
-    result: updated?.length ? ("decided" as const) : ("unchanged" as const),
-    status: decision as string,
-    refundReference,
-  };
+  const result = updated?.length
+    ? ("decided" as const)
+    : ("unchanged" as const);
+
+  // Tell the patient (email through Semble) and log it in Semble. Never
+  // undoes the decision: a failed email is saved and retried.
+  if (result === "decided") {
+    await notifyDecision(consultation.id).catch((err) =>
+      console.error("[decision] notify", consultation.reference, err),
+    );
+  }
+
+  return { result, status: decision as string, refundReference };
 }
 
 /**

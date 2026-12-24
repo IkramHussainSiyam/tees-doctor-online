@@ -11,8 +11,7 @@ import HStack from "$/components/structure/h-stack/h-stack";
 import Button from "$/components/ui/button/button";
 import HeaderAccount from "./HeaderAccount.astro";
 import { TREATMENT_CATEGORIES, treatmentsUrl } from "$/lib/treatments";
-import { ChevronDown, Search } from "@lucide/astro";
-import NavigationToggle from "./NavigationToggle";
+import { ChevronDown, Menu, Search, X } from "@lucide/astro";
 import { getCollection } from "astro:content";
 
 type NavLink = { label: string; href: string };
@@ -115,7 +114,17 @@ const groupIsCurrent = (group: NavGroup) =>
         <a class="navigation-treatments" href="/treatments">
           Our Treatments
         </a>
-        <NavigationToggle client:load drawerId="navigation-drawer" />
+        <button
+          class="navigation-toggle"
+          type="button"
+          aria-controls="navigation-drawer"
+          aria-expanded="false"
+          aria-label="Open menu"
+          data-navigation-toggle
+        >
+          <Menu class="navigation-icon-open" aria-hidden="true" />
+          <X class="navigation-icon-close" aria-hidden="true" />
+        </button>
       </div>
     </HStack>
   </Container>
@@ -225,6 +234,54 @@ const groupIsCurrent = (group: NavGroup) =>
 </header>
 
 
+<script>
+  // Menu drawer: plain JavaScript, so it works as soon as the page loads.
+  // Sets data-open on the header (the CSS shows the drawer from that) and
+  // keeps the closed drawer inert, so its links can't be tabbed to.
+  const header = document.querySelector<HTMLElement>(".navigation-component");
+  const toggle = header?.querySelector<HTMLButtonElement>(
+    "[data-navigation-toggle]",
+  );
+  const drawer = document.getElementById("navigation-drawer");
+
+  if (header && toggle && drawer) {
+    const setOpen = (open: boolean) => {
+      header.toggleAttribute("data-open", open);
+      drawer.inert = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      // Stop the page scrolling behind the open drawer.
+      document.documentElement.classList.toggle("navigation-locked", open);
+    };
+    const isOpen = () => header.hasAttribute("data-open");
+
+    toggle.addEventListener("click", () => setOpen(!isOpen()));
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    // Close on a click outside the header, on the backdrop, or on a link in
+    // the drawer.
+    document.addEventListener("click", (event) => {
+      if (!isOpen()) return;
+      const target = event.target as Element | null;
+      if (
+        !header.contains(target) ||
+        target?.closest(".navigation-backdrop, .navigation-drawer a")
+      ) {
+        setOpen(false);
+      }
+    });
+
+    // Coming back with the browser's back button can restore an open menu.
+    window.addEventListener("pageshow", () => setOpen(false));
+  }
+</script>
+
 <style is:global>
   @layer components {
     /* Stop the page scrolling behind the open drawer. */
@@ -307,6 +364,11 @@ const groupIsCurrent = (group: NavGroup) =>
       cursor: pointer;
     }
 
+    .navigation-component:not([data-open]) .navigation-icon-close,
+    .navigation-component[data-open] .navigation-icon-open {
+      display: none;
+    }
+
     .navigation-toggle svg {
       inline-size: 2.25rem;
       block-size: 2.25rem;
@@ -316,7 +378,7 @@ const groupIsCurrent = (group: NavGroup) =>
     /* ---------------------------------------------------------------------
        Drawer
        --------------------------------------------------------------------- */
-    /* Closed until NavigationToggle sets data-open on the header. */
+    /* Closed until the script below sets data-open on the header. */
     .navigation-backdrop {
       position: fixed;
       inset: var(--header-height) 0 0;

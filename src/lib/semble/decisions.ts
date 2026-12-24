@@ -14,6 +14,7 @@
  * removes the label so it's ready for their next one.
  */
 import { getSupabaseAdmin } from "$/db/supabase";
+import { retryDecisionEmails } from "$/lib/consultations/notify-decision";
 import {
   decideConsultation,
   consultationForSembleDecision,
@@ -111,5 +112,11 @@ export async function checkSembleDecisions({
       results.push({ patientId, result: `failed: ${message}` });
     }
   }
+  // Decision emails that failed earlier (e.g. Semble was down).
+  if (!userId)
+    await retryDecisionEmails().catch((err) =>
+      console.error("[semble decisions] email retry", err),
+    );
+
   return { checked: patientIds.size, results };
 }

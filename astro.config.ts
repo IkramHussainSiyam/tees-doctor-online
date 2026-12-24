@@ -56,6 +56,12 @@ export default defineConfig({
         access: "secret",
         default: false,
       }),
+      // The site's address, for links in emails (e.g. the account page).
+      SITE_URL: envField.string({
+        context: "server",
+        access: "public",
+        optional: true,
+      }),
       // How long a patient's photo ID counts as checked after a clinician
       // approved a consultation that included it. Until then they aren't
       // asked for it again. Confirm with the clinic before launch.
