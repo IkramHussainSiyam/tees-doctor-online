@@ -55,8 +55,21 @@ const categoryRows = [categoryCards.slice(0, 3), categoryCards.slice(3)].filter(
   (row) => row.length > 0,
 );
 const treatmentCount = allTreatments.length;
-const numberWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
-const categoryCount = numberWords[categoryCards.length] ?? String(categoryCards.length);
+const numberWords = [
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+];
+const categoryCount =
+  numberWords[categoryCards.length] ?? String(categoryCards.length);
 ---
 
 <BaseLayout
@@ -83,12 +96,8 @@ const categoryCount = numberWords[categoryCards.length] ?? String(categoryCards.
           </Text>
 
           <HStack variant="button-wrap" className="mbe-8">
-            <Button href="/contact" variant="primary">
-              Start Your Consultation <Button.Icon />
-            </Button>
-
-            <Button href="/treatments" variant="secondary">
-              View All Treatments <Button.Icon />
+            <Button href="/treatments" variant="primary">
+              Get Started <Button.Icon />
             </Button>
           </HStack>
 
@@ -170,8 +179,9 @@ const categoryCount = numberWords[categoryCards.length] ?? String(categoryCards.
             Care for the conditions that matter to you
           </Text>
           <Text tag="p" textStyle="md" maxWidth={45}>
-            {treatmentCount} conditions across {categoryCount} areas. Choose one to begin, and a
-            clinician will confirm whether treatment is suitable.
+            {treatmentCount} conditions across {categoryCount} areas. Choose one
+            to begin, and a clinician will confirm whether treatment is
+            suitable.
           </Text>
         </Layout.Column1>
         <Layout.Column2>
@@ -185,24 +195,19 @@ const categoryCount = numberWords[categoryCards.length] ?? String(categoryCards.
       </Layout>
 
       <Grid variant="columns" colCount={{ base: 1 }}>
-        {
-          categoryRows.map((row) => (
-            <Grid
-              variant="columns"
-              colCount={{ base: row.length, lg: 2, sm: 1 }}
-            >
-              {row.map(({ category, treatments }) => (
-                <CardSecondary
-                  title={category}
-                  description={TREATMENT_CATEGORY_DESCRIPTIONS[category]}
-                  list={treatments}
-                  buttonText="View Treatments"
-                  buttonLink={treatmentsUrl({ category })}
-                />
-              ))}
-            </Grid>
-          ))
-        }
+        {categoryRows.map((row) => (
+          <Grid variant="columns" colCount={{ base: row.length, lg: 2, sm: 1 }}>
+            {row.map(({ category, treatments }) => (
+              <CardSecondary
+                title={category}
+                description={TREATMENT_CATEGORY_DESCRIPTIONS[category]}
+                list={treatments}
+                buttonText="View Treatments"
+                buttonLink={treatmentsUrl({ category })}
+              />
+            ))}
+          </Grid>
+        ))}
       </Grid>
     </Container>
   </Section>
